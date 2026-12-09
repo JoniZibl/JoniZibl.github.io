@@ -273,7 +273,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <h3>EIGENE DRUM-SOUNDS</h3>
       <div class="slots" id="slots"></div>
       <p class="hint" style="margin-top:8px">Feld antippen, Audiodatei wählen. Sie ersetzt den Sound in jedem Kit.</p>
-      <p class="hint" style="margin-top:8px;opacity:.75">Version 2026-12-09 i</p>
+      <p class="hint" style="margin-top:8px;opacity:.75">Version 2026-12-09 j</p>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
       <input type="file" id="smpfile" accept="audio/*" hidden>
     </div>
@@ -329,6 +329,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       </div>
       <div class="row wrap">
         <button class="btn big-btn" id="editNotes">NOTEN</button>
+        <button class="btn big-btn" id="openFx" style="background:var(--pink);color:var(--paper)">KRASSE FX</button>
         <button class="btn big-btn" id="overdub" hidden>DAZUSPIELEN</button>
         <button class="btn big-btn" id="follow" hidden>TONART FOLGEN</button>
         <button class="btn big-btn" id="loadloop">LOOP LADEN</button>
@@ -342,6 +343,14 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 </div>
 
 <style>
+#fxp{position:fixed;inset:0;z-index:7;background:var(--paper);display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:7px;padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+#fxp[hidden]{display:none}.fxpT{font-family:var(--disp);font-weight:400;font-size:20px}
+.fxpre{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.fxpre .btn{font-size:12px;padding:9px 10px;white-space:nowrap;flex:0 0 auto}.fxpre .btn.on{background:var(--pink);color:var(--paper)}
+.fxgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:7px;min-height:0}
+.fxt{border:3px solid var(--ink);border-radius:14px;padding:6px 8px;display:grid;grid-template-rows:auto 1fr;gap:4px;min-height:0;background:#f8e8cc}
+.fxt.on{background:var(--bg)}.fxt .row{gap:6px}.fxt .nm{font-size:14px;padding:6px 8px;flex:1;text-align:left}.fxt.on .nm{background:var(--ink);color:var(--paper)}
+.fxt .rt{font-size:11px;padding:6px 6px;white-space:nowrap}.fxt small{font-size:10px;opacity:.75;font-family:var(--body);line-height:1.15}.fxt input{width:100%}
+.strip .fxb{padding:5px 0;font-size:12px}.strip .fxb.on{background:var(--pink);color:var(--paper)}
 #roll{position:fixed;inset:0;z-index:7;background:var(--paper);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:5px;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
 #roll[hidden]{display:none}
 .prtop{display:flex;align-items:center;gap:5px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
@@ -398,7 +407,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 #partpop{position:fixed;z-index:8;top:142px;left:50%;transform:translateX(-50%);background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:10px;box-shadow:0 6px 0 var(--ink);display:grid;gap:8px;max-width:92vw}
 #partpop[hidden]{display:none}
 .mix{display:flex;gap:8px;height:100%;overflow-x:auto;scrollbar-width:none;align-items:stretch}
-.strip{flex:0 0 74px;display:grid;grid-template-rows:auto 1fr auto auto;gap:6px;background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:6px;min-height:0;touch-action:none}
+.strip{flex:0 0 74px;display:grid;grid-template-rows:auto 1fr auto auto auto;gap:6px;background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:6px;min-height:0;touch-action:none}
 .strip.sel{box-shadow:0 0 0 3px var(--pink)}
 .strip b{font-family:var(--disp);font-weight:400;font-size:14px;line-height:1.05;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.strip b small{display:block;font-family:var(--body);font-size:9px;opacity:.7}
 .fd{position:relative;border:3px solid var(--ink);border-radius:10px;background:#f3e3c6;overflow:hidden;min-height:40px;touch-action:none}
@@ -415,6 +424,11 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 #turn{position:fixed;inset:0;background:var(--bg);display:none;place-items:center;text-align:center;font-family:var(--disp);font-size:26px;padding:24px;z-index:10}
 @media (orientation:portrait) and (max-width:600px){#turn{display:grid}}
 </style>
+<div id="fxp" hidden role="dialog" aria-label="Effekte der Spur">
+  <div class="row"><b id="fxpT" class="fxpT">SPUR 1 · FX</b><span class="sp"></span><button class="btn" id="fxpRnd">ZUFALL</button><button class="btn" id="fxpOff">ALLES AUS</button><button class="btn big-btn" id="fxpDone">FERTIG</button></div>
+  <div class="fxpre" id="tfxpre"></div>
+  <div class="fxgrid" id="tfxgrid"></div>
+</div>
 <div id="roll" hidden role="dialog" aria-label="Noten bearbeiten">
   <div class="prtop">
     <button class="btn" id="prDone">FERTIG</button>
@@ -650,7 +664,7 @@ function applyTrackFx(t){
   if(f.tone<-.02){t.tone.type='lowpass';t.tone.frequency.setTargetAtTime(18000*Math.pow(300/18000,-f.tone),n,.02)}
   else if(f.tone>.02){t.tone.type='highpass';t.tone.frequency.setTargetAtTime(20*Math.pow(100,f.tone),n,.02)}
   else{t.tone.type='lowpass';t.tone.frequency.setTargetAtTime(20000,n,.02)}
-  ['lo','mid','hi'].forEach((k,i)=>t.q[i].gain.setTargetAtTime(f[k]||0,n,.02));if(t.pan&&t.pan.pan)t.pan.pan.setTargetAtTime(f.pan||0,n,.02);
+  ['lo','mid','hi'].forEach((k,i)=>t.q[i].gain.setTargetAtTime(f[k]||0,n,.02));if(t.pan&&t.pan.pan)t.pan.pan.setTargetAtTime(f.pan||0,n,.02);buildFx2(t);
   t.es.gain.setTargetAtTime(f.echo*.7,n,.02);t.rs.gain.setTargetAtTime(f.rev*1.2+(t.kind==='synth'&&t.synth?(t.synth.rv||0)*.9:0),n,.02);trkEcho.delayTime.setTargetAtTime(Math.min(1.9,60/S.bpm*.75),n,.02);
 }
 const effVol=t=>t.muted||(tracks.some(x=>x.solo&&x.state!=='empty')&&!t.solo)?0:t.vol;
@@ -840,7 +854,7 @@ function clickSound(t,acc){const o=ctx.createOscillator(),g=ctx.createGain();o.f
 /* ---------- Transport + Planung ---------- */
 const T={playing:false,t0:0,sched:0,timer:0};
 const beatAt=t=>(t-T.t0)*S.bpm/60, timeOf=b=>T.t0+b*60/S.bpm;
-function play(){ensureAudio();if(T.playing)return;T.t0=ctx.currentTime+.08;T.sched=0;T.playing=true;T.timer=setInterval(tick,25);tick();renderTop()}
+function play(){ensureAudio();if(T.playing)return;T.t0=ctx.currentTime+.08;T.sched=0;T.playing=true;T.timer=setInterval(tick,25);tick();tracks.forEach(t=>{if(t._fx2&&t._fx2.osc.length){t._sig=null;applyTrackFx(t)}});renderTop()}
 function stop(){
   if(!T.playing)return;T.playing=false;clearInterval(T.timer);
   if(partQ!=null){clearTimeout(partTo);const k=partQ;partQ=null;applyPart(k,0);renderPart()}
@@ -880,7 +894,7 @@ function setBpm(v){
   v=Math.max(50,Math.min(200,Math.round(v)));if(v===S.bpm)return;
   if(tracks.some(t=>t.kind==='voice'&&(t.state==='armed'||t.state==='rec'))){toast('Während der Aufnahme bleibt das Tempo fest.');return}
   if(T.playing){const now=ctx.currentTime,b=beatAt(now);S.bpm=v;T.t0=now-b*60/v}else S.bpm=v;
-  if(ctx){tracks.forEach(t=>{if(t.buf){updateShift(t);resync(t)}});applyFx();applyTrackFx(tracks[0])}
+  if(ctx){tracks.forEach(t=>{if(t.buf){updateShift(t);resync(t)}});applyFx();tracks.forEach(t=>{t._sig=null;applyTrackFx(t)})}
   renderTop();save();
 }
 /* ---------- Akkordfolgen ---------- */
@@ -1688,8 +1702,70 @@ function renderMix(){if(mixDrag)return;const M=$('#mix');M.innerHTML='';const us
     mb.onclick=()=>{ensureAudio();t.muted=!t.muted;setGain(t);save();renderTracks()};
     sb.onclick=()=>{ensureAudio();t.solo=!t.solo;tracks.forEach(setGain);renderTracks()};
     nm.onclick=()=>{S.sel=i;renderTracks()};
-    s.append(nm,fd,pn,ms);M.append(s)})}
+    const fb=el('button','btn fxb'+(FXK.some(k=>t.fx[k]>0)?' on':''),'FX');fb.onclick=()=>openFxp(i);
+    s.append(nm,fd,pn,ms,fb);M.append(s)})}
 {const rt=renderTracks;renderTracks=function(){rt();if(curView==='mix')renderMix()}}
+
+/* ---------- Krasse Spur-Effekte: werden nur eingebaut, wenn sie an sind (spart Rechenleistung). Bewegte Effekte laufen im Takt ---------- */
+const FXK=['pu','lf','ph','fw','gt','wd'];
+const FXD={
+  fw:{n:'FILTER-WELLE',d:'Filter öffnet und schließt sich im Takt',r:'fwR',rs:[[16,'4 TAKTE'],[8,'2 TAKTE'],[4,'1 TAKT'],[2,'1/2'],[1,'1/4']],def:8},
+  gt:{n:'GATE',d:'Zerhackt den Sound rhythmisch (Trance)',r:'gtR',rs:[[1,'1/4'],[.5,'1/8'],[.25,'1/16'],[.125,'1/32']],def:.5},
+  wd:{n:'BREITE',d:'Macht die Spur breit und schwebend'},
+  ph:{n:'PHASER',d:'Kreisender Weltraum-Sound',r:'phR',rs:[[16,'4 TAKTE'],[8,'2 TAKTE'],[4,'1 TAKT'],[2,'1/2']],def:4},
+  pu:{n:'PUNCH',d:'Mehr Druck, alles rückt nach vorn'},
+  lf:{n:'LO-FI',d:'Alte Kassette: leiert, knirscht, dumpf'}};
+function crushCurve(a){const lv=Math.pow(2,8-a*5.2),c=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;c[i]=Math.round(x*lv)/lv}return c}
+function syncLfo(type,beats,nodes,osc){const o=ctx.createOscillator();o.type=type;o.frequency.value=S.bpm/60/beats;let st=ctx.currentTime;
+  if(T.playing){const b=beatAt(st),B=Math.ceil(b/beats)*beats;st=Math.max(st,timeOf(B))}
+  o.start(st);osc.push(o);nodes.push(o);return o}
+function buildFx2(t){if(!t.q)return;const f=t.fx,sig=FXK.map(k=>f[k]>0?1:0).join('')+'|'+[f.fwR,f.gtR,f.phR].join(',');
+  if(sig===t._sig){updFx2(t);return}
+  if(t._fx2){t._fx2.osc.forEach(o=>{try{o.stop()}catch(e){}});t._fx2.nodes.forEach(x=>{try{x.disconnect()}catch(e){}})}
+  try{t.q[2].disconnect()}catch(e){}
+  const nodes=[],osc=[],P={},mk=(fn)=>{const x=fn();nodes.push(x);return x};let cur=t.q[2];const link=x=>{cur.connect(x);cur=x};
+  if(f.pu>0){P.cmp=mk(()=>ctx.createDynamicsCompressor());P.mk=mk(()=>ctx.createGain());P.cmp.knee.value=6;P.cmp.attack.value=.006;P.cmp.release.value=.14;link(P.cmp);link(P.mk)}
+  if(f.lf>0){P.cr=mk(()=>ctx.createWaveShaper());P.lp=mk(()=>ctx.createBiquadFilter());P.wow=mk(()=>ctx.createDelay(.05));P.wow.delayTime.value=.008;
+    const l=syncLfo('sine',4,nodes,osc);l.frequency.value=.55;P.wg=mk(()=>ctx.createGain());l.connect(P.wg).connect(P.wow.delayTime);link(P.cr);link(P.lp);link(P.wow)}
+  if(f.ph>0){const i=mk(()=>ctx.createGain()),o=mk(()=>ctx.createGain());link(i);i.connect(o);P.ap=[0,1,2,3].map(k=>{const a=mk(()=>ctx.createBiquadFilter());a.type='allpass';a.frequency.value=[350,700,1400,2800][k];a.Q.value=.6;return a});
+    P.pho=o;let c=i;P.ap.forEach(a=>{c.connect(a);c=a});P.phw=mk(()=>ctx.createGain());c.connect(P.phw).connect(o);
+    const l=syncLfo('sine',f.phR||4,nodes,osc);P.phd=mk(()=>ctx.createGain());l.connect(P.phd);P.ap.forEach(a=>P.phd.connect(a.detune));cur=o}
+  if(f.fw>0){P.fl=mk(()=>ctx.createBiquadFilter());P.fl.type='lowpass';P.fl.frequency.value=1100;const l=syncLfo('sine',f.fwR||8,nodes,osc);P.fwd=mk(()=>ctx.createGain());l.connect(P.fwd).connect(P.fl.detune);link(P.fl)}
+  if(f.gt>0){P.gg=mk(()=>ctx.createGain());const l=syncLfo('square',f.gtR||.5,nodes,osc),sm=mk(()=>ctx.createBiquadFilter());sm.type='lowpass';sm.frequency.value=90;P.gd=mk(()=>ctx.createGain());l.connect(sm).connect(P.gd).connect(P.gg.gain);link(P.gg)}
+  if(f.wd>0){const i=mk(()=>ctx.createGain()),o=mk(()=>ctx.createGain());link(i);i.connect(o);P.ww=mk(()=>ctx.createGain());
+    const l=syncLfo('sine',4,nodes,osc);l.frequency.value=.23;[[.011,-1,1],[.017,1,-1]].forEach(([dt,pn,sg])=>{const d=mk(()=>ctx.createDelay(.05)),g=mk(()=>ctx.createGain()),p=ctx.createStereoPanner?mk(()=>ctx.createStereoPanner()):mk(()=>ctx.createGain());d.delayTime.value=dt;g.gain.value=.0022*sg;l.connect(g).connect(d.delayTime);if(p.pan)p.pan.value=pn;i.connect(d).connect(p).connect(P.ww)});
+    P.wo=o;P.ww.connect(o);cur=o}
+  cur.connect(t.scg);t._fx2={nodes,osc,P};t._sig=sig;updFx2(t)}
+function updFx2(t){const f=t.fx,P=t._fx2&&t._fx2.P;if(!P)return;const n=ctx.currentTime,s=(prm,v)=>prm.setTargetAtTime(v,n,.03);
+  if(P.cmp){s(P.cmp.threshold,-8-f.pu*24);s(P.cmp.ratio,3+f.pu*6);s(P.mk.gain,1+f.pu*.45)}
+  if(P.cr){P.cr.curve=crushCurve(f.lf);s(P.lp.frequency,5200-f.lf*3700);s(P.wg.gain,f.lf*.0022)}
+  if(P.phw){s(P.phw.gain,.5+f.ph*.5);s(P.pho.gain,1/(1+.5+f.ph*.5)*1.7);s(P.phd.gain,f.ph*2600)}
+  if(P.fl){s(P.fl.Q,1.5+f.fw*5);s(P.fwd.gain,f.fw*3000)}
+  if(P.gg){s(P.gg.gain,1-f.gt*.5);s(P.gd.gain,f.gt*.5)}
+  if(P.ww){s(P.ww.gain,f.wd*.85);s(P.wo.gain,1/(1+f.wd*.6))}}
+const FXPRE=[
+  ['LEBENDIG',{wd:.5,ph:.25,phR:8,pu:.35}],['BREIT',{wd:.9}],['DRUCK',{pu:.8}],['TRANCE-GATE',{gt:.85,gtR:.25,wd:.3}],
+  ['FILTER-RITT',{fw:.8,fwR:8,wd:.3}],['LO-FI KASSETTE',{lf:.6,wd:.2,rev:.25}],['WELTRAUM',{ph:.75,phR:4,wd:.6,rev:.45,echo:.3}],
+  ['RADIO',{lf:.3,pu:.55,tone:.45}],['UNTERWASSER',{fw:.5,fwR:16,tone:-.55,rev:.35}],['ACHTEL-ZERHACKER',{gt:1,gtR:.5,pu:.4}]];
+let fxpI=0;
+function setFx(t,obj){const f=t.fx;FXK.forEach(k=>f[k]=0);if(obj.pre){f.tone=0;f.echo=0;f.rev=0}Object.assign(f,obj);applyTrackFx(t);save()}
+function openFxp(i){fxpI=i;ensureAudio();$('#fxp').hidden=false;renderFxp()}
+function renderFxp(){const t=tracks[fxpI];if(!t)return;const f=t.fx;$('#fxpT').textContent='SPUR '+(fxpI+1)+' · FX';
+  const pr=$('#tfxpre');pr.innerHTML='';FXPRE.forEach(([n,o])=>{const b=el('button','btn'+(f.pre===n?' on':''),n);b.onclick=()=>{pushUndo(fxpI,'Effekt');setFx(t,{...o,pre:n});renderFxp();if(!T.playing&&t.state!=='empty')play()};pr.append(b)});
+  const g=$('#tfxgrid');g.innerHTML='';
+  ['fw','gt','wd','ph','pu','lf'].forEach(k=>{const D=FXD[k],on=f[k]>0,box=el('div','fxt'+(on?' on':'')),top=el('div','row'),nm=el('button','btn nm',D.n);top.append(nm);
+    if(D.r){const rb=el('button','btn rt');const cur=f[D.r]||D.def;rb.textContent=(D.rs.find(x=>x[0]===cur)||D.rs[0])[1];
+      rb.onclick=()=>{const j=D.rs.findIndex(x=>x[0]===(f[D.r]||D.def));f[D.r]=D.rs[(j+1)%D.rs.length][0];f.pre='';applyTrackFx(t);save();renderFxp()};top.append(rb)}
+    const sl=el('input');sl.type='range';sl.min=0;sl.max=1;sl.step=.01;sl.value=f[k]||0;sl.setAttribute('aria-label',D.n+' Stärke');
+    const bot=el('div');bot.style.display='grid';bot.style.gap='2px';const dd=el('small',null,D.d);bot.append(sl,dd);
+    nm.onclick=()=>{f[k]=on?0:(f['_'+k]||.6);f.pre='';applyTrackFx(t);save();renderFxp()};
+    sl.oninput=()=>{f[k]=+sl.value;if(f[k]>0)f['_'+k]=f[k];f.pre='';box.classList.toggle('on',f[k]>0);applyTrackFx(t)};sl.onchange=()=>{save();renderFxp()};
+    box.append(top,bot);g.append(box)})}
+$('#fxpDone').onclick=()=>{$('#fxp').hidden=true;renderTracks()};
+$('#fxpOff').onclick=()=>{const t=tracks[fxpI];pushUndo(fxpI,'Effekt');setFx(t,{pre:''});renderFxp()};
+$('#fxpRnd').onclick=()=>{const t=tracks[fxpI],pool=FXK.slice().sort(()=>Math.random()-.5).slice(0,2+Math.floor(Math.random()*2)),o={pre:''};
+  pool.forEach(k=>{o[k]=+(0.35+Math.random()*.5).toFixed(2);const D=FXD[k];if(D.r)o[D.r]=pk(D.rs)[0]});pushUndo(fxpI,'Effekt');setFx(t,o);renderFxp();if(!T.playing&&t.state!=='empty')play()};
+$('#openFx').onclick=()=>openFxp(S.sel);
 (function frame(now){
   requestAnimationFrame(frame);
   if(now-lastSw>300){lastSw=now;swSync()}
