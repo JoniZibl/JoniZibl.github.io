@@ -268,7 +268,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <h3>EIGENE DRUM-SOUNDS</h3>
       <div class="slots" id="slots"></div>
       <p class="hint" style="margin-top:8px">Feld antippen, Audiodatei wählen. Sie ersetzt den Sound in jedem Kit.</p>
-      <p class="hint" style="margin-top:8px;opacity:.75">Version 2026-12-09 b</p>
+      <p class="hint" style="margin-top:8px;opacity:.75">Version 2026-12-09 c</p>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
       <input type="file" id="smpfile" accept="audio/*" hidden>
     </div>
@@ -296,6 +296,10 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint">Runden: So oft läuft die Aufnahme hintereinander durch. Jede Runde kommt obendrauf.</p>
       <p class="hint">Doppeltipp auf ein Feld oben öffnet die Noten dieser Spur, auch bei leeren Feldern.</p>
       <button class="btn big-btn on" id="quant">RASTER AN</button>
+      <h3 style="margin-top:6px">TIMING</h3>
+      <label class="sl"><span class="lab">Einspielen</span><input type="range" id="tapMs" min="-60" max="120" step="5" value="0" aria-label="Zusätzlicher Ausgleich beim Einspielen in Millisekunden"></label>
+      <p class="hint" id="tapInfo"></p>
+      <button class="btn big-btn" id="audioMode">AUDIO: SCHNELL</button>
     </div>
     <div class="col">
       <h3 id="selname">SPUR 1</h3>
@@ -488,7 +492,7 @@ const VPRE={'TROCKEN':{},'NATUR':{comp:{amt:.35},rev:{mix:.12,size:.3}},
   'TELEFON':{tele:{amt:1},sat:{amt:.4},comp:{amt:.6}},
   'TIEFE STIMME':{oct:{mix:.7,div:.5},comp:{amt:.5},sat:{amt:.2},rev:{mix:.1,size:.3}}};
 
-const S={bpm:100,root:0,scale:'dur',bars:2,click:true,quant:true,source:'synth',oct:4,sel:0,passes:1,fxPre:null,bass:{snd:'E-BASS',view:'str',oct:1},synView:'pads',slide:false,kit:'akustik',monitor:true,aec:true,swing:0,latMs:0,latAuto:null,ch:{prog:[0,4,5,3],inst:'PIANO',pat:'rnd',sel:0,bass:'off',bl:[],rl:[],len:null},
+const S={bpm:100,root:0,scale:'dur',bars:2,click:true,quant:true,source:'synth',oct:4,sel:0,passes:1,fxPre:null,bass:{snd:'E-BASS',view:'str',oct:1},synView:'pads',slide:false,kit:'akustik',monitor:true,aec:true,swing:0,tapMs:0,audio:'fast',latMs:0,latAuto:null,ch:{prog:[0,4,5,3],inst:'PIANO',pat:'rnd',sel:0,bass:'off',bl:[],rl:[],len:null},
   synth:{...PRESETS.PIANO,name:'PIANO'},
   fx:{tune:{on:false,amt:.7},eq:{on:false,lo:0,mid:0,hi:0},comp:{on:false,amt:.5},sat:{on:false,amt:.3},echo:{on:false,mix:.3,fb:.4,div:.75},rev:{on:true,mix:.25,size:.5},dbl:{on:false,mix:.5},enh:{on:false,amt:.5},oct:{on:false,mix:.5,div:.5},tele:{on:false,amt:1}}};
 const mkTrack=()=>({state:'empty',kind:null,bars:2,off:0,start:0,recEnd:0,ev:[],buf:null,recBpm:100,recRoot:0,follow:true,vol:.8,muted:false,overdub:false,chord:false,chordBass:false,fx:{tone:0,drive:0,echo:0,rev:0,lo:0,mid:0,hi:0,sc:'off',sca:.7},synth:null,gain:null,shifter:null,input:null,srcs:[],recNode:null});
@@ -580,14 +584,14 @@ registerProcessor('cap',Cap);`;
 let limNode,exportEnd=null,micSrc,ctx,master,noiseBuf,silent,workletReady,micOn=false,stream,tune,voiceBus,monitor,analyser,eqLo,eqMid,eqHi,comp,makeup,sat,echo,echoFb,echoWet,conv,revWet,revSize=-1,compBy,post,teleDry,teleWet,enhWet,dblWet,octNode,octWet;
 function ensureAudio(){
   if(ctx){if(ctx.state!=='running')ctx.resume();return}
-  const AC=window.AudioContext||window.webkitAudioContext;try{ctx=new AC({latencyHint:'interactive'})}catch(e){ctx=new AC()}
+  const AC=window.AudioContext||window.webkitAudioContext;try{ctx=new AC({latencyHint:S.audio==='stable'?'interactive':0})}catch(e){ctx=new AC()}
   master=ctx.createGain();master.gain.value=.85;
   const lim=ctx.createWaveShaper(),lc=new Float32Array(2049);for(let i=0;i<2049;i++){const x=i/1024-1,a=Math.abs(x);lc[i]=Math.sign(x)*(a<.6?a:.6+.4*Math.tanh((a-.6)/.4))}lim.curve=lc; // weicher Begrenzer ohne Verzögerung
   master.connect(lim).connect(ctx.destination);limNode=lim;
   silent=ctx.createGain();silent.gain.value=0;silent.connect(ctx.destination);
   noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const nd=noiseBuf.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
   trkEcho=ctx.createDelay(2);const tf=ctx.createGain();tf.gain.value=.4;trkEcho.connect(tf).connect(trkEcho);trkEcho.connect(master);
-  trkRev=ctx.createConvolver();trkRev.buffer=impulse(.72);trkRev.connect(master);
+  trkRev=ctx.createConvolver();trkRev.buffer=impulse(.45);trkRev.connect(master);
   liveBus=ctx.createGain();liveBus.connect(master);liveRoom=ctx.createGain();liveRoom.gain.value=0;liveBus.connect(liveRoom).connect(trkRev);
   tracks.forEach(initTrk);
   workletReady=ctx.audioWorklet?ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET],{type:'application/javascript'})))
@@ -721,10 +725,10 @@ function needKit(k){if(!k||k==='synth'||KB[k]||kbLoad[k])return;
   kbLoad[k]=Promise.all(['kick','snare','hihat','tom1','tom2','tom3'].map(async s=>{const r=await fetch('samples/drums/'+k+'/'+s+'.mp3');if(!r.ok)throw new Error('HTTP '+r.status);return [s,await dec().decodeAudioData(await r.arrayBuffer())]}))
     .then(a=>{KB[k]=Object.fromEntries(a)}).catch(()=>{delete kbLoad[k]})}
 function loadSamples(){needPatch(S.synth);needPatch(PRESETS.PIANO);needPatch(BASS_SND[S.bass.snd]);needKit(S.kit);tracks.forEach(t=>{needPatch(t.synth);needKit(t.kit)})}
-const VOICES=[],MAXV=(navigator.hardwareConcurrency||4)<=4?18:28; // so viele Töne klingen höchstens gleichzeitig, der älteste macht Platz
+const CORES=navigator.hardwareConcurrency||4,VOICES=[],MAXV=CORES<=4?16:26,VBUDGET=CORES<=4?90:170; // Obergrenze für gleichzeitige Töne und ihre Oszillatoren; der älteste macht Platz
 const WV={saw:'sawtooth',sq:'square',tri:'triangle',sin:'sine'},FALLBACK={type:'syn',w1:'saw',w2:'tri',semi:0,mix:.4,uni:3,det:10,wid:.5,cut:2400,res:1,atk:.02,dec:.6,sus:.6,rel:.4};
 function synVoices(p,f,t,flt,fq,srcs){ // bis zu 7 verstimmte Stimmen je Welle, im Stereobild verteilt
-  const N=Math.max(1,Math.min(7,Math.round(p.uni||1))),norm=1/Math.sqrt(N);
+  const N=Math.max(1,Math.min(CORES<=4?4:7,Math.round(p.uni||1))),norm=1/Math.sqrt(N);
   let L=flt,Rr=flt;if(p.wid&&N>1&&ctx.createStereoPanner){L=ctx.createStereoPanner();L.pan.value=-p.wid;L.connect(flt);Rr=ctx.createStereoPanner();Rr.pan.value=p.wid;Rr.connect(flt)} // zwei Seiten statt ein Panner je Stimme
   for(let v=0;v<N;v++){const s=N>1?v/(N-1)*2-1:0,into=s<-.01?L:s>.01?Rr:flt;
     [[p.w1,1,1-(p.mix||0)],[p.w2,Math.pow(2,(p.semi||0)/12),p.mix||0]].forEach(([w,r,lv])=>{if(lv<=.001)return;const o=ctx.createOscillator(),g=ctx.createGain();o.type=WV[w]||w||'sawtooth';o.frequency.value=f*r;o.detune.value=s*(p.det||0)+(Math.random()-.5)*3;g.gain.value=lv*norm;o.connect(g).connect(into);o.start(t);srcs.push(o);fq.push([o.frequency,r])})}
@@ -760,7 +764,8 @@ function synthOn(p,midi,t,dest,dur,vel,from){
   if(p.sus!=null&&p.sus<1)amp.gain.setTargetAtTime(peak*p.sus,t+p.atk,Math.max(.01,(p.dec||.5)/3));
   const end=t2=>{vo.e=t2+p.rel*2+.1;srcs.forEach(o=>{try{o.stop(vo.e)}catch(x){}})};
   const vo={e:1e9,kill(){const n=ctx.currentTime;try{amp.gain.cancelScheduledValues(n);amp.gain.setTargetAtTime(0,n,.012)}catch(x){}srcs.forEach(o=>{try{o.stop(n+.08)}catch(x){}});vo.e=n}};
-  {const n=ctx.currentTime;for(let i=VOICES.length-1;i>=0;i--)if(VOICES[i].e<n)VOICES.splice(i,1);VOICES.push(vo);if(VOICES.length>MAXV)VOICES.shift().kill()}
+  {const n=ctx.currentTime;vo.w=srcs.length||1;for(let i=VOICES.length-1;i>=0;i--)if(VOICES[i].e<n)VOICES.splice(i,1);VOICES.push(vo);let tot=0;for(const v of VOICES)tot+=v.w;
+    while((VOICES.length>MAXV||tot>VBUDGET)&&VOICES.length>1){const k=VOICES.shift();tot-=k.w;k.kill()}}
   if(from!=null){const f0=mtof(from+12*(p.oct||0)); // gleitet vom vorigen Ton in diesen (Slide)
     fq.forEach(([a,k])=>{a.setValueAtTime(f0*k,t);a.setTargetAtTime(f*k,t+.004,SLIDE_T)});rates.forEach(([s,k])=>{s.playbackRate.setValueAtTime(f0*k,t);s.playbackRate.setTargetAtTime(f*k,t+.004,SLIDE_T)})}
   if(dur!=null){const t2=Math.max(t+dur,t+p.atk);amp.gain.setTargetAtTime(0,t2,p.rel/3);end(t2);return null}
@@ -990,12 +995,13 @@ function liveOn(id,sp){
   ent.cur=sp;if(sp.pad!=null){drumHit(sp.pad,now,master,S.kit);if(sp.pad===0)duck('kick',now)}else{const ls=liveSynth();liveRoom.gain.setTargetAtTime((ls.rv||0)*.9,now,.03);ent.h=synthOn(ls,noteMidi(sp.d,sp.o),now,liveBus)}
   recEv(ent,sp,now);live.set(id,ent);
 }
+const outLat=()=>ctx?Math.max(0,(ctx.outputLatency||0)+(ctx.baseLatency||0)):0,tapLat=()=>outLat()+.012+(S.tapMs||0)/1000;
 function recEv(ent,sp,now,sf){
-  ent.ev=null;if(!T.playing)return;const abs=beatAt(now),t=recTarget(sp.pad!=null?'drums':'synth',abs);if(!t)return;
+  ent.ev=null;if(!T.playing)return;const abs=beatAt(now-tapLat()),t=recTarget(sp.pad!=null?'drums':'synth',abs);if(!t)return;
   const len=t.bars*4;let q=S.quant?Math.round(abs/.25)*.25:abs;if(q<t.off)q=t.off;
   const ev={t:(((q-t.off)%len)+len)%len,dur:.25,skip:Math.max(q,abs)+.02,...sp};if(sf){ev.sd=sf.d;ev.so=sf.o}t.ev.push(ev);ent.ev=ev;ent.b0=abs;ent.tr=t;hist.push({tr:t,ev});if(hist.length>60)hist.shift();undoBtn();
 }
-function closeEv(e){if(e.ev&&T.playing)e.ev.dur=Math.max(.12,Math.min(e.tr.bars*4,beatAt(ctx.currentTime)-e.b0))}
+function closeEv(e){if(e.ev&&T.playing)e.ev.dur=Math.max(.12,Math.min(e.tr.bars*4,beatAt(ctx.currentTime-tapLat())-e.b0))}
 function liveRetune(id,sp,g){const e=live.get(id);if(!e||!e.h){liveOn(id,sp);return}const from=e.cur;e.cur=sp;e.h.tune(noteMidi(sp.d,sp.o),g?SLIDE_T:0);closeEv(e);recEv(e,sp,ctx.currentTime,g?from:null)}
 function liveOff(id){const e=live.get(id);if(!e)return;live.delete(id);if(e.h)e.h.off();
   closeEv(e)}
@@ -1233,7 +1239,7 @@ $('#loadloop').onclick=()=>$('#loopfile').click();
 $('#loopfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)loadLoop(f)};
 $('#smpfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;ensureAudio();
   try{drumBuf[slotIdx]=await ctx.decodeAudioData(await f.arrayBuffer());drumName[slotIdx]=f.name;drumHit(slotIdx,ctx.currentTime,master);renderSound();renderPads()}catch(x){toast('Diese Datei kann ich nicht lesen. Nimm WAV oder MP3.')}};
-$('#tabs').onclick=e=>{const b=e.target.closest('.btn');if(!b)return;curView=b.dataset.v;document.querySelectorAll('#tabs .btn').forEach(x=>x.classList.toggle('on',x===b));if(curView==='chord')renderChords();if(b.dataset.v==='track')renderTracks();document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v))};
+$('#tabs').onclick=e=>{const b=e.target.closest('.btn');if(!b)return;curView=b.dataset.v;document.querySelectorAll('#tabs .btn').forEach(x=>x.classList.toggle('on',x===b));if(curView==='track')renderTiming();if(curView==='chord')renderChords();if(b.dataset.v==='track')renderTracks();document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v))};
 $('#src').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;S.source=b.dataset.s;renderPlay();if((S.source==='voice'||S.source==='vnote')&&!micOn&&!micBlocked&&!micUserOff)enableMic();else if(ctx)applyFx();save()};
 const octStep=d=>{if(S.source==='bass')S.bass.oct=Math.max(0,Math.min(3,S.bass.oct+d));else S.oct=Math.max(1,Math.min(6,S.oct+d));save();renderPlay()};
 $('#octDn').onclick=()=>octStep(-1);$('#octUp').onclick=()=>octStep(1);
@@ -1334,6 +1340,13 @@ document.querySelectorAll('select').forEach(swipeify);
 function swSync(){for(const [s,b] of swSel){const o=s.options[s.selectedIndex],t=o?o.textContent:'';if(b.textContent!==t){b.textContent=t;b.setAttribute('aria-label',(s.getAttribute('aria-label')||'Auswahl')+': '+t+'. Wischen oder Pfeiltasten zum Ändern')}}}
 
 
+
+
+function renderTiming(){const a=$('#tapMs');if(!a)return;a.value=S.tapMs||0;const auto=Math.round((outLat()+.012)*1000);
+  $('#tapInfo').textContent='Eingespielte Töne werden automatisch um '+auto+' ms früher gesetzt, so wie du sie hörst'+(S.tapMs?' ('+(S.tapMs>0?'+':'')+S.tapMs+' ms von Hand)':'')+'. Liegen sie trotzdem zu spät, schieb nach rechts.';
+  $('#audioMode').textContent='AUDIO: '+(S.audio==='stable'?'STABIL':'SCHNELL')}
+$('#tapMs').oninput=e=>{S.tapMs=+e.target.value;renderTiming();save()};
+$('#audioMode').onclick=()=>{S.audio=S.audio==='stable'?'fast':'stable';save();renderTiming();toast(S.audio==='stable'?'Stabil: etwas mehr Verzögerung, dafür weniger Knackser. Gilt beim nächsten Öffnen der App.':'Schnell: so wenig Verzögerung wie möglich. Gilt beim nächsten Öffnen der App.',5000)};
 
 /* ---------- Export: Lied als WAV, Spuren einzeln als WAV im ZIP, Noten als MIDI ---------- */
 const expActive=()=>tracks.filter(t=>t.state==='play'&&(t.buf||t.ev.length)),expCycle=a=>Math.max(...a.map(t=>t.bars*4));
@@ -1490,7 +1503,7 @@ const dots=[...document.querySelectorAll('#dots i')],mbuf=new Float32Array(512),
 (function frame(now){
   requestAnimationFrame(frame);
   if(now-lastSw>300){lastSw=now;swSync()}
-  const b=T.playing?beatAt(ctx.currentTime):-1,di=b>=0?Math.floor(b)%4:-1;
+  const b=T.playing?beatAt(ctx.currentTime-outLat()):-1,di=b>=0?Math.floor(b)%4:-1;
   if(di!==lastDot){lastDot=di;for(let i=0;i<4;i++)dots[i].classList.toggle('on',i===di)}
   for(let i=0;i<tracks.length;i++){const t=tracks[i],e=trkEls[i];if(!e)continue;let w=0,txt='';
     if(T.playing&&t.state!=='empty'){const len=t.bars*4;
