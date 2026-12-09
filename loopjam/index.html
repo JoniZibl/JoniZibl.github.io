@@ -53,6 +53,8 @@ select.btn{appearance:none;-webkit-appearance:none;font-size:17px;padding:8px 12
 #micTop{background:var(--rec);color:#fff;font-size:12px;padding:10px 7px;flex:none}
 #micTop::before{content:'● ';}
 #micTop[hidden]{display:none}
+#bpmgrp{background:linear-gradient(to top,rgba(212,98,26,.42) var(--sw,0%),var(--paper) var(--sw,0%));transition:background .08s}
+#bpmv{touch-action:none;cursor:ns-resize}
 #click .sm{display:none}
 @media (max-width:720px){#click .lg{display:none}#click .sm{display:inline;font-family:var(--body);font-size:18px}body .top #play{min-width:58px}.top{gap:4px}body .top #undo{width:34px}}
 @media (max-width:820px){.top{gap:5px}body .top #play{min-width:70px;font-size:15px;padding:9px 8px}.top .sq{width:34px;height:36px;font-size:18px}body .top #bpmv{min-width:44px;font-size:19px}.top .swsel{font-size:15px;padding:7px 6px;min-width:2.4em}.top .swsel::after{display:none}body .top #click,body .top #jams,body .top #newproj,body .top #micTop{font-size:12px;padding:9px 7px}body .top #undo{width:38px;height:38px}.top .grp{padding:3px 4px;gap:3px}}
@@ -72,7 +74,7 @@ select.btn{appearance:none;-webkit-appearance:none;font-size:17px;padding:8px 12
 <header class="top">
   <div class="logo">LOOPJAM</div>
   <button class="btn" id="play">START</button>
-  <div class="grp box"><span class="lab">BPM</span><button class="btn sq" id="bpmDn" aria-label="Langsamer">−</button><button id="bpmv" title="Im Takt tippen">100</button><button class="btn sq" id="bpmUp" aria-label="Schneller">+</button></div>
+  <div class="grp box" id="bpmgrp"><span class="lab">BPM</span><button class="btn sq" id="bpmDn" aria-label="Langsamer">−</button><button id="bpmv" aria-label="Tempo. Antippen im Takt stellt das Tempo, hoch- oder runterwischen stellt den Swing">100</button><button class="btn sq" id="bpmUp" aria-label="Schneller">+</button></div>
   <div class="grp box"><span class="lab">Tonart</span><select class="btn" id="root" aria-label="Grundton"></select><select class="btn" id="scale" aria-label="Tongeschlecht"><option value="dur">DUR</option><option value="moll">MOLL</option></select></div>
   <button class="btn on" id="click" aria-label="Klick"><span class="lg">KLICK</span><span class="sm">♩</span></button>
   <button class="btn sq" id="undo" aria-label="Letzten Schritt zurücknehmen" disabled>↶</button>
@@ -123,6 +125,7 @@ select.btn{appearance:none;-webkit-appearance:none;font-size:17px;padding:8px 12
 .view.on{display:grid}
 .big-btn{font-size:14px;padding:10px 12px}
 #src .big-btn{padding:10px 9px;font-size:13px}
+#src{overflow-x:auto;scrollbar-width:none;padding-bottom:4px}#src::-webkit-scrollbar{display:none}#src>*{flex:none}
 #src{gap:6px}
 #v-play{grid-template-rows:auto minmax(0,1fr);gap:8px}
 .pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;touch-action:none;min-height:104px;padding-bottom:5px}
@@ -470,7 +473,7 @@ const VPRE={'TROCKEN':{},'NATUR':{comp:{amt:.35},rev:{mix:.12,size:.3}},
   'TELEFON':{tele:{amt:1},sat:{amt:.4},comp:{amt:.6}},
   'TIEFE STIMME':{oct:{mix:.7,div:.5},comp:{amt:.5},sat:{amt:.2},rev:{mix:.1,size:.3}}};
 
-const S={bpm:100,root:0,scale:'dur',bars:2,click:true,quant:true,source:'synth',oct:4,sel:0,passes:1,fxPre:null,bass:{snd:'E-BASS',view:'str',oct:1},synView:'pads',slide:false,kit:'akustik',monitor:true,aec:true,latMs:0,latAuto:null,ch:{prog:[0,4,5,3],inst:'PIANO',pat:'rnd',sel:0,bass:'off',bl:[],rl:[],len:null},
+const S={bpm:100,root:0,scale:'dur',bars:2,click:true,quant:true,source:'synth',oct:4,sel:0,passes:1,fxPre:null,bass:{snd:'E-BASS',view:'str',oct:1},synView:'pads',slide:false,kit:'akustik',monitor:true,aec:true,swing:0,latMs:0,latAuto:null,ch:{prog:[0,4,5,3],inst:'PIANO',pat:'rnd',sel:0,bass:'off',bl:[],rl:[],len:null},
   synth:{...PRESETS.PIANO,name:'PIANO'},
   fx:{tune:{on:false,amt:.7},eq:{on:false,lo:0,mid:0,hi:0},comp:{on:false,amt:.5},sat:{on:false,amt:.3},echo:{on:false,mix:.3,fb:.4,div:.75},rev:{on:true,mix:.25,size:.5},dbl:{on:false,mix:.5},enh:{on:false,amt:.5},oct:{on:false,mix:.5,div:.5},tele:{on:false,amt:1}}};
 const mkTrack=()=>({state:'empty',kind:null,bars:2,off:0,start:0,recEnd:0,ev:[],buf:null,recBpm:100,recRoot:0,follow:true,vol:.8,muted:false,overdub:false,chord:false,chordBass:false,fx:{tone:0,drive:0,echo:0,rev:0,lo:0,mid:0,hi:0,sc:'off',sca:.7},synth:null,gain:null,shifter:null,input:null,srcs:[],recNode:null});
@@ -792,12 +795,15 @@ function tick(){
       if((t.state==='play'||t.state==='rec')&&t.buf){let k=Math.ceil((sb-t.off)/len);if(k<0)k=0;for(let b=t.off+k*len;b<eb;b+=len)startSrc(t,timeOf(b),0)}
     }else if(t.state!=='armed'){
       for(const e of t.ev){let k=Math.ceil((sb-t.off-e.t)/len);if(k<0)k=0;
-        for(let b=t.off+e.t+k*len;b<eb;b+=len){if(e.skip&&b<e.skip)continue;const w=timeOf(b);
+        const sw=swingOf(e.t);for(let b=t.off+e.t+k*len;b<eb;b+=len){if(e.skip&&b<e.skip)continue;const w=timeOf(b+sw);
           if(t.kind==='drums'){drumHit(e.pad,w,t.gain,t.kit,e.v);if(e.pad===0)duck('kick',w,t)}else synthOn(t.synth,noteMidi(e.d,e.o),w,t.gain,e.dur*60/S.bpm,e.v,e.sd!=null?noteMidi(e.sd,e.so):null)}}
     }
   });
   T.sched=eb;if(ch)renderTracks();
 }
+// Swing: Achtel zwischen den Zählzeiten bis zu 0,2 Schläge später, ungerade Sechzehntel bis zu 0,1 (ganz hoch ist deutlich mehr als Triolen-Gefühl)
+function swingOf(t){if(!S.swing)return 0;const q=Math.round(t*4)/4;if(Math.abs(t-q)>.07)return 0;const f=((q%1)+1)%1;
+  return Math.abs(f-.5)<1e-3?S.swing*.2:(Math.abs(f-.25)<1e-3||Math.abs(f-.75)<1e-3)?S.swing*.1:0}
 function setBpm(v){
   v=Math.max(50,Math.min(200,Math.round(v)));if(v===S.bpm)return;
   if(tracks.some(t=>t.kind==='voice'&&(t.state==='armed'||t.state==='rec'))){toast('Während der Aufnahme bleibt das Tempo fest.');return}
@@ -1030,7 +1036,7 @@ function onPitch({f,rms,m}){
 /* ---------- Oberfläche ---------- */
 function renderTop(){
   $('#play').textContent=T.playing?'STOPP':'START';$('#play').classList.toggle('on',T.playing);
-  $('#bpmv').textContent=S.bpm;$('#root').value=S.root;$('#scale').value=S.scale;
+  $('#bpmv').textContent=S.bpm;$('#bpmgrp').style.setProperty('--sw',Math.round(S.swing*100)+'%');$('#root').value=S.root;$('#scale').value=S.scale;
   $('#click').classList.toggle('on',S.click);$('#mic').textContent=micOn?'MIKRO AN':'MIKRO AUS';$('#mic').classList.toggle('on',micOn);$('#mic').setAttribute('aria-pressed',micOn);$('#micTop').hidden=!micOn;
   $('#quant').classList.toggle('on',S.quant);$('#quant').textContent=S.quant?'RASTER AN':'RASTER AUS';
   document.querySelectorAll('#passes .btn').forEach(b=>b.classList.toggle('on',+b.dataset.p===S.passes));
@@ -1170,7 +1176,14 @@ $('#chput').onclick=()=>{writeChords(true);renderChords()};
 /* Bedienung */
 $('#play').onclick=()=>T.playing?stop():play();
 $('#bpmDn').onclick=()=>setBpm(S.bpm-1);$('#bpmUp').onclick=()=>setBpm(S.bpm+1);
-let taps=[];$('#bpmv').onclick=()=>{const n=performance.now();taps=taps.filter(t=>n-t<2500);taps.push(n);if(taps.length>=3)setBpm(60000/((taps[taps.length-1]-taps[0])/(taps.length-1)))};
+{let y0=0,s0=0,dn=false;const bv=$('#bpmv'),pop=$('#swpop');
+  const showSw=()=>{const r=$('#bpmgrp').getBoundingClientRect(),P=pop.children;P[0].textContent='SWING';P[1].textContent=Math.round(S.swing*100)+' %';P[2].textContent='';
+    pop.style.display='flex';pop.style.left=(r.left+r.width/2)+'px';pop.style.top=(r.bottom+8)+'px'};
+  bv.addEventListener('pointerdown',e=>{dn=true;swDrag=false;y0=e.clientY;s0=S.swing;try{bv.setPointerCapture(e.pointerId)}catch(x){}});
+  bv.addEventListener('pointermove',e=>{if(!dn)return;const dy=y0-e.clientY;if(!swDrag&&Math.abs(dy)<8)return;swDrag=true;S.swing=Math.max(0,Math.min(1,s0+dy/80));if(S.swing<.03)S.swing=0;renderTop();showSw()});
+  const up=()=>{if(!dn)return;dn=false;pop.style.display='none';if(swDrag)save()};bv.addEventListener('pointerup',up);bv.addEventListener('pointercancel',up)}
+let swDrag=false;
+let taps=[];$('#bpmv').onclick=()=>{if(swDrag){swDrag=false;return}const n=performance.now();taps=taps.filter(t=>n-t<2500);taps.push(n);if(taps.length>=3)setBpm(60000/((taps[taps.length-1]-taps[0])/(taps.length-1)))};
 [['#bpmDn',-1],['#bpmUp',1]].forEach(([s,d])=>{let h;const b=$(s);b.addEventListener('pointerdown',()=>{h=setTimeout(()=>{h=setInterval(()=>setBpm(S.bpm+d),60)},400)});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{clearTimeout(h);clearInterval(h)}))});
 $('#root').onchange=e=>{S.root=+e.target.value;setKey()};$('#scale').onchange=e=>{S.scale=e.target.value;setKey()};
 $('#click').onclick=()=>{S.click=!S.click;renderTop();save()};
@@ -1224,7 +1237,7 @@ const NOSTORE='Speichern geht in dieser Ansicht nicht. Öffne die HTML-Datei dir
 async function saveJam(){
   const done=tracks.filter(t=>t.state==='play');if(!done.length){toast('Es gibt noch keinen fertigen Loop zum Speichern.');return}
   const id=Date.now(),name=$('#jamname').value.trim()||'Jam vom '+new Date(id).toLocaleDateString('de-DE');
-  const snap={id,name,bpm:S.bpm,root:S.root,scale:S.scale,n:done.length,
+  const snap={id,name,bpm:S.bpm,swing:S.swing||0,root:S.root,scale:S.scale,n:done.length,
     tr:tracks.map(t=>t.state!=='play'?null:{kind:t.kind,bars:t.bars,vol:t.vol,muted:t.muted,fx:t.fx,follow:t.follow,recBpm:t.recBpm,recRoot:t.recRoot,synth:t.synth,kit:t.kit,
       ev:t.ev.map(e=>({t:e.t,dur:e.dur,d:e.d,o:e.o,pad:e.pad,v:e.v,sd:e.sd,so:e.so})),audio:t.buf?t.buf.getChannelData(0).slice():null,sr:t.buf?t.buf.sampleRate:0}),
     drums:drumBuf.map(b=>b?{a:b.getChannelData(0).slice(),sr:b.sampleRate}:null)};
@@ -1242,7 +1255,7 @@ async function listJams(){
 }
 async function loadJam(j){
   ensureAudio();stop();await workletReady;hist.length=0;undoBtn();tracks.forEach((_,i)=>wipe(i));
-  S.bpm=j.bpm;S.root=j.root;S.scale=j.scale;
+  S.bpm=j.bpm;S.root=j.root;S.scale=j.scale;S.swing=j.swing||0;
   tracks.length=6;fitTracks(j.tr.reduce((m,s,i)=>s?i+1:m,0));buildGrid();
   j.tr.forEach((s,i)=>{if(!s||!tracks[i])return;const t=tracks[i];
     Object.assign(t,{kind:s.kind,bars:s.bars,vol:s.vol,muted:s.muted,follow:s.follow,recBpm:s.recBpm,recRoot:s.recRoot,synth:s.synth,kit:s.kit,ev:s.ev.map(e=>({...e})),state:'play',off:0,start:0,recEnd:0,fx:{tone:0,drive:0,echo:0,rev:0,lo:0,mid:0,hi:0,sc:'off',sca:.7,...(s.fx||{})}});applyTrackFx(t);
@@ -1255,7 +1268,7 @@ $('#newproj').onclick=()=>{const b=$('#newproj');
   if(!b.classList.contains('ask')){b.classList.add('ask');b.textContent='SICHER?';newT=setTimeout(()=>{b.classList.remove('ask');b.textContent='NEU'},3000);return}
   clearTimeout(newT);b.classList.remove('ask');b.textContent='NEU';
   hist.length=0;undoBtn();if(ctx)stop();tracks.forEach((_,i)=>wipe(i));tracks.length=6;buildGrid();drumBuf.fill(null);
-  Object.assign(S,{bpm:100,root:0,scale:'dur',bars:2,passes:1,sel:0});S.ch.prog=[0,4,5,3];S.ch.sel=0;S.ch.bl=[];S.ch.rl=[];S.ch.len=null;
+  Object.assign(S,{bpm:100,swing:0,root:0,scale:'dur',bars:2,passes:1,sel:0});S.ch.prog=[0,4,5,3];S.ch.sel=0;S.ch.bl=[];S.ch.rl=[];S.ch.len=null;
   if(ctx){applyFx();applyTrackFx(tracks[0])}renderTop();renderTracks();renderPlay();renderSound();if(curView==='chord')renderChords();save();
   toast('Neues Projekt. Gespeicherte Jams bleiben erhalten.')};
 $('#undo').onclick=undo;
