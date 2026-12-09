@@ -54,7 +54,9 @@ select.btn{appearance:none;-webkit-appearance:none;font-size:17px;padding:8px 12
 #micTop::before{content:'● ';}
 #micTop[hidden]{display:none}
 #bpmgrp{background:linear-gradient(to top,rgba(212,98,26,.42) var(--sw,0%),var(--paper) var(--sw,0%));transition:background .08s}
-#bpmv{touch-action:none;cursor:ns-resize}
+#bpmgrp{touch-action:none;position:relative}
+#bpmgrp .sq,#bpmv{touch-action:none}
+#swv{position:absolute;left:0;right:0;bottom:1px;text-align:center;font-family:var(--body);font-size:8px;font-weight:800;letter-spacing:.06em;opacity:.6;pointer-events:none;line-height:1}
 #click .sm{display:none}
 @media (max-width:720px){#click .lg{display:none}#click .sm{display:inline;font-family:var(--body);font-size:18px}body .top #play{min-width:58px}.top{gap:4px}body .top #undo{width:34px}}
 @media (max-width:820px){.top{gap:5px}body .top #play{min-width:70px;font-size:15px;padding:9px 8px}.top .sq{width:34px;height:36px;font-size:18px}body .top #bpmv{min-width:44px;font-size:19px}.top .swsel{font-size:15px;padding:7px 6px;min-width:2.4em}.top .swsel::after{display:none}body .top #click,body .top #jams,body .top #newproj,body .top #micTop{font-size:12px;padding:9px 7px}body .top #undo{width:38px;height:38px}.top .grp{padding:3px 4px;gap:3px}}
@@ -74,7 +76,7 @@ select.btn{appearance:none;-webkit-appearance:none;font-size:17px;padding:8px 12
 <header class="top">
   <div class="logo">LOOPJAM</div>
   <button class="btn" id="play">START</button>
-  <div class="grp box" id="bpmgrp"><span class="lab">BPM</span><button class="btn sq" id="bpmDn" aria-label="Langsamer">−</button><button id="bpmv" aria-label="Tempo. Antippen im Takt stellt das Tempo, hoch- oder runterwischen stellt den Swing">100</button><button class="btn sq" id="bpmUp" aria-label="Schneller">+</button></div>
+  <div class="grp box" id="bpmgrp"><span class="lab">BPM</span><button class="btn sq" id="bpmDn" aria-label="Langsamer">−</button><button id="bpmv" aria-label="Tempo. Antippen im Takt stellt das Tempo, hoch- oder runterwischen stellt den Swing">100</button><button class="btn sq" id="bpmUp" aria-label="Schneller">+</button><span id="swv">SWING ↕</span></div>
   <div class="grp box"><span class="lab">Tonart</span><select class="btn" id="root" aria-label="Grundton"></select><select class="btn" id="scale" aria-label="Tongeschlecht"><option value="dur">DUR</option><option value="moll">MOLL</option></select></div>
   <button class="btn on" id="click" aria-label="Klick"><span class="lg">KLICK</span><span class="sm">♩</span></button>
   <button class="btn sq" id="undo" aria-label="Letzten Schritt zurücknehmen" disabled>↶</button>
@@ -266,6 +268,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <h3>EIGENE DRUM-SOUNDS</h3>
       <div class="slots" id="slots"></div>
       <p class="hint" style="margin-top:8px">Feld antippen, Audiodatei wählen. Sie ersetzt den Sound in jedem Kit.</p>
+      <p class="hint" style="margin-top:8px;opacity:.75">Version 2026-12-09 b</p>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
       <input type="file" id="smpfile" accept="audio/*" hidden>
     </div>
@@ -1036,7 +1039,7 @@ function onPitch({f,rms,m}){
 /* ---------- Oberfläche ---------- */
 function renderTop(){
   $('#play').textContent=T.playing?'STOPP':'START';$('#play').classList.toggle('on',T.playing);
-  $('#bpmv').textContent=S.bpm;$('#bpmgrp').style.setProperty('--sw',Math.round(S.swing*100)+'%');$('#root').value=S.root;$('#scale').value=S.scale;
+  $('#bpmv').textContent=S.bpm;$('#bpmgrp').style.setProperty('--sw',Math.round(S.swing*100)+'%');$('#swv').textContent=S.swing?'SWING '+Math.round(S.swing*100)+' %':'SWING ↕';$('#root').value=S.root;$('#scale').value=S.scale;
   $('#click').classList.toggle('on',S.click);$('#mic').textContent=micOn?'MIKRO AN':'MIKRO AUS';$('#mic').classList.toggle('on',micOn);$('#mic').setAttribute('aria-pressed',micOn);$('#micTop').hidden=!micOn;
   $('#quant').classList.toggle('on',S.quant);$('#quant').textContent=S.quant?'RASTER AN':'RASTER AUS';
   document.querySelectorAll('#passes .btn').forEach(b=>b.classList.toggle('on',+b.dataset.p===S.passes));
@@ -1175,16 +1178,19 @@ $('#chput').onclick=()=>{writeChords(true);renderChords()};
 
 /* Bedienung */
 $('#play').onclick=()=>T.playing?stop():play();
-$('#bpmDn').onclick=()=>setBpm(S.bpm-1);$('#bpmUp').onclick=()=>setBpm(S.bpm+1);
-{let y0=0,s0=0,dn=false;const bv=$('#bpmv'),pop=$('#swpop');
-  const showSw=()=>{const r=$('#bpmgrp').getBoundingClientRect(),P=pop.children;P[0].textContent='SWING';P[1].textContent=Math.round(S.swing*100)+' %';P[2].textContent='';
+$('#bpmDn').onclick=()=>{if(!swDrag)setBpm(S.bpm-1)};$('#bpmUp').onclick=()=>{if(!swDrag)setBpm(S.bpm+1)};
+// Swing: irgendwo auf dem Tempo-Feld (Zahl, −, +) hoch- oder runterwischen. Kurz tippen bleibt Tempo.
+let swDrag=false,bpmRep=0;
+{let y0=0,x0=0,s0=0,dn=false,pid=0;const G=$('#bpmgrp'),pop=$('#swpop');
+  const showSw=()=>{const r=G.getBoundingClientRect(),P=pop.children;P[0].textContent='SWING';P[1].textContent=Math.round(S.swing*100)+' %';P[2].textContent='';
     pop.style.display='flex';pop.style.left=(r.left+r.width/2)+'px';pop.style.top=(r.bottom+8)+'px'};
-  bv.addEventListener('pointerdown',e=>{dn=true;swDrag=false;y0=e.clientY;s0=S.swing;try{bv.setPointerCapture(e.pointerId)}catch(x){}});
-  bv.addEventListener('pointermove',e=>{if(!dn)return;const dy=y0-e.clientY;if(!swDrag&&Math.abs(dy)<8)return;swDrag=true;S.swing=Math.max(0,Math.min(1,s0+dy/80));if(S.swing<.03)S.swing=0;renderTop();showSw()});
-  const up=()=>{if(!dn)return;dn=false;pop.style.display='none';if(swDrag)save()};bv.addEventListener('pointerup',up);bv.addEventListener('pointercancel',up)}
-let swDrag=false;
-let taps=[];$('#bpmv').onclick=()=>{if(swDrag){swDrag=false;return}const n=performance.now();taps=taps.filter(t=>n-t<2500);taps.push(n);if(taps.length>=3)setBpm(60000/((taps[taps.length-1]-taps[0])/(taps.length-1)))};
-[['#bpmDn',-1],['#bpmUp',1]].forEach(([s,d])=>{let h;const b=$(s);b.addEventListener('pointerdown',()=>{h=setTimeout(()=>{h=setInterval(()=>setBpm(S.bpm+d),60)},400)});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{clearTimeout(h);clearInterval(h)}))});
+  G.addEventListener('pointerdown',e=>{dn=true;swDrag=false;x0=e.clientX;y0=e.clientY;s0=S.swing;pid=e.pointerId});
+  G.addEventListener('pointermove',e=>{if(!dn||e.pointerId!==pid)return;const dy=y0-e.clientY,dx=e.clientX-x0;
+    if(!swDrag){if(Math.abs(dy)<7||Math.abs(dy)<Math.abs(dx))return;swDrag=true;clearTimeout(bpmRep);clearInterval(bpmRep);try{G.setPointerCapture(pid)}catch(x){}}
+    S.swing=Math.max(0,Math.min(1,s0+dy/70));if(S.swing<.03)S.swing=0;renderTop();showSw()});
+  const up=e=>{if(!dn||e.pointerId!==pid)return;dn=false;pop.style.display='none';if(swDrag){save();setTimeout(()=>swDrag=false,0)}};G.addEventListener('pointerup',up);G.addEventListener('pointercancel',up)}
+let taps=[];$('#bpmv').onclick=()=>{if(swDrag)return;const n=performance.now();taps=taps.filter(t=>n-t<2500);taps.push(n);if(taps.length>=3)setBpm(60000/((taps[taps.length-1]-taps[0])/(taps.length-1)))};
+[['#bpmDn',-1],['#bpmUp',1]].forEach(([s,d])=>{const b=$(s);b.addEventListener('pointerdown',()=>{clearTimeout(bpmRep);clearInterval(bpmRep);bpmRep=setTimeout(()=>{if(!swDrag)bpmRep=setInterval(()=>{if(!swDrag)setBpm(S.bpm+d)},60)},400)});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{clearTimeout(bpmRep);clearInterval(bpmRep)}))});
 $('#root').onchange=e=>{S.root=+e.target.value;setKey()};$('#scale').onchange=e=>{S.scale=e.target.value;setKey()};
 $('#click').onclick=()=>{S.click=!S.click;renderTop();save()};
 $('#quant').onclick=()=>{S.quant=!S.quant;renderTop();save()};
