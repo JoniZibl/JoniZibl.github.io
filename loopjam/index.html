@@ -356,6 +356,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 #prNotes .prn.dr{background:var(--ink)}
 #prNotes .prn.dr::after{display:none}
 #prNotes .prn.drag{outline:3px solid var(--ink);outline-offset:1px}
+#prNotes .prn.sel{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 6px rgba(244,174,82,.9);z-index:2}
 #prHead{position:absolute;top:0;bottom:0;width:2px;background:var(--rec);left:0;pointer-events:none;display:none;will-change:transform}
 .prcorner{font-family:var(--disp);font-size:9px;display:grid;place-items:center;border-top:3px solid var(--ink);border-right:3px solid var(--ink);background:var(--bg)}
 #prVel{overflow:hidden;border-top:3px solid var(--ink);background:var(--paper);touch-action:none}
@@ -405,7 +406,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
     <div class="prcorner">LAUT</div>
     <div id="prVel"><div id="prVelIn"></div></div>
   </div>
-  <p id="prHint">Tippen: Note setzen · Note antippen: löschen · Note ziehen: verschieben · rechten Rand ziehen: Länge · unten: Lautstärke</p>
+  <p id="prHint">Tippen: Note setzen · Note antippen: auswählen, nochmal: löschen · Note ziehen: verschieben · rechten Rand ziehen: Länge · unten: Lautstärke</p>
 </div>
 <div id="jampanel" hidden>
   <div class="box jbox" role="dialog" aria-label="Gespeicherte Jams">
@@ -1423,7 +1424,7 @@ function rollRows(t){
   return r}
 function openRoll(i){
   const t=tracks[i];if(t.kind==='voice'){toast('Stimm-Spuren sind Aufnahmen ohne einzelne Noten. Noten gibt es bei Instrumenten und Drums.',4500);return}
-  ensureAudio();S.sel=i;roll.i=i;roll.changed=false;roll.kind=t.state==='empty'?(S.source==='drums'?'drums':'synth'):t.kind;
+  ensureAudio();S.sel=i;roll.i=i;roll.changed=false;roll.sel=null;roll.kind=t.state==='empty'?(S.source==='drums'?'drums':'synth'):t.kind;
   if(t.state==='empty'){t.bars=S.bars;t.synth={...liveSynth()};t.kit=S.kit;needPatch(t.synth);needKit(t.kit)}
   roll.g=.25;$('#prGrid').value=String(roll.g);$('#roll').hidden=false;renderRoll();renderTracks();
   const sc=$('#prScroll');requestAnimationFrame(()=>{const rows=roll.rows,firstE=t.ev.find(e=>e.d!=null);let y=0;
@@ -1448,7 +1449,7 @@ function renderRoll(){
   $('#prLabIn').style.height=H+'px';$('#prLabIn').innerHTML=rows.map((r,k)=>`<span class="${r.root?'root':''}" style="top:${k*RH}px;height:${RH}px">${r.lab}</span>`).join('');
   const N=$('#prNotes'),V=$('#prVelIn');N.innerHTML='';V.innerHTML='';V.style.width=W+'px';
   t.ev.forEach(e=>{const k=dr?e.pad:rows.findIndex(r=>r.d===e.d&&r.o===e.o);if(k<0||k==null||e.t>=t.bars*4)return;
-    const n=el('i','prn'+(dr?' dr':''));n._e=e;const w=dr?cw-4:Math.max(8,e.dur/.25*cw-3);
+    const n=el('i','prn'+(dr?' dr':'')+(roll.sel===e?' sel':''));n._e=e;const w=dr?cw-4:Math.max(8,e.dur/.25*cw-3);
     n.style.cssText=`left:${e.t/.25*cw+1}px;top:${k*RH+2}px;width:${w}px;height:${RH-4}px;opacity:${.45+.55*(e.v==null?.85:e.v)}`;N.append(n);
     const vb=el('i');vb._e=e;vb.style.cssText=`left:${e.t/.25*cw+2}px;height:${Math.max(4,(e.v==null?.85:e.v)*34)}px`;V.append(vb)});
   syncRollScroll();
@@ -1461,7 +1462,7 @@ function rollPreview(t,e){ensureAudio();const n=ctx.currentTime;
 const snap=x=>Math.max(0,Math.floor(x/roll.g+1e-6)*roll.g);
 $('#prScroll').addEventListener('scroll',syncRollScroll,{passive:true});
 $('#prCanvas').addEventListener('click',e=>{ // Tippen ins Leere setzt eine Note
-  if(e.target.closest('.prn')||roll.i<0)return;const t=tracks[roll.i],r=$('#prCanvas').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,row=roll.rows[Math.floor(y/rowH())];if(!row)return;
+  if(e.target.closest('.prn')||roll.i<0||performance.now()-(roll.upAt||0)<450)return;roll.sel=null;const t=tracks[roll.i],r=$('#prCanvas').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,row=roll.rows[Math.floor(y/rowH())];if(!row)return;
   const beat=snap(x/roll.cw*.25);if(beat>=t.bars*4)return;rollTouch();
   const ne=row.pad!=null?{t:beat,dur:.25,pad:row.pad,v:.9}:{t:beat,dur:Math.min(roll.lastLen,t.bars*4-beat),d:row.d,o:row.o,v:.85};t.ev.push(ne);rollPreview(t,ne);renderRoll();save()});
 let prDrag=null;
@@ -1475,7 +1476,9 @@ $('#prNotes').addEventListener('pointermove',e=>{const D=prDrag;if(!D||e.pointer
     delete D.e.skip;delete D.e.sd;delete D.e.so;if(pitch)rollPreview(t,D.e)}
   const RH=rowH(),k=D.e.pad!=null?D.e.pad:roll.rows.findIndex(r=>r.d===D.e.d&&r.o===D.e.o);D.n.style.left=(D.e.t/.25*roll.cw+1)+'px';D.n.style.top=(k*RH+2)+'px';if(D.e.pad==null)D.n.style.width=Math.max(8,D.e.dur/.25*roll.cw-3)+'px'});
 function prUp(e){const D=prDrag;if(!D||e.pointerId!==D.pid)return;prDrag=null;D.n.classList.remove('drag');const t=tracks[roll.i];
-  if(!D.moved&&e.type==='pointerup'){rollTouch();const k=t.ev.indexOf(D.e);if(k>=0)t.ev.splice(k,1)}renderRoll();save()}
+  roll.upAt=performance.now();
+  if(!D.moved&&e.type==='pointerup'){if(roll.sel===D.e){rollTouch();const k=t.ev.indexOf(D.e);if(k>=0)t.ev.splice(k,1);roll.sel=null}else{roll.sel=D.e;rollPreview(t,D.e)}}
+  else if(D.moved)roll.sel=D.e;renderRoll();save()}
 $('#prNotes').addEventListener('pointerup',prUp);$('#prNotes').addEventListener('pointercancel',prUp);
 // Lautstärke: Balken unten hoch- oder runterziehen
 let prVelDrag=null;
