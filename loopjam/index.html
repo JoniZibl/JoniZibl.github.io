@@ -126,15 +126,20 @@ select.btn{appearance:none;-webkit-appearance:none;font-size:17px;padding:8px 12
 .sp{flex:1}
 .view{min-height:0;min-width:0;overflow-y:auto;display:none}
 .view.on{display:grid}
+#v-fx.on,#v-sound.on{position:fixed;inset:0;z-index:7;background:var(--paper);padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left));align-content:start}
+.ovhead{position:sticky;top:-8px;background:var(--paper);z-index:2;padding:4px 0}.ovT{font-family:var(--disp);font-weight:400;font-size:20px}
+#v-fx #fxmode,#v-fx #fxpre{display:none!important}#v-fx #fxown{display:grid!important}#slotbox[hidden],#lab[hidden],#pgroups[hidden]{display:none!important}
+.sndrow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px 2px 3px;min-height:0}.sndrow::-webkit-scrollbar{display:none}
+.sndrow .sc{flex:none;font-size:12px;padding:8px 11px;white-space:nowrap}.sndrow .sc.on{background:var(--ink);color:var(--paper)}.sndrow .sc.add{background:var(--pink);color:var(--paper)}.sndrow .sc.my{border-style:dashed}
 .big-btn{font-size:14px;padding:10px 12px}
 #src .big-btn{padding:10px 9px;font-size:13px}
 #src{overflow-x:auto;scrollbar-width:none;padding-bottom:4px}#src::-webkit-scrollbar{display:none}#src>*{flex:none}
 #src{gap:6px}
-#v-play{grid-template-rows:auto minmax(0,1fr);gap:8px}
+#v-play{grid-template-rows:auto auto minmax(0,1fr);gap:8px}
 .pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;touch-action:none;min-height:104px;padding-bottom:5px}
 .pad{font-family:var(--disp);font-size:26px;border:3px solid var(--ink);border-radius:16px;box-shadow:0 5px 0 var(--ink);background:var(--pink);color:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:none;padding:0}
 .pad small{font-family:var(--body);font-size:11px;opacity:.85}
-@media (max-height:400px){.pad{flex-direction:row;gap:8px;font-size:24px}.big-btn{padding:7px 11px}#v-play{gap:6px}}
+@media (max-height:400px){.pad{flex-direction:row;gap:8px;font-size:24px}.big-btn{padding:7px 11px}#v-play{gap:5px}#src .big-btn{padding:8px 9px}.sndrow .sc{padding:6px 10px}}
 .pad.root{background:var(--ink)}
 .pad.dr{background:var(--paper);color:var(--ink);font-size:18px}
 .pad.down{transform:translateY(4px);box-shadow:0 1px 0 var(--ink);filter:brightness(1.2)}
@@ -144,6 +149,7 @@ select.btn{appearance:none;-webkit-appearance:none;font-size:17px;padding:8px 12
 #bassctl[hidden]{display:none}
 #bassctl .btn{font-size:11px;padding:10px 4px;white-space:normal;width:100%}
 #bassctl .btn[hidden]{display:none}
+@media (max-height:420px){#bassctl{gap:5px}#bassctl .btn{padding:7px 4px}}
 #beatBtn,#melBtn{background:var(--pink);color:var(--paper)}
 #slideBtn.on{background:var(--pink);color:var(--paper)}
 .fb{display:grid;grid-template-rows:repeat(4,minmax(0,1fr));min-height:112px;background:#6b4526;border:3px solid var(--ink);border-radius:12px;overflow:hidden;touch-action:none}
@@ -235,14 +241,15 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 .tsl select.btn,.tsl .swsel{font-size:11px;padding:9px 4px;min-width:0}
 </style>
 <main class="work">
-  <nav class="rail" id="tabs" aria-label="Bereiche"><button class="btn on" data-v="play">SPIELEN</button><button class="btn" data-v="fx">STIMM-EFFEKTE</button><button class="btn" data-v="chord">AKKORDE</button><button class="btn" data-v="sound">SOUND</button><button class="btn" data-v="track">SPUR</button><button class="btn" data-v="mix">MIXER</button></nav>
+  <nav class="rail" id="tabs" aria-label="Bereiche"><button class="btn on" data-v="play">SPIELEN</button><button class="btn" data-v="chord">AKKORDE</button><button class="btn" data-v="track">SPUR</button><button class="btn" data-v="mix">MIXER</button></nav>
   <section class="stage box">
 
   <div class="view on" id="v-play">
     <div class="row" id="src">
-      <button class="btn big-btn" data-s="synth">SYNTH</button><button class="btn big-btn" data-s="drums">DRUMS</button><button class="btn big-btn" data-s="piano">PIANO</button><button class="btn big-btn" data-s="bass">BASS</button><button class="btn big-btn" data-s="voice">STIMME</button><button class="btn big-btn" data-s="vnote">STIMM-SYNTH</button>
+      <button class="btn big-btn" data-s="inst">INSTRUMENTE</button><button class="btn big-btn" data-s="synth">SYNTHS</button><button class="btn big-btn" data-s="bass">BASS</button><button class="btn big-btn" data-s="drums">DRUMS</button><button class="btn big-btn" data-s="voice">STIMME</button><button class="btn big-btn" data-s="vnote">STIMM-SYNTH</button>
       <span class="sp"></span><span class="row" id="octrow"><button class="btn sq" id="octDn" aria-label="Oktave tiefer">−</button><button class="btn sq" id="octUp" aria-label="Oktave höher">+</button></span>
     </div>
+    <div class="sndrow" id="sndrow" aria-label="Sounds"></div>
     <div class="playrow">
     <div id="bassctl" hidden><select class="btn" id="kitSel" aria-label="Drum-Kit"></select><select class="btn" id="beatSel" aria-label="Beat-Stil"></select><button class="btn big-btn" id="beatBtn" aria-label="Fertigen Beat auf eine Spur legen">BEAT</button><select class="btn" id="synSnd" aria-label="Instrument"></select><select class="btn" id="bassSnd" aria-label="Bass-Sound"></select><button class="btn" id="bassView">TASTEN ZEIGEN</button><button class="btn" id="slideBtn" aria-pressed="false">SLIDE AUS</button><button class="btn big-btn" id="melBtn" aria-label="Melodie zu den Akkorden erfinden">MELODIE</button></div>
     <div class="pads" id="pads"></div>
@@ -256,25 +263,25 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
     </div>
   </div>
 
-  <div class="view" id="v-fx">
+  <div class="view" id="v-fx" role="dialog" aria-label="Stimm-Effekte">
+    <div class="row ovhead"><b class="ovT">STIMM-EFFEKTE</b><span class="sp"></span><button class="btn big-btn ovclose">FERTIG</button></div>
     <div class="row" id="fxmode"><button class="btn big-btn on" data-m="pre">FERTIGE SOUNDS</button><button class="btn big-btn" data-m="own">SELBST EINSTELLEN</button></div>
     <div id="fxpre"></div>
     <div id="fxown" hidden><div id="fxchips"></div><div id="fxpanels"></div></div>
   </div>
 
-  <div class="view" id="v-sound">
-    <div id="pgroups"></div>
+  <div class="view" id="v-sound" role="dialog" aria-label="Sound einstellen">
+    <div class="row ovhead"><b class="ovT" id="sndT">SYNTH-LABOR</b><span class="sp"></span><button class="btn big-btn ovclose">FERTIG</button></div>
+    <div id="pgroups" hidden></div>
     <div id="lab">
       <div class="row"><h3 style="margin:0">SYNTH-LABOR</h3><span class="lab" id="labname"></span><span class="sp"></span><button class="btn big-btn" id="labRnd">WÜRFELN</button><button class="btn big-btn" id="labNew" hidden>EIGENEN SYNTH BAUEN</button></div>
       <p class="hint" id="labhint" hidden></p>
       <div id="labsecs"></div>
     </div>
-    <div>
+    <div id="slotbox">
       <h3>EIGENE DRUM-SOUNDS</h3>
       <div class="slots" id="slots"></div>
       <p class="hint" style="margin-top:8px">Feld antippen, Audiodatei wählen. Sie ersetzt den Sound in jedem Kit.</p>
-      <div class="row" style="margin-top:8px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-10 b</p></div>
-      <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
       <input type="file" id="smpfile" accept="audio/*" hidden>
     </div>
   </div>
@@ -471,6 +478,8 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei. Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-10 c</p></div>
+      <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
 <div id="swpop" aria-hidden="true"><span></span><b></b><span></span></div>
@@ -552,7 +561,7 @@ const VPRE={'TROCKEN':{},'NATUR':{comp:{amt:.35},rev:{mix:.12,size:.3}},
   'TELEFON':{tele:{amt:1},sat:{amt:.4},comp:{amt:.6}},
   'TIEFE STIMME':{oct:{mix:.7,div:.5},comp:{amt:.5},sat:{amt:.2},rev:{mix:.1,size:.3}}};
 
-const S={bpm:100,root:0,scale:'dur',bars:2,click:true,quant:true,source:'synth',oct:4,sel:0,passes:1,fxPre:null,bass:{snd:'E-BASS',view:'str',oct:1},synView:'pads',slide:false,kit:'akustik',monitor:true,aec:true,swing:0,tapMs:0,audio:'fast',np:1,part:0,song:[],songOn:false,latMs:0,latAuto:null,ch:{prog:[0,4,5,3],x:[9,0,7,9],name:'Pop-Hymne',song:'Let It Be · With or Without You',inst:'PIANO',pat:'rnd',sel:0,bass:'off',bl:[],rl:[],len:null},
+const S={bpm:100,root:0,scale:'dur',bars:2,click:true,quant:true,source:'synth',synCat:'inst',mySyn:[],catSnd:{inst:'PIANO',syn:'SUPERSAW'},oct:4,sel:0,passes:1,fxPre:null,bass:{snd:'E-BASS',view:'str',oct:1},synView:'pads',slide:false,kit:'akustik',monitor:true,aec:true,swing:0,tapMs:0,audio:'fast',np:1,part:0,song:[],songOn:false,latMs:0,latAuto:null,ch:{prog:[0,4,5,3],x:[9,0,7,9],name:'Pop-Hymne',song:'Let It Be · With or Without You',inst:'PIANO',pat:'rnd',sel:0,bass:'off',bl:[],rl:[],len:null},
   synth:{...PRESETS.PIANO,name:'PIANO'},
   fx:{tune:{on:false,amt:.7},eq:{on:false,lo:0,mid:0,hi:0},comp:{on:false,amt:.5},sat:{on:false,amt:.3},echo:{on:false,mix:.3,fb:.4,div:.75},rev:{on:true,mix:.25,size:.5},dbl:{on:false,mix:.5},enh:{on:false,amt:.5},oct:{on:false,mix:.5,div:.5},tele:{on:false,amt:1}}};
 const PN='ABCD';let partQ=null,partTo=null;
@@ -566,7 +575,10 @@ function save(){try{syncPM();S.ntr=tracks.length;localStorage.setItem('loopjam.v
   {const need=Math.max(6,Math.min(12,S.ntr||0),(j.tr||[]).reduce((m,t,i)=>t?i+1:m,0));while(tracks.length<need)tracks.push(mkTrack());if(S.sel>=tracks.length)S.sel=0}
   (j.tr||[]).forEach((t,i)=>{if(t&&tracks[i])Object.assign(tracks[i],t,{state:'play',off:0,start:0,recEnd:0})})}catch(e){}
   const RN={PAD:'WARM PAD',BASS:'SYNTH-BASS'},up=s=>{if(!s)return s;const n=RN[s.name]||s.name;return PRESETS[n]&&s.v!==2&&n!=='KEYS'?{...PRESETS[n],name:n}:s};S.synth=up(S.synth);tracks.forEach(t=>t.synth=up(t.synth));
-  if(!['PIANO','GITARRE','E-PIANO','STREICHER','EPISCH','HARFE','ORGEL','WARM PAD','EPIC PAD','SUPERSAW','NUR BASS'].includes(S.ch.inst))S.ch.inst='PIANO';if(!KITS[S.kit])S.kit='akustik'})();
+  if(!['PIANO','GITARRE','E-PIANO','STREICHER','EPISCH','HARFE','ORGEL','WARM PAD','EPIC PAD','SUPERSAW','NUR BASS'].includes(S.ch.inst))S.ch.inst='PIANO';if(!KITS[S.kit])S.kit='akustik';
+  if(S.source==='piano'){S.source='synth';S.synCat='inst';S.synView='keys';S.synth={...PRESETS.PIANO,name:'PIANO'}}
+  if(!S.mySyn)S.mySyn=[];if(S.synth&&S.synth.name==='EIGENER'){S.synth.name='MEIN SYNTH 1';S.synth.my=true;if(!S.mySyn.some(m=>m.name===S.synth.name))S.mySyn.push({...S.synth})}
+  if(S.synth&&S.synth.my&&!S.mySyn.some(m=>m.name===S.synth.name))S.mySyn.push({...S.synth})})();
 
 /* ---------- Audio-Worklets: Tonhöhe erkennen + verschieben, Aufnahme ---------- */
 const WORKLET=`
@@ -1210,7 +1222,7 @@ function renderPads(){
     p.innerHTML=dr?DRUMS[i]+(drumBuf[i]?'<small>eigener Sound</small>':''):NOTES[(S.root+SCALES[S.scale][i%7])%12]+'<small>Stufe '+(i+1)+'</small>'});
 }
 function renderPlay(){
-  document.querySelectorAll('#src .btn').forEach(b=>b.classList.toggle('on',b.dataset.s===S.source));
+  document.querySelectorAll('#src .btn').forEach(b=>b.classList.toggle('on',b.dataset.s===tabOf()));
   const v=S.source==='voice'||S.source==='vnote';
   const bs=S.source==='bass',sy=S.source==='synth',bk=bs&&S.bass.view==='keys',sk=sy&&S.synView==='keys',pi=S.source==='piano'||bk||sk,np=v||pi||bs;$('#pads').hidden=np;$('#pads').style.display=np?'none':'';$('#keys').hidden=!pi;if(pi)renderKeys();
   $('#fb').hidden=!(bs&&!bk);if(bs&&!bk)renderFret();const dr=S.source==='drums';$('#bassctl').hidden=!(bs||sy||dr||S.source==='piano');{const k=$('#kitSel-sw'),g=$('#beatSel-sw');if(k)k.hidden=!dr;if(g)g.hidden=!dr;$('#beatBtn').hidden=!dr}$('#kitSel').value=S.kit;$('#slideBtn').hidden=dr;$('#bassSnd').value=S.bass.snd;$('#synSnd').value=PRESETS[S.synth.name]?S.synth.name:'EIGENER';
@@ -1224,6 +1236,7 @@ function renderPlay(){
     :devLat()+(S.source==='voice'?'Tippe oben ein leeres Feld an. Nach vier Klicks wird genau '+S.bars+(S.bars>1?' Takte':' Takt')+' lang aufgenommen, danach läuft der Loop. Die Aufnahme wird automatisch zurechtgeschoben; mit TIMING MESSEN wird das genau.'
     :'Sing eine Melodie: Der Synth spielt deine Töne in '+NOTES[S.root]+'-'+(S.scale==='dur'?'Dur':'Moll')+' mit. Tippe oben ein leeres Feld an, um sie als Noten aufzunehmen.');
   renderPads();
+  {const a=$('#bassSnd-sw'),c=$('#synSnd-sw'),k=$('#kitSel-sw');[a,c,k].forEach(x=>{if(x)x.hidden=true})}sndChips();
 }
 function renderFx(){
   document.querySelectorAll('#fxpre .btn').forEach(b=>b.classList.toggle('on',b.dataset.n===S.fxPre));
@@ -1251,7 +1264,7 @@ function renderSound(){
     const v=s[c[0]]!=null?s[c[0]]:(FALLBACK[c[0]]!=null?FALLBACK[c[0]]:(c[2]==='sel'?Object.keys(c[3])[0]:c[2]==='log'?c[3]:c[3]));const i=$('#lab-'+c[0]);if(c[2]==='sel')i.value=v;else i.value=lin(c,v)});$('#labs-'+g).style.display=any?'':'none'});
   slotEls.forEach((b,i)=>{b.classList.toggle('has',!!drumBuf[i]);b.textContent=DRUMS[i]+(drumBuf[i]?' ✓':'')});
 }
-function labSet(k,v){const s=S.synth;s[k]=v;if(s.type==='syn'&&!LABALL.includes(k))s.name='EIGENER';s.v=2;save();$('#labname').textContent=s.name;document.querySelectorAll('#pgroups .btn').forEach(b=>b.classList.toggle('on',b.dataset.p===s.name))}
+function labSet(k,v){const s=S.synth;s[k]=v;s.v=2;if(s.type==='syn'&&!LABALL.includes(k)&&!s.my){s.name=nextMy();s.my=true;S.mySyn.push({...s});S.synCat='syn'}if(s.my){const m=S.mySyn.find(x=>x.name===s.name);if(m)Object.assign(m,s)}save();sndChips();$('#labname').textContent=s.name;$('#sndT').textContent='SYNTH-LABOR · '+s.name;document.querySelectorAll('#pgroups .btn').forEach(b=>b.classList.toggle('on',b.dataset.p===s.name))}
 function rndSynth(){const r=(a,b)=>a+Math.random()*(b-a),pk=a=>a[Math.floor(Math.random()*a.length)],pad=Math.random()<.45;
   return {v:2,type:'syn',name:'EIGENER',w1:pk(['saw','saw','sq','tri']),w2:pk(['saw','sq','tri','sin']),semi:pk([0,0,7,12,-12,5,-5,24]),mix:r(0,.6),uni:pk([1,2,3,5,7]),det:r(4,35),wid:r(.2,1),sub:Math.random()<.5?r(0,.5):0,noi:Math.random()<.2?r(0,.15):0,
     ft:pk(['lowpass','lowpass','lowpass','bandpass']),cut:Math.round(r(300,6000)),res:r(.7,pad?4:12),fenv:r(0,1),fdec:pad?r(.5,3):r(.08,.6),atk:pad?r(.3,1.5):r(.002,.03),dec:r(.1,1.5),sus:pad?r(.6,1):r(0,.9),rel:pad?r(.8,2.5):r(.08,.6),
@@ -1307,8 +1320,8 @@ LAB.forEach(([g,cs])=>{const sec=el('div','labsec');sec.id='labs-'+g;sec.append(
     else{i=el('input');i.type='range';if(c[2]==='log'){i.min=0;i.max=1;i.step=.005}else{i.min=c[3];i.max=c[4];i.step=c[5]||(c[4]-c[3])/100}
       i.oninput=()=>labSet(c[0],lout(c,+i.value));i.onchange=()=>preview(S.synth,.5)}
     i.id='lab-'+c[0];i.setAttribute('aria-label',c[1]);r.append(i);sec.append(r)});$('#labsecs').append(sec)});
-$('#labRnd').onclick=()=>{S.synth=rndSynth();renderSound();save();preview(S.synth,.7)};
-$('#labNew').onclick=()=>{S.synth={...PRESETS.SUPERSAW,name:'EIGENER'};renderSound();save();preview(S.synth,.6)};
+$('#labRnd').onclick=()=>{const old=S.synth,s=rndSynth();if(old.my){s.name=old.name;s.my=true;const m=S.mySyn.find(x=>x.name===s.name);if(m){for(const k in m)delete m[k];Object.assign(m,s)}}else{s.name=nextMy();s.my=true;S.mySyn.push({...s})}S.synCat='syn';S.synth=s;renderSound();renderPlay();save();preview(S.synth,.7)};
+$('#labNew').onclick=()=>{const s={...PRESETS.SUPERSAW,v:2,name:nextMy(),my:true};S.mySyn.push({...s});S.synth=s;S.synCat='syn';S.source='synth';needPatch(s);renderSound();renderPlay();save();preview(S.synth,.6)};
 let slotIdx=0;
 const slotEls=DRUMS.map((n,i)=>{const b=el('button','btn',n);b.onclick=()=>{slotIdx=i;$('#smpfile').click()};$('#slots').append(b);return b});
 
@@ -1361,7 +1374,7 @@ $('#loopfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)loa
 $('#smpfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;ensureAudio();
   try{drumBuf[slotIdx]=await ctx.decodeAudioData(await f.arrayBuffer());drumName[slotIdx]=f.name;drumHit(slotIdx,ctx.currentTime,master);renderSound();renderPads()}catch(x){toast('Diese Datei kann ich nicht lesen. Nimm WAV oder MP3.')}};
 $('#tabs').onclick=e=>{const b=e.target.closest('.btn');if(!b)return;curView=b.dataset.v;document.querySelectorAll('#tabs .btn').forEach(x=>x.classList.toggle('on',x===b));if(curView==='track')renderTiming();if(curView==='chord')renderChords();if(curView==='mix')renderMix();if(b.dataset.v==='track')renderTracks();document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v))};
-$('#src').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;S.source=b.dataset.s;renderPlay();if((S.source==='voice'||S.source==='vnote')&&!micOn&&!micBlocked&&!micUserOff)enableMic();else if(ctx)applyFx();save()};
+$('#src').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;setSrc(b.dataset.s);renderPlay();if((S.source==='voice'||S.source==='vnote')&&!micOn&&!micBlocked&&!micUserOff)enableMic();else if(ctx)applyFx();save()};
 const octStep=d=>{if(S.source==='bass')S.bass.oct=Math.max(0,Math.min(3,S.bass.oct+d));else S.oct=Math.max(1,Math.min(6,S.oct+d));save();renderPlay()};
 $('#octDn').onclick=()=>octStep(-1);$('#octUp').onclick=()=>octStep(1);
 Object.keys(BASS_SND).forEach(n=>{const o=el('option');o.value=n;o.textContent=n;$('#bassSnd').append(o)});
@@ -1705,6 +1718,34 @@ function makeBeat(){ensureAudio();const pick=$('#beatSel').value,st=pick==='AUTO
 ['AUTO'].concat(Object.keys(BEATS)).forEach(n=>{const o=el('option');o.value=n;o.textContent=n==='AUTO'?'STIL: AUTO':n;$('#beatSel').append(o)});
 $('#beatBtn').onclick=makeBeat;
 
+
+/* ---------- Sounds direkt im SPIELEN-Bereich: Kategorie oben wählen, Sound in der Leiste darunter antippen ---------- */
+function INSTL(){return PGROUPS[0][1].concat(PGROUPS[1][1])}function SYNL(){return PGROUPS[2][1]}
+function tabOf(){return S.source==='synth'?(S.synCat==='syn'?'synth':'inst'):S.source}
+function nextMy(){let n=1;while(S.mySyn.some(m=>m.name==='MEIN SYNTH '+n))n++;return 'MEIN SYNTH '+n}
+function inCat(n,c){return c==='inst'?INSTL().includes(n):SYNL().includes(n)||S.mySyn.some(m=>m.name===n)}
+function synByName(n){const m=S.mySyn.find(x=>x.name===n);return m?{...m}:PRESETS[n]?{...PRESETS[n],name:n}:null}
+function setSrc(s){if(s==='inst'||s==='synth'){S.source='synth';S.synCat=s==='inst'?'inst':'syn';
+    if(!inCat(S.synth.name,S.synCat)){const n=S.catSnd[S.synCat],x=synByName(n)||synByName(S.synCat==='inst'?'PIANO':'SUPERSAW');S.synth=x;needPatch(x)}}
+  else S.source=s}
+function pickSyn(s){S.synth=s;needPatch(s);if(inCat(s.name,'inst'))S.synCat='inst';else if(inCat(s.name,'syn'))S.synCat='syn';S.catSnd[S.synCat]=s.name;
+  if(PRESETS[s.name])$('#synSnd').value=s.name;save();ensureAudio();preview(S.synth,.5);sndChips();renderSound()}
+function openOv(id){document.querySelectorAll('#v-fx,#v-sound').forEach(v=>v.classList.toggle('on',v.id===id))}
+function openLab(){$('#lab').hidden=false;$('#slotbox').hidden=true;$('#sndT').textContent=S.synth.type==='syn'?'SYNTH-LABOR · '+S.synth.name:'KLANG · '+S.synth.name;renderSound();openOv('v-sound')}
+function openSlots(){$('#lab').hidden=true;$('#slotbox').hidden=false;$('#sndT').textContent='EIGENE DRUM-SOUNDS';renderSound();openOv('v-sound')}
+function openVoiceFx(){renderFx();openOv('v-fx')}
+document.querySelectorAll('.ovclose').forEach(b=>b.onclick=()=>{openOv(null);sndChips();renderPlay()});
+function sndChips(){const r=$('#sndrow');if(!r)return;r.innerHTML='';const tab=tabOf();
+  const add=(label,on,fn,cls)=>{const b=el('button','btn sc'+(on?' on':'')+(cls?' '+cls:''));b.textContent=label;b.onclick=fn;r.append(b);return b};
+  if(tab==='inst'||tab==='synth'||tab==='vnote'){const names=tab==='inst'?INSTL():tab==='synth'?SYNL():INSTL().concat(SYNL());
+    names.forEach(n=>add(n,S.synth.name===n,()=>{if(S.synth.name===n&&tab!=='vnote'){openLab();return}pickSyn({...PRESETS[n],name:n})}));
+    if(tab!=='inst')S.mySyn.forEach(m=>add(m.name,S.synth.name===m.name,()=>{if(S.synth.name===m.name){openLab();return}pickSyn({...m})},'my'));
+    if(tab==='synth')add('+ EIGENER SYNTH',false,()=>{const s=rndSynth();s.name=nextMy();s.my=true;S.mySyn.push({...s});pickSyn(s);openLab()},'add');
+    if(tab==='inst')add('⚙ RAUM & OKTAVE',false,openLab,'add')}
+  else if(tab==='bass')Object.keys(BASS_SND).forEach(n=>add(n,S.bass.snd===n,()=>{setBassSnd(n);ensureAudio();synthOn({...BASS_SND[n]},36+S.root,ctx.currentTime,master,.6);sndChips()}));
+  else if(tab==='drums'){Object.entries(KITS).forEach(([k,n])=>add(n,S.kit===k,()=>{const s=$('#kitSel');s.value=k;s.onchange({target:s});sndChips()}));add('+ EIGENE SOUNDS',false,openSlots,'add')}
+  else if(tab==='voice'){Object.keys(VPRE).forEach(n=>add(n,S.fxPre===n,()=>{const b=document.querySelector('#fxpre [data-n="'+n+'"]');if(b)b.click();sndChips()}));add('⚙ SELBST EINSTELLEN',false,openVoiceFx,'add')}
+  const on=r.querySelector('.on');if(on)r.scrollLeft=Math.max(0,on.offsetLeft-r.clientWidth/2+on.offsetWidth/2)}
 /* ---------- Mixer: alle Spuren nebeneinander. Fader ziehen, Panorama ziehen (Doppeltipp = Mitte), M = stumm im aktuellen Teil, S = solo ---------- */
 let mixDrag=false;
 const KNAME={voice:'STIMME',drums:'DRUMS',synth:'SYNTH'};
@@ -1791,13 +1832,13 @@ $('#fxpRnd').onclick=()=>{const t=tracks[fxpI],pool=FXK.slice().sort(()=>Math.ra
   pool.forEach(k=>{o[k]=+(0.35+Math.random()*.5).toFixed(2);const D=FXD[k];if(D.r)o[D.r]=pk(D.rs)[0]});pushUndo(fxpI,'Effekt');setFx(t,o);renderFxp();if(!T.playing&&t.state!=='empty')play()};
 $('#openFx').onclick=()=>openFxp(S.sel);
 
-/* ---------- Einführung beim ersten Start (später über SOUND → EINFÜHRUNG) ---------- */
+/* ---------- Einführung beim ersten Start (später über SPEICHERN → EINFÜHRUNG) ---------- */
 const INTRO=[
   ['🎛','Willkommen bei LoopJam','Hier baust du Songs aus Loops. Oben stellst du Tempo und Tonart ein. Alles, was du spielst, passt automatisch zur Tonart.'],
   ['🎙','Aufnehmen','Tippe auf ein leeres Feld oben. Nach dem Einzähler wird aufgenommen: Stimme, Instrument oder Drums, je nachdem was unter SPIELEN gewählt ist. Danach läuft es als Loop weiter.'],
   ['🥁','Schnell ein Fundament','SPIELEN → DRUMS → BEAT legt einen fertigen Beat an. AKKORDE → ZUFALL legt bekannte Akkordfolgen mit Bass an. Nochmal drücken = neue Variante.'],
   ['✨','Spuren veredeln','Doppeltipp auf eine Spur öffnet ihre Noten. Im MIXER regelst du alle Spuren, FX macht sie breit, pumpend oder lo-fi.'],
-  ['🎵','Zum ganzen Song','Mit TEIL A legst du Strophe, Refrain und mehr an und baust daraus einen Song. Unter SOUND exportierst du ihn als WAV oder MIDI. Viel Spaß!']];
+  ['🎵','Zum ganzen Song','Mit TEIL A legst du Strophe, Refrain und mehr an und baust daraus einen Song. Unter SPEICHERN exportierst du ihn als WAV oder MIDI. Viel Spaß!']];
 let introI=0;
 function showIntro(i){introI=i;const s=INTRO[i],b=$('#introStep');b.innerHTML='';const ic=el('span','big',s[0]),h2=el('h2',null,s[1]),pp=el('p',null,s[2]);b.append(ic,h2,pp);
   const d=$('#introDots');d.innerHTML='';INTRO.forEach((_,k)=>d.append(el('i',k===i?'on':null)));$('#introNext').textContent=i===INTRO.length-1?"LOS GEHT'S":'WEITER';$('#intro').hidden=false}
