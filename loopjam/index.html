@@ -80,6 +80,7 @@ select.btn{appearance:none;-webkit-appearance:none;font-size:17px;padding:8px 12
   <div class="grp box"><span class="lab">Tonart</span><select class="btn" id="root" aria-label="Grundton"></select><select class="btn" id="scale" aria-label="Tongeschlecht"><option value="dur">DUR</option><option value="moll">MOLL</option></select></div>
   <button class="btn on" id="click" aria-label="Klick"><span class="lg">KLICK</span><span class="sm">♩</span></button>
   <button class="btn sq" id="undo" aria-label="Letzten Schritt zurücknehmen" disabled>↶</button>
+  <button class="btn" id="partBtn" aria-label="Songteile">TEIL A</button>
   <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <button class="btn" id="micTop" hidden aria-label="Mikrofon ist an. Tippen zum Ausschalten">MIC</button>
   <button class="btn" id="newproj">NEU</button>
@@ -271,12 +272,15 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <h3>EIGENE DRUM-SOUNDS</h3>
       <div class="slots" id="slots"></div>
       <p class="hint" style="margin-top:8px">Feld antippen, Audiodatei wählen. Sie ersetzt den Sound in jedem Kit.</p>
-      <p class="hint" style="margin-top:8px;opacity:.75">Version 2026-12-09 f</p>
+      <p class="hint" style="margin-top:8px;opacity:.75">Version 2026-12-09 g</p>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
       <input type="file" id="smpfile" accept="audio/*" hidden>
     </div>
   </div>
 
+  <div id="partpop" hidden><div class="pprow" id="partbtns"></div>
+  <div class="pprow"><button class="btn" id="partadd">+ NEUER TEIL</button><button class="btn" id="partdel">TEIL LÖSCHEN</button></div>
+  <p class="hint" id="parthint">Jeder Teil merkt sich, welche Spuren laufen. Spur antippen schaltet sie nur in diesem Teil an oder aus. Gewechselt wird sauber am Ende des Loops.</p></div>
   <div class="view" id="v-chord">
     <div class="chslots" id="chslots"></div>
     <div class="row"><div class="chpick sp" id="chpick"></div><button class="btn" id="chcol" aria-label="Farbe des gewählten Akkords">FARBE: PUR</button><div class="grp box" id="chlenbox"><button class="btn sq" id="chshort" aria-label="Gewählten Akkord einen halben Schlag kürzer">−</button><span id="chlenv">4 Schläge</span><button class="btn sq" id="chlong" aria-label="Gewählten Akkord einen halben Schlag länger">+</button></div></div>
@@ -387,6 +391,13 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 .swsel.drag{background:var(--pink);color:var(--paper)}
 #swpop{position:fixed;z-index:9;display:none;align-items:center;gap:14px;background:var(--ink);color:var(--paper);border-radius:14px;padding:8px 16px;font-family:var(--disp);white-space:nowrap;pointer-events:none;transform:translateX(-50%)}
 #swpop b{font-weight:400;font-size:22px}
+#partBtn{font-size:13px;padding:9px 9px;white-space:nowrap}#partBtn.q{animation:blink .5s steps(2) infinite;background:var(--pink);color:var(--paper)}
+@keyframes blink{50%{opacity:.45}}
+#partpop{position:fixed;z-index:8;top:142px;left:50%;transform:translateX(-50%);background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:10px;box-shadow:0 6px 0 var(--ink);display:grid;gap:8px;max-width:92vw}
+#partpop[hidden]{display:none}#partpop .btn[hidden]{display:none}.pprow{display:flex;gap:8px;justify-content:center}
+#partbtns .btn{font-size:24px;min-width:64px;padding:10px 8px;display:grid;gap:1px}#partbtns .btn small{font-family:var(--body);font-size:10px;opacity:.75}
+#partbtns .btn.cur{background:var(--pink);color:var(--paper)}#partbtns .btn.q{animation:blink .5s steps(2) infinite}
+#partpop .pprow .btn{font-size:13px}#partpop .hint{max-width:440px;margin:0;text-align:center}
 #swpop span{font-size:12px;opacity:.55}
 #toast{pointer-events:none;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 14px;border-radius:12px;font-size:13px;max-width:86vw;text-align:center;display:none;z-index:9}
 #turn{position:fixed;inset:0;background:var(--bg);display:none;place-items:center;text-align:center;font-family:var(--disp);font-size:26px;padding:24px;z-index:10}
@@ -507,15 +518,16 @@ const VPRE={'TROCKEN':{},'NATUR':{comp:{amt:.35},rev:{mix:.12,size:.3}},
   'TELEFON':{tele:{amt:1},sat:{amt:.4},comp:{amt:.6}},
   'TIEFE STIMME':{oct:{mix:.7,div:.5},comp:{amt:.5},sat:{amt:.2},rev:{mix:.1,size:.3}}};
 
-const S={bpm:100,root:0,scale:'dur',bars:2,click:true,quant:true,source:'synth',oct:4,sel:0,passes:1,fxPre:null,bass:{snd:'E-BASS',view:'str',oct:1},synView:'pads',slide:false,kit:'akustik',monitor:true,aec:true,swing:0,tapMs:0,audio:'fast',latMs:0,latAuto:null,ch:{prog:[0,4,5,3],x:[9,0,7,9],name:'Pop-Hymne',song:'Let It Be · With or Without You',inst:'PIANO',pat:'rnd',sel:0,bass:'off',bl:[],rl:[],len:null},
+const S={bpm:100,root:0,scale:'dur',bars:2,click:true,quant:true,source:'synth',oct:4,sel:0,passes:1,fxPre:null,bass:{snd:'E-BASS',view:'str',oct:1},synView:'pads',slide:false,kit:'akustik',monitor:true,aec:true,swing:0,tapMs:0,audio:'fast',np:1,part:0,latMs:0,latAuto:null,ch:{prog:[0,4,5,3],x:[9,0,7,9],name:'Pop-Hymne',song:'Let It Be · With or Without You',inst:'PIANO',pat:'rnd',sel:0,bass:'off',bl:[],rl:[],len:null},
   synth:{...PRESETS.PIANO,name:'PIANO'},
   fx:{tune:{on:false,amt:.7},eq:{on:false,lo:0,mid:0,hi:0},comp:{on:false,amt:.5},sat:{on:false,amt:.3},echo:{on:false,mix:.3,fb:.4,div:.75},rev:{on:true,mix:.25,size:.5},dbl:{on:false,mix:.5},enh:{on:false,amt:.5},oct:{on:false,mix:.5,div:.5},tele:{on:false,amt:1}}};
-const mkTrack=()=>({state:'empty',kind:null,bars:2,off:0,start:0,recEnd:0,ev:[],buf:null,recBpm:100,recRoot:0,follow:true,vol:.8,muted:false,overdub:false,chord:false,chordBass:false,fx:{tone:0,drive:0,echo:0,rev:0,lo:0,mid:0,hi:0,sc:'off',sca:.7},synth:null,gain:null,shifter:null,input:null,srcs:[],recNode:null});
+const PN='ABCD';let partQ=null,partTo=null;
+const mkTrack=()=>({pm:0,state:'empty',kind:null,bars:2,off:0,start:0,recEnd:0,ev:[],buf:null,recBpm:100,recRoot:0,follow:true,vol:.8,muted:false,overdub:false,chord:false,chordBass:false,fx:{tone:0,drive:0,echo:0,rev:0,lo:0,mid:0,hi:0,sc:'off',sca:.7},synth:null,gain:null,shifter:null,input:null,srcs:[],recNode:null});
 const tracks=Array.from({length:6},mkTrack);
 const drumBuf=new Array(8).fill(null), drumName=new Array(8).fill('');
 
 /* ---------- speichern ---------- */
-function save(){try{S.ntr=tracks.length;localStorage.setItem('loopjam.v1',JSON.stringify({S,tr:tracks.map(t=>(t.state==='play'&&t.kind!=='voice')?{kind:t.kind,bars:t.bars,vol:t.vol,muted:t.muted,chord:t.chord,chordBass:t.chordBass,fx:t.fx,synth:t.synth,kit:t.kit,ev:t.ev.map(e=>({t:e.t,dur:e.dur,d:e.d,o:e.o,pad:e.pad,v:e.v,sd:e.sd,so:e.so}))}:null)}))}catch(e){}}
+function save(){try{syncPM();S.ntr=tracks.length;localStorage.setItem('loopjam.v1',JSON.stringify({S,tr:tracks.map(t=>(t.state==='play'&&t.kind!=='voice')?{kind:t.kind,bars:t.bars,vol:t.vol,muted:t.muted,pm:t.pm,chord:t.chord,chordBass:t.chordBass,fx:t.fx,synth:t.synth,kit:t.kit,ev:t.ev.map(e=>({t:e.t,dur:e.dur,d:e.d,o:e.o,pad:e.pad,v:e.v,sd:e.sd,so:e.so}))}:null)}))}catch(e){}}
 (function load(){try{const j=JSON.parse(localStorage.getItem('loopjam.v1'));if(!j)return;const fx=S.fx;Object.assign(S,j.S);for(const k in fx)S.fx[k]={...fx[k],...(j.S.fx||{})[k]};
   {const need=Math.max(6,Math.min(12,S.ntr||0),(j.tr||[]).reduce((m,t,i)=>t?i+1:m,0));while(tracks.length<need)tracks.push(mkTrack());if(S.sel>=tracks.length)S.sel=0}
   (j.tr||[]).forEach((t,i)=>{if(t&&tracks[i])Object.assign(tracks[i],t,{state:'play',off:0,start:0,recEnd:0})})}catch(e){}
@@ -818,6 +830,7 @@ const beatAt=t=>(t-T.t0)*S.bpm/60, timeOf=b=>T.t0+b*60/S.bpm;
 function play(){ensureAudio();if(T.playing)return;T.t0=ctx.currentTime+.08;T.sched=0;T.playing=true;T.timer=setInterval(tick,25);tick();renderTop()}
 function stop(){
   if(!T.playing)return;T.playing=false;clearInterval(T.timer);
+  if(partQ!=null){clearTimeout(partTo);const k=partQ;partQ=null;applyPart(k,0);renderPart()}
   tracks.forEach((t,i)=>{stopSrcs(t);if(t.state==='armed'||(t.state==='rec'&&t.kind==='voice'&&!t.buf))wipe(i);else if(t.state==='rec'){t.state='play';dropRec(t)}t.recEnd=0;t.off=0;t.ev.forEach(e=>e.skip=0)});
   live.forEach((v,k)=>liveOff(k));renderTop();renderTracks();save();
 }
@@ -992,7 +1005,7 @@ function updateShift(t){
 /* ---------- Rückgängig: einzelne Noten und ganze Schritte (Aufnahme, Runde, Löschen, Akkorde) ---------- */
 const hist=[];
 const undoBtn=()=>{const b=$('#undo');if(b)b.disabled=!hist.length};
-const snapTrk=t=>({state:(t.state==='play'||t.buf||t.ev.length)?'play':'empty',kind:t.kind,bars:t.bars,off:t.off,ev:t.ev.map(e=>({...e})),buf:t.buf,recBpm:t.recBpm,recRoot:t.recRoot,follow:t.follow,vol:t.vol,muted:t.muted,chord:t.chord,chordBass:t.chordBass,fx:{...t.fx},synth:t.synth?{...t.synth}:null,kit:t.kit,passes:t.passes});
+const snapTrk=t=>({state:(t.state==='play'||t.buf||t.ev.length)?'play':'empty',kind:t.kind,bars:t.bars,off:t.off,ev:t.ev.map(e=>({...e})),buf:t.buf,recBpm:t.recBpm,recRoot:t.recRoot,follow:t.follow,vol:t.vol,muted:t.muted,pm:t.pm,chord:t.chord,chordBass:t.chordBass,fx:{...t.fx},synth:t.synth?{...t.synth}:null,kit:t.kit,passes:t.passes});
 function pushUndo(i,what){if(i<0||!tracks[i])return;hist.push({i,what,snap:snapTrk(tracks[i]),ch:what==='Akkorde'?JSON.stringify(S.ch):null});if(hist.length>60)hist.shift();undoBtn()}
 function undo(){
   let msg='';
@@ -1010,7 +1023,7 @@ function undo(){
 /* ---------- Spuren: aufnehmen, löschen, laden ---------- */
 function dropRec(t){(t.recNodes||[]).forEach(n=>{try{voiceBus.disconnect(n);n.disconnect()}catch(e){}});t.recNodes=null}
 function wipe(i){const t=tracks[i];stopSrcs(t);dropRec(t);t.fx={tone:0,drive:0,echo:0,rev:0,lo:0,mid:0,hi:0,sc:'off',sca:.7};applyTrackFx(t);
-  if(t.shifter){t.shifter.disconnect();t.shifter=null}if(t.gain)t.input=t.gain;Object.assign(t,{state:'empty',kind:null,ev:[],buf:null,muted:false,overdub:false,chord:false,chordBass:false,recEnd:0});if(ctx)setGain(t)}
+  if(t.shifter){t.shifter.disconnect();t.shifter=null}if(t.gain)t.input=t.gain;Object.assign(t,{pm:0,state:'empty',kind:null,ev:[],buf:null,muted:false,overdub:false,chord:false,chordBass:false,recEnd:0});if(ctx)setGain(t)}
 async function arm(i){
   ensureAudio();const t=tracks[i],voice=S.source==='voice';
   armCancel=-1;if((voice||S.source==='vnote')&&!micOn&&!(await enableMic()))return;
@@ -1145,7 +1158,7 @@ const KIND={voice:'STIMME',synth:'SYNTH',drums:'DRUMS'};
 function renderTracks(){
   tracks.forEach((t,i)=>{const b=trkEls[i];b.className='trk '+(t.state==='empty'?'empty':t.state==='armed'?'armed':t.state==='rec'?'rec':(t.muted?'muted':t.kind))+(i===S.sel?' sel':'');
     b.querySelector('.k').textContent=t.state==='empty'?'LEER':(t.chord?'AKKORDE':t.chordBass?'BASSLAUF':KIND[t.kind])+(t.kind==='synth'&&t.synth&&t.synth.name?' '+t.synth.name:'');
-    b.querySelector('.s').textContent=t.state==='empty'?'Aufnehmen':t.state==='armed'?'Einzähler':t.state==='rec'?'AUFNAHME':t.muted?'STUMM':t.bars+(t.bars>1?' Takte':' Takt');
+    b.querySelector('.s').textContent=t.state==='empty'?'Aufnehmen':t.state==='armed'?'Einzähler':t.state==='rec'?'AUFNAHME':t.muted?(S.np>1?'AUS IN '+PN[S.part]:'STUMM'):t.bars+(t.bars>1?' Takte':' Takt');
     b.querySelector('.vol i').style.height=t.vol*100+'%';
     b.setAttribute('aria-label','Spur '+(i+1)+', '+b.querySelector('.k').textContent+', '+b.querySelector('.s').textContent)});
   const t=tracks[S.sel],full=t.state==='play';
@@ -1346,8 +1359,8 @@ const NOSTORE='Speichern geht in dieser Ansicht nicht. Öffne die HTML-Datei dir
 async function saveJam(){
   const done=tracks.filter(t=>t.state==='play');if(!done.length){toast('Es gibt noch keinen fertigen Loop zum Speichern.');return}
   const id=Date.now(),name=$('#jamname').value.trim()||'Jam vom '+new Date(id).toLocaleDateString('de-DE');
-  const snap={id,name,bpm:S.bpm,swing:S.swing||0,root:S.root,scale:S.scale,n:done.length,
-    tr:tracks.map(t=>t.state!=='play'?null:{kind:t.kind,bars:t.bars,vol:t.vol,muted:t.muted,fx:t.fx,follow:t.follow,recBpm:t.recBpm,recRoot:t.recRoot,synth:t.synth,kit:t.kit,
+  syncPM();const snap={id,name,bpm:S.bpm,swing:S.swing||0,root:S.root,scale:S.scale,n:done.length,np:S.np,part:S.part,
+    tr:tracks.map(t=>t.state!=='play'?null:{kind:t.kind,bars:t.bars,vol:t.vol,muted:t.muted,pm:t.pm,fx:t.fx,follow:t.follow,recBpm:t.recBpm,recRoot:t.recRoot,synth:t.synth,kit:t.kit,
       ev:t.ev.map(e=>({t:e.t,dur:e.dur,d:e.d,o:e.o,pad:e.pad,v:e.v,sd:e.sd,so:e.so})),audio:t.buf?t.buf.getChannelData(0).slice():null,sr:t.buf?t.buf.sampleRate:0}),
     drums:drumBuf.map(b=>b?{a:b.getChannelData(0).slice(),sr:b.sampleRate}:null)};
   try{await jtx('readwrite',s=>s.put(snap))}catch(e){toast(NOSTORE,6000);return}
@@ -1364,20 +1377,20 @@ async function listJams(){
 }
 async function loadJam(j){
   ensureAudio();stop();await workletReady;hist.length=0;undoBtn();tracks.forEach((_,i)=>wipe(i));
-  S.bpm=j.bpm;S.root=j.root;S.scale=j.scale;S.swing=j.swing||0;
+  S.bpm=j.bpm;S.root=j.root;S.scale=j.scale;S.swing=j.swing||0;S.np=j.np||1;S.part=Math.min(j.part||0,S.np-1);partQ=null;
   tracks.length=6;fitTracks(j.tr.reduce((m,s,i)=>s?i+1:m,0));buildGrid();
   j.tr.forEach((s,i)=>{if(!s||!tracks[i])return;const t=tracks[i];
-    Object.assign(t,{kind:s.kind,bars:s.bars,vol:s.vol,muted:s.muted,follow:s.follow,recBpm:s.recBpm,recRoot:s.recRoot,synth:s.synth,kit:s.kit,ev:s.ev.map(e=>({...e})),state:'play',off:0,start:0,recEnd:0,fx:{tone:0,drive:0,echo:0,rev:0,lo:0,mid:0,hi:0,sc:'off',sca:.7,...(s.fx||{})}});applyTrackFx(t);
+    Object.assign(t,{kind:s.kind,bars:s.bars,vol:s.vol,muted:s.muted,pm:s.pm==null?(s.muted?0:15):s.pm,follow:s.follow,recBpm:s.recBpm,recRoot:s.recRoot,synth:s.synth,kit:s.kit,ev:s.ev.map(e=>({...e})),state:'play',off:0,start:0,recEnd:0,fx:{tone:0,drive:0,echo:0,rev:0,lo:0,mid:0,hi:0,sc:'off',sca:.7,...(s.fx||{})}});applyTrackFx(t);
     if(s.audio){const b=ctx.createBuffer(1,s.audio.length,s.sr);b.copyToChannel(s.audio,0);t.buf=b;updateShift(t)}setGain(t)});
   (j.drums||[]).forEach((d,i)=>{if(d){const b=ctx.createBuffer(1,d.a.length,d.sr);b.copyToChannel(d.a,0);drumBuf[i]=b}else drumBuf[i]=null});
-  applyFx();renderTop();renderTracks();renderPlay();renderSound();save();$('#jampanel').hidden=true;toast('Geladen: '+j.name+'. Tippe auf START.');
+  applyFx();renderTop();renderTracks();renderPlay();renderSound();renderPart();save();$('#jampanel').hidden=true;toast('Geladen: '+j.name+'. Tippe auf START.');
 }
 let newT;
 $('#newproj').onclick=()=>{const b=$('#newproj');
   if(!b.classList.contains('ask')){b.classList.add('ask');b.textContent='SICHER?';newT=setTimeout(()=>{b.classList.remove('ask');b.textContent='NEU'},3000);return}
   clearTimeout(newT);b.classList.remove('ask');b.textContent='NEU';
   hist.length=0;undoBtn();if(ctx)stop();tracks.forEach((_,i)=>wipe(i));tracks.length=6;buildGrid();drumBuf.fill(null);
-  Object.assign(S,{bpm:100,swing:0,root:0,scale:'dur',bars:2,passes:1,sel:0});S.ch.prog=[0,4,5,3];S.ch.x=[9,0,7,9];S.ch.name='Pop-Hymne';S.ch.song='Let It Be · With or Without You';S.ch.sel=0;S.ch.bl=[];S.ch.rl=[];S.ch.len=null;
+  clearTimeout(partTo);partQ=null;Object.assign(S,{bpm:100,swing:0,root:0,scale:'dur',bars:2,passes:1,sel:0,np:1,part:0});renderPart();S.ch.prog=[0,4,5,3];S.ch.x=[9,0,7,9];S.ch.name='Pop-Hymne';S.ch.song='Let It Be · With or Without You';S.ch.sel=0;S.ch.bl=[];S.ch.rl=[];S.ch.len=null;
   if(ctx){applyFx();applyTrackFx(tracks[0])}renderTop();renderTracks();renderPlay();renderSound();if(curView==='chord')renderChords();save();
   toast('Neues Projekt. Gespeicherte Jams bleiben erhalten.')};
 $('#undo').onclick=undo;
@@ -1577,6 +1590,34 @@ $('#editNotes').onclick=()=>openRoll(S.sel);
 
 /* Anzeige-Schleife: schreibt nur, was sich wirklich geändert hat */
 const dots=[...document.querySelectorAll('#dots i')],mbuf=new Float32Array(512),lvlEl=$('#lvl'),sungEl=$('#sung'),voiceEl=$('#voicev');let lastDot=-2,lastSw=0,lastLvl=-1;
+
+/* ---------- Songteile A–D: jeder Teil merkt sich, welche Spuren laufen (pm = Bitmaske je Spur) ---------- */
+function syncPM(){const bit=1<<S.part;tracks.forEach(t=>{if(t.state==='empty'){t.pm=0;return}if(t.pm==null)t.pm=0;t.pm=t.muted?t.pm&~bit:t.pm|bit})}
+function applyPart(k,when,nosync){if(!nosync)syncPM();S.part=k;const bit=1<<k;
+  tracks.forEach(t=>{if(t.state==='empty')return;t.muted=!(t.pm&bit);if(t.gain&&ctx)t.gain.gain.setTargetAtTime(t.muted?0:t.vol,Math.max(ctx.currentTime,when||0),.006)});save()}
+function partLen(){let L=4;tracks.forEach(t=>{if(t.state!=='empty')L=Math.max(L,t.bars*4)});return L}
+function goPart(k){
+  if(partQ!=null&&(k===partQ||k===S.part)){clearTimeout(partTo);partQ=null;renderPart();if(k===S.part)toast('Wechsel abgebrochen.');return}
+  if(k===S.part)return;
+  if(!T.playing||!ctx){applyPart(k,0);renderTracks();renderPart();return}
+  const L=partLen(),B=Math.ceil((beatAt(ctx.currentTime)+.05)/L)*L,tb=timeOf(B);partQ=k;clearTimeout(partTo);
+  partTo=setTimeout(()=>{partQ=null;applyPart(k,tb);renderTracks();renderPart()},Math.max(0,(tb-ctx.currentTime-.04)*1000));renderPart();
+}
+function addPart(){if(S.np>=4){toast('Mehr als vier Teile gehen nicht.');return}
+  syncPM();const nb=1<<S.np,cb=1<<S.part;tracks.forEach(t=>{if(t.pm&cb)t.pm|=nb});S.np++;
+  applyPart(S.np-1,0);renderTracks();renderPart();toast('Teil '+PN[S.part]+' ist eine Kopie. Schalte Spuren an oder aus, oder nimm neue auf.',4500)}
+function delPart(){if(S.np<2)return;const b=$('#partdel');if(b.textContent!=='WIRKLICH?'){b.textContent='WIRKLICH?';setTimeout(()=>b.textContent='TEIL LÖSCHEN',2500);return}
+  syncPM();const k=S.part,lo=(1<<k)-1;tracks.forEach(t=>{t.pm=(t.pm&lo)|((t.pm>>(k+1))<<k)});clearTimeout(partTo);partQ=null;S.np--;
+  applyPart(Math.min(k,S.np-1),0,true);b.textContent='TEIL LÖSCHEN';renderTracks();renderPart()}
+function renderPart(){const pb=$('#partBtn');pb.textContent=partQ!=null?PN[S.part]+' → '+PN[partQ]:'TEIL '+PN[S.part];pb.classList.toggle('q',partQ!=null);
+  const box=$('#partbtns');box.innerHTML='';for(let k=0;k<S.np;k++){const n=tracks.filter(t=>t.state!=='empty'&&(k===S.part?!t.muted:(t.pm>>k)&1)).length,b=el('button','btn'+(k===S.part?' cur':'')+(k===partQ?' q':''));
+    b.innerHTML=PN[k]+'<small>'+n+(n===1?' Spur':' Spuren')+'</small>';b.onclick=()=>{goPart(k);if(!T.playing)$('#partpop').hidden=true};box.append(b)}
+  $('#partadd').disabled=S.np>=4;$('#partdel').hidden=S.np<2}
+$('#partBtn').onclick=()=>{const p=$('#partpop');p.hidden=!p.hidden;if(!p.hidden)renderPart()};
+{const rt=renderTracks;renderTracks=function(){rt();if(!$('#partpop').hidden)renderPart()}}
+$('#partadd').onclick=addPart;$('#partdel').onclick=delPart;
+document.addEventListener('pointerdown',e=>{const p=$('#partpop');if(!p.hidden&&!p.contains(e.target)&&e.target.id!=='partBtn')p.hidden=true},true);
+renderPart();
 (function frame(now){
   requestAnimationFrame(frame);
   if(now-lastSw>300){lastSw=now;swSync()}
