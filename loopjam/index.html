@@ -216,6 +216,8 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 .chslots .btn.cur{background:var(--pink);color:var(--paper)}
 .chpick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .chpick .btn{font-size:12px;padding:10px 1px}
+#chcol{font-size:12px;padding:10px 8px;white-space:nowrap}
+.chname{font-family:var(--body);font-size:12px;opacity:.8;text-align:right;line-height:1.2;overflow:hidden}
 #chlenbox{box-shadow:none;padding:2px 5px;gap:4px}
 #chlenbox .sq{width:36px;height:36px}
 #chlenv{font-family:var(--disp);font-size:12px;min-width:86px;text-align:center}
@@ -268,7 +270,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <h3>EIGENE DRUM-SOUNDS</h3>
       <div class="slots" id="slots"></div>
       <p class="hint" style="margin-top:8px">Feld antippen, Audiodatei wählen. Sie ersetzt den Sound in jedem Kit.</p>
-      <p class="hint" style="margin-top:8px;opacity:.75">Version 2026-12-09 c</p>
+      <p class="hint" style="margin-top:8px;opacity:.75">Version 2026-12-09 e</p>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
       <input type="file" id="smpfile" accept="audio/*" hidden>
     </div>
@@ -276,13 +278,13 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 
   <div class="view" id="v-chord">
     <div class="chslots" id="chslots"></div>
-    <div class="row"><div class="chpick sp" id="chpick"></div><div class="grp box" id="chlenbox"><button class="btn sq" id="chshort" aria-label="Gewählten Akkord einen halben Schlag kürzer">−</button><span id="chlenv">4 Schläge</span><button class="btn sq" id="chlong" aria-label="Gewählten Akkord einen halben Schlag länger">+</button></div></div>
+    <div class="row"><div class="chpick sp" id="chpick"></div><button class="btn" id="chcol" aria-label="Farbe des gewählten Akkords">FARBE: PUR</button><div class="grp box" id="chlenbox"><button class="btn sq" id="chshort" aria-label="Gewählten Akkord einen halben Schlag kürzer">−</button><span id="chlenv">4 Schläge</span><button class="btn sq" id="chlong" aria-label="Gewählten Akkord einen halben Schlag länger">+</button></div></div>
     <div class="row wrap">
       <select class="btn" id="chinst" aria-label="Instrument für die Akkorde"></select>
       <select class="btn" id="chbars" aria-label="Länge in Takten"><option value="1">1 TAKT</option><option value="2">2 TAKTE</option><option value="4">4 TAKTE</option><option value="8">8 TAKTE</option></select>
       <select class="btn" id="chpat" aria-label="Spielweise"><option value="rnd">GROOVE-ZUFALL</option><option value="rhy">RHYTHMUS</option><option value="hold">GEHALTEN</option><option value="arp">ZERLEGT</option></select>
       <select class="btn" id="chbass" aria-label="Bass zu den Akkorden"><option value="off">OHNE BASS</option><option value="root">BASS: GRUNDTON</option><option value="eight">BASS: ACHTEL</option><option value="groove">BASS: GROOVE</option><option value="rnd">BASS: ZUFALL</option></select>
-      <span class="sp"></span>
+      <span class="sp"></span><span id="chname" hidden></span>
       <button class="btn big-btn" id="chrand">ZUFALL</button>
       <button class="btn big-btn" id="chput">AUF SPUR 1 LEGEN</button>
     </div>
@@ -493,7 +495,7 @@ const VPRE={'TROCKEN':{},'NATUR':{comp:{amt:.35},rev:{mix:.12,size:.3}},
   'TELEFON':{tele:{amt:1},sat:{amt:.4},comp:{amt:.6}},
   'TIEFE STIMME':{oct:{mix:.7,div:.5},comp:{amt:.5},sat:{amt:.2},rev:{mix:.1,size:.3}}};
 
-const S={bpm:100,root:0,scale:'dur',bars:2,click:true,quant:true,source:'synth',oct:4,sel:0,passes:1,fxPre:null,bass:{snd:'E-BASS',view:'str',oct:1},synView:'pads',slide:false,kit:'akustik',monitor:true,aec:true,swing:0,tapMs:0,audio:'fast',latMs:0,latAuto:null,ch:{prog:[0,4,5,3],inst:'PIANO',pat:'rnd',sel:0,bass:'off',bl:[],rl:[],len:null},
+const S={bpm:100,root:0,scale:'dur',bars:2,click:true,quant:true,source:'synth',oct:4,sel:0,passes:1,fxPre:null,bass:{snd:'E-BASS',view:'str',oct:1},synView:'pads',slide:false,kit:'akustik',monitor:true,aec:true,swing:0,tapMs:0,audio:'fast',latMs:0,latAuto:null,ch:{prog:[0,4,5,3],x:[9,0,7,9],name:'Pop-Hymne',song:'Let It Be · With or Without You',inst:'PIANO',pat:'rnd',sel:0,bass:'off',bl:[],rl:[],len:null},
   synth:{...PRESETS.PIANO,name:'PIANO'},
   fx:{tune:{on:false,amt:.7},eq:{on:false,lo:0,mid:0,hi:0},comp:{on:false,amt:.5},sat:{on:false,amt:.3},echo:{on:false,mix:.3,fb:.4,div:.75},rev:{on:true,mix:.25,size:.5},dbl:{on:false,mix:.5},enh:{on:false,amt:.5},oct:{on:false,mix:.5,div:.5},tele:{on:false,amt:1}}};
 const mkTrack=()=>({state:'empty',kind:null,bars:2,off:0,start:0,recEnd:0,ev:[],buf:null,recBpm:100,recRoot:0,follow:true,vol:.8,muted:false,overdub:false,chord:false,chordBass:false,fx:{tone:0,drive:0,echo:0,rev:0,lo:0,mid:0,hi:0,sc:'off',sca:.7},synth:null,gain:null,shifter:null,input:null,srcs:[],recNode:null});
@@ -844,13 +846,64 @@ function setBpm(v){
 }
 /* ---------- Akkordfolgen ---------- */
 let curView='play';
-// bewährte Folgen als Stufen (0 = erste Stufe der Tonart)
-const PROGS={dur:{2:[[0,3],[0,4],[5,3],[0,5],[3,4],[1,4]],4:[[0,4,5,3],[5,3,0,4],[0,5,3,4],[0,3,4,3],[0,3,5,4],[3,0,4,5],[1,4,0,5],[0,2,3,4],[0,4,3,4]]},
-  moll:{2:[[0,5],[0,6],[0,3],[5,6],[0,4]],4:[[0,5,2,6],[0,6,5,6],[0,3,5,4],[0,5,3,4],[0,3,6,2],[5,6,0,0],[0,2,6,5],[0,6,5,4]]}};
-const chSlots=()=>Math.max(2,S.bars),pk=a=>a[Math.floor(Math.random()*a.length)],hum=()=>1+(Math.random()-.5)*.14;
-function randProg(){const P=PROGS[S.scale],n=chSlots(),one=a=>pk(a).slice();
-  if(n<=4)return one(P[n]);const a=one(P[4]),b=Math.random()<.5?a.slice():one(P[4]);b[3]=S.scale==='dur'?4:(Math.random()<.5?4:6);return a.concat(b)}
-function chName(r){const sc=SCALES[S.scale],iv=k=>sc[(r+k)%7]+(r+k>=7?12:0)-sc[r];return NOTES[(S.root+sc[r])%12]+(iv(4)===6?'dim':iv(2)===3?'m':'')}
+// Bekannte Akkordfolgen, die immer funktionieren. Stufen: 0 = erste Stufe der Tonart.
+// x = Farbe pro Akkord: 0 Dreiklang, 7 Septime, 9 add9, 2 sus2, 4 sus4 (alles leitereigen, klingt also immer passend)
+const PL={dur:[
+  {n:'Pop-Hymne',s:'Let It Be · With or Without You',p:[0,4,5,3],x:[9,0,7,9]},
+  {n:'Gefühlvoller Pop',s:'Numb · Love the Way You Lie',p:[5,3,0,4],x:[7,9,9,4]},
+  {n:'50er Doo-Wop',s:'Stand By Me · Earth Angel',p:[0,5,3,4],x:[0,7,0,7]},
+  {n:'Royal Road',s:'J-Pop und Anime',p:[3,4,2,5],x:[7,7,7,7]},
+  {n:'Moderner Pop',s:'Charts seit 2010',p:[3,4,5,0],x:[9,4,7,9]},
+  {n:'Hymne rückwärts',s:'Stadion-Refrain',p:[3,0,4,5],x:[9,9,4,7]},
+  {n:'Hoffnungsvoll',s:'Singer-Songwriter',p:[0,3,5,4],x:[9,7,7,4]},
+  {n:'Jazz-Turnaround',s:'I-vi-ii-V',p:[0,5,1,4],x:[7,7,7,7]},
+  {n:'Neo-Soul',s:'ii-V-I mit Septimen',p:[1,4,0,5],x:[7,7,7,7]},
+  {n:'Lo-Fi',s:'Chill-Beats',p:[3,2,5,4],x:[7,7,7,4]},
+  {n:'Verträumt',s:'Indie-Pop',p:[0,2,5,3],x:[7,7,7,9]},
+  {n:'Pachelbel-Kanon',s:'Canon in D · Basket Case',p:[0,4,5,2,3,0,3,4],x:[9,0,7,7,9,0,7,4]},
+  {n:'Let-It-Be lang',s:'Strophe und Refrain',p:[0,4,5,3,0,4,3,0],x:[9,0,7,9,9,4,7,9]},
+  {n:'Pop-Punk',s:'Vier-Akkord-Klassiker',p:[0,4,5,3,5,3,0,4],x:[0,0,0,0,7,9,9,4]}],
+ moll:[
+  {n:'Episch',s:'Name of Love · Zombie',p:[0,5,2,6],x:[7,7,9,0]},
+  {n:'Hello-Folge',s:'Hello (Adele)',p:[0,2,6,5],x:[7,9,0,7]},
+  {n:'Unsterblich',s:'My Immortal',p:[0,5,6,4],x:[0,7,0,7]},
+  {n:'Hin und zurück',s:'Somebody That I Used to Know',p:[0,6,5,6],x:[7,0,7,4]},
+  {n:'Ozean',s:'ocean eyes',p:[5,6,0,0],x:[7,0,7,9]},
+  {n:'Traurig schön',s:'Balladen',p:[5,3,0,4],x:[7,7,9,7]},
+  {n:'Entspannt',s:'Kayleigh',p:[0,6,4,5],x:[7,0,7,7]},
+  {n:'Dont-Speak-Folge',s:"Don't Speak",p:[0,4,3,6],x:[7,7,7,0]},
+  {n:'Dunkler Trap',s:'Trap und Drill',p:[0,5,3,4],x:[0,7,7,0]},
+  {n:'Lo-Fi Moll',s:'Chill-Beats',p:[0,3,6,2],x:[7,7,7,7]},
+  {n:'Quintfall',s:'I Will Survive · Autumn Leaves',p:[0,3,6,2,5,1,4,0],x:[7,7,7,7,7,7,7,7]},
+  {n:'Episch lang',s:'Filmmusik',p:[0,5,2,6,0,5,6,6],x:[7,7,9,0,7,7,0,4]}]};
+// passende Akkordzahl: 1 Takt 2 Akkorde, sonst ein oder zwei pro Takt (bekannte Folgen haben 4 oder 8)
+const chSlots=()=>{const b=S.bars,n=(S.ch.prog||[]).length,def=Math.max(2,b);return (n===b*2&&n<=8&&b<=4)||n===def?n:def},pk=a=>a[Math.floor(Math.random()*a.length)],hum=()=>1+(Math.random()-.5)*.14;
+function randProg(){const b=S.bars,L=PL[S.scale],c=S.ch;let want=b===1?2:b===2?(S.bpm>130?2:4):b===4?4:8;
+  let cand=L.filter(q=>q.p.length===want);if(want===2)cand=L.filter(q=>q.p.length===4);
+  if(want===8)cand=cand.concat(L.filter(q=>q.p.length===4));
+  const last=c.name,pool=cand.filter(q=>q.n!==last),q=pk(pool.length?pool:cand);
+  let p=q.p.slice(),x=q.x.slice();
+  if(want===2){p=p.slice(0,2);x=x.slice(0,2)}
+  if(want===8&&p.length===4){p=p.concat(p);x=x.concat(x.map(v=>v===0&&Math.random()<.5?7:v))}
+  // Farben dosieren: mal pur, mal mit allen Farben
+  const lvl=Math.random();if(lvl<.25)x=x.map(()=>0);else if(lvl<.5)x=x.map(v=>v===7?7:0);
+  c.name=q.n;c.song=q.s;return {p,x}}
+const chX=i=>(S.ch.x&&S.ch.x[i])||0;
+function chName(r,x){const sc=SCALES[S.scale],iv=k=>sc[(r+k)%7]+(r+k>=7?12:0)-sc[r],nm=NOTES[(S.root+sc[r])%12],dim=iv(4)===6,min=iv(2)===3;x=x||0;
+  if(x===2)return nm+'sus2';if(x===4)return nm+'sus4';
+  if(x===7)return nm+(dim?'m7♭5':min?'m7':iv(6)===11?'maj7':'7');
+  return nm+(dim?'dim':min?'m':'')+(x===9?'add9':'')}
+const chTones=(r,x)=>x===7?[0,2,4,6]:x===9?[0,2,4,8]:x===2?[0,1,4]:x===4?[0,3,4]:[0,2,4];
+// Stimmführung: jede Umkehrung prüfen und die nehmen, die am wenigsten springt
+function voiceChord(r,x,base,prev){const sc=SCALES[S.scale],mid=s=>12*(Math.floor(s/7)+1)+S.root+sc[((s%7)+7)%7];
+  const raw=chTones(r,x).map(k=>base*7+r+k),cands=[];
+  for(let sh=-1;sh<=1;sh++)for(let j=0;j<raw.length;j++){const v=raw.map((s,i)=>s+(i<j?7:0)+sh*7);cands.push(v)}
+  const center=12*(base+1)+S.root+7;let best=null,bs=1e9;
+  cands.forEach(v=>{const m=v.map(mid),avg=m.reduce((a,b)=>a+b,0)/m.length;if(Math.min(...m)<12*(base+1)-3||Math.max(...m)>12*(base+2)+12)return;
+    let sc2=Math.abs(avg-center)*(prev?.35:1);
+    if(prev){const pm=prev.map(mid);sc2+=m.reduce((a,n)=>a+Math.min(...pm.map(q=>Math.abs(q-n))),0)}
+    if(sc2<bs){bs=sc2;best=v}});
+  return (best||raw).slice().sort((a,b)=>a-b)}
 // Akkordlängen in Schlägen: mal gerade, mal verschoben (2+6, 6+2, vorgezogen um eine Achtel ...)
 function randLens(){const n=chSlots(),tot=S.bars*4,L=tot/n,eq=Array(n).fill(L);if(Math.random()<.1)return eq;
   const bd=[0];for(let k=1;k<n;k++)bd.push(k*L+pk(L>=4?[-1,1,-1,1,-2,2,-2,2,-.5,0]:[-1,1,-1,1,-.5,.5,0]));bd.push(tot);
@@ -858,18 +911,18 @@ function randLens(){const n=chSlots(),tot=S.bars*4,L=tot/n,eq=Array(n).fill(L);i
 // zufälliger Anschlag-Rhythmus pro Akkord auf dem Achtel-Raster, mit Betonungen
 function genRhy(){S.ch.rl=S.ch.len.map(L=>{const o=[[0,1]];for(let t=.5;t<L;t+=.5){const on=t%1===0;if(Math.random()<(on?.45:.32))o.push([t,on?.85:.68])}
   if(o.length<2&&L>=2)o.push([L>=3?1.5:1,.75]);return o.map(([t,v],i)=>[t,Math.min(1.6,((i<o.length-1?o[i+1][0]:L)-t)*.88),v])})}
-function fitProg(){const n=chSlots(),c=S.ch,tot=S.bars*4;if(c.prog.length!==n){const q=[];for(let i=0;i<n;i++)q.push(c.prog[i%c.prog.length]);c.prog=q}
+function fitProg(){const n=chSlots(),c=S.ch,tot=S.bars*4;if(!c.x||c.x.length!==c.prog.length)c.x=c.prog.map((_,i)=>(c.x&&c.x[i])||0);if(c.prog.length!==n){const q=[],qx=[];for(let i=0;i<n;i++){q.push(c.prog[i%c.prog.length]);qx.push(c.x[i%c.x.length])}c.prog=q;c.x=qx}
   if(!c.len||c.len.length!==n||Math.abs(c.len.reduce((x,y)=>x+y,0)-tot)>.01){c.len=Array(n).fill(tot/n);c.rl=[];c.bl=[]}
   if(c.sel>=n)c.sel=0}
 function chordEvents(){
   const c=S.ch,p=PRESETS[c.inst],base=4-(p.oct||0),ev=[],strum=p.set==='guitar'?.03:.008;let t0=0;
   if(c.pat==='rnd'&&(!c.rl||c.rl.length!==c.len.length))genRhy();
-  c.prog.forEach((r,i)=>{const L=c.len[i],lo=r>=3?-1:0,tones=[0,2,4].map(k=>({d:(r+k)%7,o:base+lo+Math.floor((r+k)/7)})),bass={d:r,o:base-1+lo};
+  let prev=null;c.prog.forEach((r,i)=>{const L=c.len[i],lo=r>=3?-1:0,vs=voiceChord(r,chX(i),base,prev);prev=vs;const tones=vs.map(s=>({d:((s%7)+7)%7,o:Math.floor(s/7)})),bass={d:r,o:base-1+lo};
     const add=(tn,t,dur,k,v)=>ev.push({t:t0+t+(k||0)*strum,dur,d:tn.d,o:tn.o,v:(v||1)*hum()});add(bass,0,L-.1,0,.9);
     if(c.pat==='hold')tones.forEach((tn,k)=>add(tn,0,L-.1,k));
     else if(c.pat==='rhy')[[0,1.4,1],[1.5,.9,.75],[2.5,.9,.85],[3.5,.45,.7],[4,1.4,.95],[5.5,.9,.75],[6.5,.9,.8]].filter(x=>x[0]<L).forEach(([t,d,v])=>tones.forEach((tn,k)=>add(tn,t,Math.min(d,L-t),k,v)));
     else if(c.pat==='rnd')c.rl[i].filter(x=>x[0]<L).forEach(([t,d,v])=>tones.forEach((tn,k)=>add(tn,t,Math.min(d,L-t),k,v)));
-    else{const top={d:tones[0].d,o:tones[0].o+1},seq=[tones[0],tones[1],tones[2],top,tones[2],tones[1],tones[2],tones[1]];for(let s=0;s<L*2;s++)add(seq[s%8],s*.5,.9,0,s%2?.72:.95)}
+    else{const tp=tones.length>3?tones[3]:{d:tones[0].d,o:tones[0].o+1},seq=[tones[0],tones[1],tones[2],tp,tones[2],tones[1],tones[2],tones[1]];for(let s=0;s<L*2;s++)add(seq[s%8],s*.5,.9,0,s%2?.72:.95)}
     t0+=L});
   return ev}
 function writeChords(force){
@@ -906,10 +959,11 @@ function chLen(d){fitProg();const c=S.ch,n=c.len.length,i=c.sel,j=i<n-1?i+1:i-1;
 function renderChords(){
   fitProg();const c=S.ch,t=tracks[S.sel];$('#chslots').innerHTML='';$('#chpick').innerHTML='';
   $('#chslots').style.gridTemplateColumns=c.len.map(l=>'minmax(0,'+l+'fr)').join(' ');
-  c.prog.forEach((r,i)=>{const b=el('button','btn'+(i===c.sel?' cur':''));b.textContent=chName(r);const s=el('small');s.textContent=fmtLen(c.len[i]);b.append(s);b.onclick=()=>{c.sel=i;renderChords()};$('#chslots').append(b)});
-  for(let k=0;k<7;k++){const b=el('button','btn'+(c.prog[c.sel]===k?' on':''));b.textContent=chName(k);b.onclick=()=>{c.prog[c.sel]=k;c.sel=(c.sel+1)%c.prog.length;writeChords(false);renderChords();save();
-      ensureAudio();if(!tracks[S.sel].chord){const p=PRESETS[c.inst]||PRESETS.PIANO,o=4-(p.oct||0)+(k>=3?-1:0);[0,2,4].forEach(x=>synthOn(p,noteMidi((k+x)%7,o+Math.floor((k+x)/7)),ctx.currentTime,master,.8))}};$('#chpick').append(b)}
-  $('#chlenv').textContent=fmtLen(c.len[c.sel]);
+  c.prog.forEach((r,i)=>{const b=el('button','btn'+(i===c.sel?' cur':''));b.textContent=chName(r,chX(i));const s=el('small');s.textContent=fmtLen(c.len[i]);b.append(s);b.onclick=()=>{c.sel=i;renderChords()};$('#chslots').append(b)});
+  for(let k=0;k<7;k++){const b=el('button','btn'+(c.prog[c.sel]===k?' on':''));b.textContent=chName(k);b.onclick=()=>{const i0=c.sel;c.prog[i0]=k;c.x[i0]=0;c.name='';c.sel=(c.sel+1)%c.prog.length;writeChords(false);renderChords();save();
+      ensureAudio();if(!tracks[S.sel].chord)chPreview(k,0)};$('#chpick').append(b)}
+  $('#chlenv').textContent=fmtLen(c.len[c.sel]);$('#chcol').textContent='FARBE: '+({0:'PUR',7:'7',9:'ADD9',2:'SUS2',4:'SUS4'})[chX(c.sel)];
+  $('#chname').textContent=c.name?c.name+' · '+c.song:'';
   $('#chinst').value=c.inst;$('#chbars').value=S.bars;$('#chpat').value=c.pat;
   $('#chbass').value=c.bass;$('#chput').textContent=t.chord?'LÄUFT':'AUF SPUR '+(S.sel+1);
 }
@@ -1202,7 +1256,11 @@ $('#chpat').onchange=e=>{S.ch.pat=e.target.value;if(S.ch.pat==='rnd'){fitProg();
 $('#chshort').onclick=()=>chLen(-.5);$('#chlong').onclick=()=>chLen(.5);
 $('#chbars').onchange=e=>{S.bars=+e.target.value;renderTop();writeChords(false);renderChords();save()};
 $('#chbass').onchange=e=>{S.ch.bass=e.target.value;fitProg();if(S.ch.bass==='rnd')genBassRnd();if(!writeChords(false)&&S.ch.bass!=='off')toast('Der Bass kommt dazu, sobald die Akkorde auf einer Spur liegen. Tippe auf ZUFALL oder AUF SPUR.');renderTracks();save()};
-$('#chrand').onclick=()=>{const c=S.ch;c.prog=randProg();c.sel=0;c.len=randLens();c.pat='rnd';genRhy();if(c.bass!=='off'||c.inst==='NUR BASS'){c.bass='rnd';genBassRnd()}writeChords(true);renderChords();save()};
+function chPreview(k,x){const p=PRESETS[S.ch.inst]||PRESETS.PIANO,base=4-(p.oct||0);voiceChord(k,x,base,null).forEach(s=>synthOn(p,noteMidi(((s%7)+7)%7,Math.floor(s/7)),ctx.currentTime,master,.8))}
+$('#chcol').onclick=()=>{fitProg();const c=S.ch,i=c.sel,r=c.prog[i],seq=[0,7,9,2,4];let k=seq.indexOf(chX(i));
+  for(let n=0;n<5;n++){k=(k+1)%5;const x=seq[k];if(x===4&&S.scale==='dur'&&r===3)continue;if(x===4&&S.scale==='moll'&&r===5)continue;if((x===2||x===4)&&chName(r).endsWith('dim'))continue;break}
+  c.x[i]=seq[k];writeChords(false);renderChords();save();ensureAudio();if(!tracks[S.sel].chord)chPreview(r,c.x[i])};
+$('#chrand').onclick=()=>{const c=S.ch,r=randProg();c.prog=r.p;c.x=r.x;c.sel=0;toast('🎵 '+c.name+' – klingt wie: '+c.song);c.len=randLens();c.pat='rnd';genRhy();if(c.bass!=='off'||c.inst==='NUR BASS'){c.bass='rnd';genBassRnd()}writeChords(true);renderChords();save()};
 $('#chput').onclick=()=>{writeChords(true);renderChords()};
 
 /* Bedienung */
@@ -1303,7 +1361,7 @@ $('#newproj').onclick=()=>{const b=$('#newproj');
   if(!b.classList.contains('ask')){b.classList.add('ask');b.textContent='SICHER?';newT=setTimeout(()=>{b.classList.remove('ask');b.textContent='NEU'},3000);return}
   clearTimeout(newT);b.classList.remove('ask');b.textContent='NEU';
   hist.length=0;undoBtn();if(ctx)stop();tracks.forEach((_,i)=>wipe(i));tracks.length=6;buildGrid();drumBuf.fill(null);
-  Object.assign(S,{bpm:100,swing:0,root:0,scale:'dur',bars:2,passes:1,sel:0});S.ch.prog=[0,4,5,3];S.ch.sel=0;S.ch.bl=[];S.ch.rl=[];S.ch.len=null;
+  Object.assign(S,{bpm:100,swing:0,root:0,scale:'dur',bars:2,passes:1,sel:0});S.ch.prog=[0,4,5,3];S.ch.x=[9,0,7,9];S.ch.name='Pop-Hymne';S.ch.song='Let It Be · With or Without You';S.ch.sel=0;S.ch.bl=[];S.ch.rl=[];S.ch.len=null;
   if(ctx){applyFx();applyTrackFx(tracks[0])}renderTop();renderTracks();renderPlay();renderSound();if(curView==='chord')renderChords();save();
   toast('Neues Projekt. Gespeicherte Jams bleiben erhalten.')};
 $('#undo').onclick=undo;
