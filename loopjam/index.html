@@ -144,7 +144,7 @@ select.btn{appearance:none;-webkit-appearance:none;font-size:17px;padding:8px 12
 #bassctl[hidden]{display:none}
 #bassctl .btn{font-size:11px;padding:10px 4px;white-space:normal;width:100%}
 #bassctl .btn[hidden]{display:none}
-#beatBtn{background:var(--pink);color:var(--paper)}
+#beatBtn,#melBtn{background:var(--pink);color:var(--paper)}
 #slideBtn.on{background:var(--pink);color:var(--paper)}
 .fb{display:grid;grid-template-rows:repeat(4,minmax(0,1fr));min-height:112px;background:#6b4526;border:3px solid var(--ink);border-radius:12px;overflow:hidden;touch-action:none}
 .fb[hidden]{display:none}
@@ -244,7 +244,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <span class="sp"></span><span class="row" id="octrow"><button class="btn sq" id="octDn" aria-label="Oktave tiefer">−</button><button class="btn sq" id="octUp" aria-label="Oktave höher">+</button></span>
     </div>
     <div class="playrow">
-    <div id="bassctl" hidden><select class="btn" id="kitSel" aria-label="Drum-Kit"></select><select class="btn" id="beatSel" aria-label="Beat-Stil"></select><button class="btn big-btn" id="beatBtn" aria-label="Fertigen Beat auf eine Spur legen">BEAT</button><select class="btn" id="synSnd" aria-label="Instrument"></select><select class="btn" id="bassSnd" aria-label="Bass-Sound"></select><button class="btn" id="bassView">TASTEN ZEIGEN</button><button class="btn" id="slideBtn" aria-pressed="false">SLIDE AUS</button></div>
+    <div id="bassctl" hidden><select class="btn" id="kitSel" aria-label="Drum-Kit"></select><select class="btn" id="beatSel" aria-label="Beat-Stil"></select><button class="btn big-btn" id="beatBtn" aria-label="Fertigen Beat auf eine Spur legen">BEAT</button><select class="btn" id="synSnd" aria-label="Instrument"></select><select class="btn" id="bassSnd" aria-label="Bass-Sound"></select><button class="btn" id="bassView">TASTEN ZEIGEN</button><button class="btn" id="slideBtn" aria-pressed="false">SLIDE AUS</button><button class="btn big-btn" id="melBtn" aria-label="Melodie zu den Akkorden erfinden">MELODIE</button></div>
     <div class="pads" id="pads"></div>
     <div class="keys" id="keys" hidden></div>
     <div class="fb" id="fb" hidden></div>
@@ -273,7 +273,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <h3>EIGENE DRUM-SOUNDS</h3>
       <div class="slots" id="slots"></div>
       <p class="hint" style="margin-top:8px">Feld antippen, Audiodatei wählen. Sie ersetzt den Sound in jedem Kit.</p>
-      <div class="row" style="margin-top:8px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-10 a</p></div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-10 b</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
       <input type="file" id="smpfile" accept="audio/*" hidden>
     </div>
@@ -561,7 +561,7 @@ const tracks=Array.from({length:6},mkTrack);
 const drumBuf=new Array(8).fill(null), drumName=new Array(8).fill('');
 
 /* ---------- speichern ---------- */
-function save(){try{syncPM();S.ntr=tracks.length;localStorage.setItem('loopjam.v1',JSON.stringify({S,tr:tracks.map(t=>(t.state==='play'&&t.kind!=='voice')?{kind:t.kind,bars:t.bars,vol:t.vol,muted:t.muted,pm:t.pm,beat:t.beat,chord:t.chord,chordBass:t.chordBass,fx:t.fx,synth:t.synth,kit:t.kit,ev:t.ev.map(e=>({t:e.t,dur:e.dur,d:e.d,o:e.o,pad:e.pad,v:e.v,sd:e.sd,so:e.so}))}:null)}))}catch(e){}}
+function save(){try{syncPM();S.ntr=tracks.length;localStorage.setItem('loopjam.v1',JSON.stringify({S,tr:tracks.map(t=>(t.state==='play'&&t.kind!=='voice')?{kind:t.kind,bars:t.bars,vol:t.vol,muted:t.muted,pm:t.pm,beat:t.beat,mel:t.mel,chord:t.chord,chordBass:t.chordBass,fx:t.fx,synth:t.synth,kit:t.kit,ev:t.ev.map(e=>({t:e.t,dur:e.dur,d:e.d,o:e.o,pad:e.pad,v:e.v,sd:e.sd,so:e.so}))}:null)}))}catch(e){}}
 (function load(){try{const j=JSON.parse(localStorage.getItem('loopjam.v1'));if(!j)return;const fx=S.fx;Object.assign(S,j.S);for(const k in fx)S.fx[k]={...fx[k],...(j.S.fx||{})[k]};
   {const need=Math.max(6,Math.min(12,S.ntr||0),(j.tr||[]).reduce((m,t,i)=>t?i+1:m,0));while(tracks.length<need)tracks.push(mkTrack());if(S.sel>=tracks.length)S.sel=0}
   (j.tr||[]).forEach((t,i)=>{if(t&&tracks[i])Object.assign(tracks[i],t,{state:'play',off:0,start:0,recEnd:0})})}catch(e){}
@@ -1059,7 +1059,7 @@ function undo(){
 /* ---------- Spuren: aufnehmen, löschen, laden ---------- */
 function dropRec(t){(t.recNodes||[]).forEach(n=>{try{voiceBus.disconnect(n);n.disconnect()}catch(e){}});t.recNodes=null}
 function wipe(i){const t=tracks[i];stopSrcs(t);dropRec(t);t.fx={tone:0,drive:0,echo:0,rev:0,lo:0,mid:0,hi:0,sc:'off',sca:.7};applyTrackFx(t);
-  if(t.shifter){t.shifter.disconnect();t.shifter=null}if(t.gain)t.input=t.gain;Object.assign(t,{pm:0,beat:null,state:'empty',kind:null,ev:[],buf:null,muted:false,overdub:false,chord:false,chordBass:false,recEnd:0});if(ctx)setGain(t)}
+  if(t.shifter){t.shifter.disconnect();t.shifter=null}if(t.gain)t.input=t.gain;Object.assign(t,{pm:0,beat:null,mel:false,state:'empty',kind:null,ev:[],buf:null,muted:false,overdub:false,chord:false,chordBass:false,recEnd:0});if(ctx)setGain(t)}
 async function arm(i){
   ensureAudio();const t=tracks[i],voice=S.source==='voice';
   armCancel=-1;if((voice||S.source==='vnote')&&!micOn&&!(await enableMic()))return;
@@ -1214,7 +1214,7 @@ function renderPlay(){
   const v=S.source==='voice'||S.source==='vnote';
   const bs=S.source==='bass',sy=S.source==='synth',bk=bs&&S.bass.view==='keys',sk=sy&&S.synView==='keys',pi=S.source==='piano'||bk||sk,np=v||pi||bs;$('#pads').hidden=np;$('#pads').style.display=np?'none':'';$('#keys').hidden=!pi;if(pi)renderKeys();
   $('#fb').hidden=!(bs&&!bk);if(bs&&!bk)renderFret();const dr=S.source==='drums';$('#bassctl').hidden=!(bs||sy||dr||S.source==='piano');{const k=$('#kitSel-sw'),g=$('#beatSel-sw');if(k)k.hidden=!dr;if(g)g.hidden=!dr;$('#beatBtn').hidden=!dr}$('#kitSel').value=S.kit;$('#slideBtn').hidden=dr;$('#bassSnd').value=S.bass.snd;$('#synSnd').value=PRESETS[S.synth.name]?S.synth.name:'EIGENER';
-  {const a=$('#bassSnd-sw'),c=$('#synSnd-sw');if(a)a.hidden=!bs;if(c)c.hidden=!sy}
+  {const a=$('#bassSnd-sw'),c=$('#synSnd-sw');if(a)a.hidden=!bs;if(c)c.hidden=!sy;$('#melBtn').hidden=!sy}
   $('#bassView').hidden=S.source==='piano'||dr;$('#bassView').textContent=bs?(bk?'SAITEN ZEIGEN':'TASTEN ZEIGEN'):(sk?'PADS ZEIGEN':'TASTEN ZEIGEN');
   $('#slideBtn').textContent='SLIDE '+(S.slide?'AN':'AUS');$('#slideBtn').classList.toggle('on',S.slide);$('#slideBtn').setAttribute('aria-pressed',S.slide);
   $('#voicev').hidden=!v;$('#octrow').style.visibility=S.source==='drums'||S.source==='voice'||(bs&&!bk)?'hidden':'visible';
@@ -1804,6 +1804,38 @@ function showIntro(i){introI=i;const s=INTRO[i],b=$('#introStep');b.innerHTML=''
 function endIntro(){$('#intro').hidden=true;try{localStorage.setItem('loopjam.intro','1')}catch(e){}}
 $('#introNext').onclick=()=>introI<INTRO.length-1?showIntro(introI+1):endIntro();$('#introSkip').onclick=endIntro;$('#introBtn').onclick=()=>showIntro(0);
 try{if(!localStorage.getItem('loopjam.intro')&&!tracks.some(t=>t.state!=='empty'))setTimeout(()=>showIntro(0),600)}catch(e){}
+
+/* ---------- Melodie-Generator: erfindet eine Hook passend zu den Akkorden ----------
+   Regeln wie beim Songwriting: kurzes Rhythmus-Motiv, das sich wiederholt (Frage/Antwort),
+   betonte Noten sind Akkordtöne, dazwischen meist Schritte, nach einem Sprung geht es zurück, Ende auf dem Grundton. */
+const MRHY=[[0,1,1.5,2,3],[0,.5,1,2,2.5],[0,.75,1.5,2,3],[.5,1,1.5,2.5,3],[0,1,2,2.5,3,3.5],[0,.5,1.5,2,3],[0,1.5,2,3],[.5,1.5,2,2.5,3.5],[0,.75,1,2,2.75,3]];
+function melEvents(){fitProg();const c=S.ch,sc=SCALES[S.scale],p=S.synth||PRESETS.PIANO,base=5-(p.oct||0),tot=S.bars*4,ev=[];
+  const chAt=b=>{let t=0;for(let i=0;i<c.prog.length;i++){if(b<t+c.len[i])return i;t+=c.len[i]}return c.prog.length-1};
+  const ctones=i=>{const r=c.prog[i],x=chX(i);return chTones(r,x===9||x===2||x===4?0:x).map(k=>(r+k)%7)};
+  const nearest=(s,set,dir)=>{let best=s,bd=99;for(let d=-4;d<=4;d++){const q=s+d;if(set.includes(((q%7)+7)%7)){const sc2=Math.abs(d)+(dir&&Math.sign(d)!==dir&&d?0.6:0);if(sc2<bd){bd=sc2;best=q}}}return best};
+  const lo=base*7-2,hi=base*7+9;let s=base*7+pk([0,2,4]);
+  // Motiv: zwei Takte. Takt 2 variiert, der letzte Takt endet mit einer langen Note
+  const A=pk(MRHY),B=Math.random()<.5?A:pk(MRHY),bars=S.bars;const rh=[];
+  for(let bar=0;bar<bars;bar++){const last=bar===bars-1,src=bars===1?A:(bar%2===0?A:B);let r=src.slice();
+    if(last&&bars>1)r=r.filter(t=>t<=2);r.forEach(t=>rh.push(bar*4+t))}
+  const peak=Math.floor(rh.length*.6);let dir=1;
+  const bnd=c.len.reduce((a,L)=>{a.push(a[a.length-1]+L);return a},[0]);
+  rh.forEach((t,j)=>{const i=chAt(t),strong=t%1===0&&(t%2===0||bnd.some(x=>Math.abs(x-t)<.01)),set=ctones(i);
+    dir=j<peak?1:-1;if(Math.random()<.25)dir=-dir;
+    if(j>0){const step=Math.random()<.75?1:pk([2,3]);s+=dir*step;}
+    if(s>hi){s-=2;dir=-1}if(s<lo){s+=2;dir=1}
+    if(strong||j===0)s=nearest(s,set,dir);
+    if(j===rh.length-1)s=nearest(s,[c.prog[i]],-1);
+    const nx=j<rh.length-1?rh[j+1]:tot,dur=Math.max(.2,Math.min(j===rh.length-1?tot-t:1.5,(nx-t)*.9));
+    ev.push({t,dur,d:((s%7)+7)%7,o:Math.floor(s/7),v:(t%1===0?.95:.78)*hum()})});
+  return ev}
+function makeMelody(){ensureAudio();let i=tracks[S.sel]&&(tracks[S.sel].state==='empty'||tracks[S.sel].mel)?S.sel:tracks.findIndex(t=>t.mel);if(i<0)i=tracks.findIndex(t=>t.state==='empty');
+  if(i<0){toast('Keine Spur frei. Lösch eine Spur oder tippe auf +.');return}
+  const t=tracks[i];pushUndo(i,'Melodie');const len=S.bars*4;stopSrcs(t);const sy={...(S.synth||PRESETS.PIANO)};needPatch(sy);
+  Object.assign(t,{kind:'synth',bars:S.bars,state:'play',ev:melEvents(),synth:sy,mel:true,beat:null,chord:false,chordBass:false,buf:null,muted:false,overdub:false,recEnd:0,start:0,off:T.playing?Math.floor(beatAt(ctx.currentTime)/len)*len:0});
+  setGain(t);applyTrackFx(t);S.sel=i;if(!T.playing)play();renderTracks();renderPlay();save();
+  const hasCh=tracks.some(x=>x.chord&&x.state!=='empty');toast('🎵 Melodie auf Spur '+(i+1)+(hasCh?' passt zu deinen Akkorden.':' passt zur Akkordfolge unter AKKORDE.')+' Nochmal = neue Idee.',4000)}
+$('#melBtn').onclick=makeMelody;
 (function frame(now){
   requestAnimationFrame(frame);
   if(now-lastSw>300){lastSw=now;swSync()}
