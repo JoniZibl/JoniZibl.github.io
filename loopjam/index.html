@@ -363,6 +363,11 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 .jbox{width:min(600px,100%);max-height:100%;overflow-y:auto;padding:12px;display:grid;gap:10px}
 #jamname{flex:1;min-width:0;font-family:var(--body);font-size:16px;text-align:left;padding:10px;user-select:text;-webkit-user-select:text;box-shadow:none;background:#fff}
 #jamlist{display:grid;gap:7px}
+#exp{display:grid;gap:8px;border-top:3px solid var(--ink);padding-top:10px}
+#exp .swsel{font-size:13px;padding:9px 8px}
+#expOut[hidden],#expShare[hidden],#expStop[hidden]{display:none}
+#expDl{text-decoration:none;color:var(--paper);background:var(--ink)}
+#expMsg{margin:0}
 .jam{display:flex;align-items:center;gap:8px;border:3px solid var(--ink);border-radius:12px;padding:6px 8px;background:#fff}
 .jam b{font-family:var(--disp);font-weight:400;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .jam span{font-size:11px;font-weight:600;white-space:nowrap}
@@ -403,6 +408,13 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
     <div class="row"><h3 style="margin:0;font-size:18px">DEINE JAMS</h3><span class="sp"></span><button class="btn big-btn" id="fsbtn">VOLLBILD</button><button class="btn big-btn" id="jamclose">ZURÜCK</button></div>
     <div class="row"><input type="text" id="jamname" class="btn" placeholder="Name für diesen Jam" maxlength="40" autocomplete="off"><button class="btn big-btn" id="jamsave">JETZT SPEICHERN</button></div>
     <div id="jamlist"></div>
+    <div id="exp">
+      <h3 style="margin:0;font-size:18px">EXPORT</h3>
+      <div class="row wrap"><select class="btn" id="expRep" aria-label="Wie oft der Loop durchläuft"><option value="1">1× DURCH</option><option value="2">2× DURCH</option><option value="4">4× DURCH</option><option value="8">8× DURCH</option></select>
+        <button class="btn big-btn" id="expMix">LIED ALS WAV</button><button class="btn big-btn" id="expStems">SPUREN EINZELN</button><button class="btn big-btn" id="expMidi">MIDI</button></div>
+      <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei. Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
+      <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
+    </div>
   </div>
 </div>
 <div id="swpop" aria-hidden="true"><span></span><b></b><span></span></div>
@@ -552,16 +564,26 @@ class Rec extends AudioWorkletProcessor{
     return true;
   }
 }
-registerProcessor('rec',Rec);`;
+registerProcessor('rec',Rec);
+class Cap extends AudioWorkletProcessor{
+  constructor(){super();this.L=null;this.port.onmessage=e=>{this.start=e.data.start;this.len=e.data.len;this.L=new Float32Array(this.len);this.R=new Float32Array(this.len)}}
+  process(inp){
+    if(!this.L)return true;const a=inp[0],l=a&&a[0],r=a&&(a[1]||a[0]),off=currentFrame-this.start;
+    if(l)for(let i=0;i<l.length;i++){const k=off+i;if(k>=0&&k<this.len){this.L[k]=l[i];this.R[k]=r[i]}}
+    if(off+128>=this.len){const L=this.L,R=this.R;this.L=null;this.port.postMessage({L,R},[L.buffer,R.buffer]);return false}
+    return true;
+  }
+}
+registerProcessor('cap',Cap);`;
 
 /* ---------- Audio-Grundgerüst ---------- */
-let micSrc,ctx,master,noiseBuf,silent,workletReady,micOn=false,stream,tune,voiceBus,monitor,analyser,eqLo,eqMid,eqHi,comp,makeup,sat,echo,echoFb,echoWet,conv,revWet,revSize=-1,compBy,post,teleDry,teleWet,enhWet,dblWet,octNode,octWet;
+let limNode,exportEnd=null,micSrc,ctx,master,noiseBuf,silent,workletReady,micOn=false,stream,tune,voiceBus,monitor,analyser,eqLo,eqMid,eqHi,comp,makeup,sat,echo,echoFb,echoWet,conv,revWet,revSize=-1,compBy,post,teleDry,teleWet,enhWet,dblWet,octNode,octWet;
 function ensureAudio(){
   if(ctx){if(ctx.state!=='running')ctx.resume();return}
   const AC=window.AudioContext||window.webkitAudioContext;try{ctx=new AC({latencyHint:'interactive'})}catch(e){ctx=new AC()}
   master=ctx.createGain();master.gain.value=.85;
   const lim=ctx.createWaveShaper(),lc=new Float32Array(2049);for(let i=0;i<2049;i++){const x=i/1024-1,a=Math.abs(x);lc[i]=Math.sign(x)*(a<.6?a:.6+.4*Math.tanh((a-.6)/.4))}lim.curve=lc; // weicher Begrenzer ohne Verzögerung
-  master.connect(lim).connect(ctx.destination);
+  master.connect(lim).connect(ctx.destination);limNode=lim;
   silent=ctx.createGain();silent.gain.value=0;silent.connect(ctx.destination);
   noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const nd=noiseBuf.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
   trkEcho=ctx.createDelay(2);const tf=ctx.createGain();tf.gain.value=.4;trkEcho.connect(tf).connect(trkEcho);trkEcho.connect(master);
@@ -795,10 +817,10 @@ function tick(){
     if(t.state==='armed'&&t.start<eb){t.state='rec';ch=true}
     if(t.state==='rec'&&t.kind!=='voice'&&t.recEnd<eb){t.state='play';ch=true;save()}
     if(t.kind==='voice'){
-      if((t.state==='play'||t.state==='rec')&&t.buf){let k=Math.ceil((sb-t.off)/len);if(k<0)k=0;for(let b=t.off+k*len;b<eb;b+=len)startSrc(t,timeOf(b),0)}
+      if((t.state==='play'||t.state==='rec')&&t.buf){let k=Math.ceil((sb-t.off)/len);if(k<0)k=0;for(let b=t.off+k*len;b<eb;b+=len){if(exportEnd!=null&&b>=exportEnd-1e-6)break;startSrc(t,timeOf(b),0)}}
     }else if(t.state!=='armed'){
       for(const e of t.ev){let k=Math.ceil((sb-t.off-e.t)/len);if(k<0)k=0;
-        const sw=swingOf(e.t);for(let b=t.off+e.t+k*len;b<eb;b+=len){if(e.skip&&b<e.skip)continue;const w=timeOf(b+sw);
+        const sw=swingOf(e.t);for(let b=t.off+e.t+k*len;b<eb;b+=len){if(exportEnd!=null&&b>=exportEnd-1e-6)break;if(e.skip&&b<e.skip)continue;const w=timeOf(b+sw);
           if(t.kind==='drums'){drumHit(e.pad,w,t.gain,t.kit,e.v);if(e.pad===0)duck('kick',w,t)}else synthOn(t.synth,noteMidi(e.d,e.o),w,t.gain,e.dur*60/S.bpm,e.v,e.sd!=null?noteMidi(e.sd,e.so):null)}}
     }
   });
@@ -1279,7 +1301,7 @@ $('#newproj').onclick=()=>{const b=$('#newproj');
   toast('Neues Projekt. Gespeicherte Jams bleiben erhalten.')};
 $('#undo').onclick=undo;
 $('#jams').onclick=()=>{$('#jampanel').hidden=false;listJams()};
-$('#jamclose').onclick=()=>$('#jampanel').hidden=true;
+$('#jamclose').onclick=()=>{if(expJob){toast('Export läuft noch. Warte kurz oder tippe auf ABBRECHEN.');return}$('#jampanel').hidden=true};
 $('#jampanel').onclick=e=>{if(e.target.id==='jampanel')e.target.hidden=true};
 $('#jamsave').onclick=saveJam;
 
@@ -1311,6 +1333,71 @@ function swipeify(sel){
 document.querySelectorAll('select').forEach(swipeify);
 function swSync(){for(const [s,b] of swSel){const o=s.options[s.selectedIndex],t=o?o.textContent:'';if(b.textContent!==t){b.textContent=t;b.setAttribute('aria-label',(s.getAttribute('aria-label')||'Auswahl')+': '+t+'. Wischen oder Pfeiltasten zum Ändern')}}}
 
+
+
+/* ---------- Export: Lied als WAV, Spuren einzeln als WAV im ZIP, Noten als MIDI ---------- */
+const expActive=()=>tracks.filter(t=>t.state==='play'&&(t.buf||t.ev.length)),expCycle=a=>Math.max(...a.map(t=>t.bars*4));
+const expName=()=>(($('#jamname').value||'').trim()||'LoopJam '+new Date().toLocaleDateString('de-DE')).replace(/[^\p{L}\p{N} ._-]+/gu,'').trim()||'LoopJam';
+const trkName=(t,i)=>('Spur '+(i+1)+' '+(t.kind==='voice'?'Stimme':t.kind==='drums'?'Drums '+(KITS[t.kit]||''):(t.synth&&t.synth.name)||'Synth')).replace(/[^\p{L}\p{N} ._-]+/gu,'').trim();
+function wavBytes(L,R,sr){let pk=0;for(let i=0;i<L.length;i++){const a=Math.max(Math.abs(L[i]),Math.abs(R[i]));if(a>pk)pk=a}const g=pk>.99?.99/pk:1;
+  const n=L.length,b=new ArrayBuffer(44+n*4),v=new DataView(b),s=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  s(0,'RIFF');v.setUint32(4,36+n*4,true);s(8,'WAVE');s(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,sr,true);v.setUint32(28,sr*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);s(36,'data');v.setUint32(40,n*4,true);
+  for(let i=0,o=44;i<n;i++,o+=4){v.setInt16(o,Math.max(-1,Math.min(1,L[i]*g))*32767,true);v.setInt16(o+2,Math.max(-1,Math.min(1,R[i]*g))*32767,true)}return new Uint8Array(b)}
+let crcT;function crc32(u){if(!crcT){crcT=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;crcT[n]=c}}let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function zipBytes(files){ // einfaches ZIP ohne Kompression
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  files.forEach(f=>{const nm=enc.encode(f.name),crc=crc32(f.data),h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint32(14,crc,true);h.setUint32(18,f.data.length,true);h.setUint32(22,f.data.length,true);h.setUint16(26,nm.length,true);
+    parts.push(new Uint8Array(h.buffer),nm,f.data);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint32(16,crc,true);c.setUint32(20,f.data.length,true);c.setUint32(24,f.data.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cen.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+f.data.length});
+  const cs=cen.reduce((n,x)=>n+x.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/zip'})}
+// MIDI: Typ 1, eine Spur pro LoopJam-Spur, Drums auf Kanal 10 mit General-MIDI-Belegung
+const GM_DR=[36,38,42,46,39,50,47,43],GM_PG={PIANO:0,'E-PIANO':4,GITARRE:24,GEIGE:40,CELLO:42,STREICHER:48,'FLÖTE':73,HORN:60,TROMPETE:56,SAXOPHON:65,HARFE:46,ORGEL:16,EPISCH:48,BLECH:61,CHOR:52,'EPIC PAD':89,'WARM PAD':89,'DARK PAD':95,SUPERSAW:81,LEAD:81,PLUCK:45,ACID:38,GLOCKE:14,'SYNTH-BASS':38,'E-BASS':33,'SUB-BASS':38,'PIANO-BASS':0,'CELLO-BASS':42,REESE:39,'ACID-BASS':38};
+function midiBytes(rep){
+  const act=expActive().filter(t=>t.kind!=='voice'),cyc=expCycle(act),total=cyc*rep,PPQ=480,trks=[];
+  const vlq=n=>{const o=[n&127];while(n>>=7)o.unshift((n&127)|128);return o},str=s=>[...new TextEncoder().encode(s)];
+  const mtrk=evs=>{evs.sort((a,b)=>a.k-b.k||a.o-b.o);let last=0;const d=[];evs.forEach(e=>{d.push(...vlq(Math.max(0,e.k-last)),...e.b);last=e.k});d.push(0,0xFF,0x2F,0);return [0x4D,0x54,0x72,0x6B,(d.length>>>24)&255,(d.length>>>16)&255,(d.length>>>8)&255,d.length&255,...d]};
+  const us=Math.round(60000000/S.bpm),nm=str(expName());
+  trks.push(mtrk([{k:0,o:0,b:[0xFF,0x03,nm.length,...nm]},{k:0,o:0,b:[0xFF,0x51,3,(us>>16)&255,(us>>8)&255,us&255]},{k:0,o:0,b:[0xFF,0x58,4,4,2,24,8]}]));
+  let ch=0;
+  tracks.forEach((t,i)=>{if(!act.includes(t))return;const dr=t.kind==='drums',c=dr?9:ch++%16===9?ch++:(ch-1)%16,len=t.bars*4,ev=[],tn=str(trkName(t,i));
+    ev.push({k:0,o:0,b:[0xFF,0x03,tn.length,...tn]});if(!dr){const pg=GM_PG[t.synth&&t.synth.name];ev.push({k:0,o:0,b:[0xC0|c,pg==null?81:pg]})}
+    for(let b0=0;b0<total;b0+=len)t.ev.forEach(e=>{const st=b0+e.t+swingOf(e.t);if(b0+e.t>=total)return;
+      const n=dr?GM_DR[e.pad]:Math.max(0,Math.min(127,noteMidi(e.d,e.o)+12*((t.synth&&t.synth.oct)||0))),vel=Math.max(1,Math.min(127,Math.round((e.v==null?.85:e.v)*127)));
+      const k0=Math.round(st*PPQ),k1=Math.max(k0+10,Math.round((st+(dr?.25:Math.max(.05,e.dur)))*PPQ));ev.push({k:k0,o:1,b:[0x90|c,n,vel]},{k:k1,o:0,b:[0x80|c,n,0]})});
+    trks.push(mtrk(ev))});
+  const hd=[0x4D,0x54,0x68,0x64,0,0,0,6,0,1,(trks.length>>8)&255,trks.length&255,PPQ>>8,PPQ&255];
+  return new Blob([new Uint8Array(hd),...trks.map(x=>new Uint8Array(x))],{type:'audio/midi'})}
+let expBlob=null,expFile='',expJob=null;
+function expReady(blob,file,msg){expBlob=blob;expFile=file;const a=$('#expDl');if(a.href)URL.revokeObjectURL(a.href);a.href=URL.createObjectURL(blob);a.download=file;
+  $('#expOut').hidden=false;$('#expDl').hidden=false;$('#expStop').hidden=true;
+  let share=false;try{share=!!(navigator.canShare&&navigator.canShare({files:[new File([blob],file,{type:blob.type})]}))}catch(e){}$('#expShare').hidden=!share;
+  $('#expMsg').textContent=msg+(window.self!==window.top?' Hinweis: In der Claude-Vorschau sind Downloads gesperrt. Öffne dafür die Webadresse der App.':'');}
+function expBusy(on){['#expMix','#expStems','#expMidi'].forEach(s=>$(s).disabled=on)}
+async function exportAudio(stems){
+  if(expJob)return;const act=expActive();if(!act.length){toast('Es gibt noch keinen fertigen Loop zum Exportieren.');return}
+  ensureAudio();if(!(await workletReady)){toast('Export geht in diesem Browser nicht.');return}
+  const rep=+$('#expRep').value,beats=expCycle(act)*rep,secs=beats*60/S.bpm,tail=stems?.6:2.5,sr=ctx.sampleRate;
+  stop();const clickWas=S.click;S.click=false;if(monitor)monitor.gain.setValueAtTime(0,ctx.currentTime);
+  exportEnd=beats;play();const start=Math.round(T.t0*sr),len=Math.round((secs+tail)*sr),targets=stems?act:[null],res=new Array(targets.length);let done=0,cancelled=false;
+  const nodes=targets.map((t,j)=>{const n=new AudioWorkletNode(ctx,'cap',{numberOfInputs:1,numberOfOutputs:1,channelCount:2,channelCountMode:'explicit',outputChannelCount:[1]});
+    (t?t.scg:limNode).connect(n);n.connect(silent);n.port.postMessage({start,len});n.port.onmessage=e=>{res[j]=e.data;try{(t?t.scg:limNode).disconnect(n);n.disconnect()}catch(x){}if(++done===targets.length)finish()};return n});
+  expBusy(true);$('#expOut').hidden=false;$('#expDl').hidden=true;$('#expShare').hidden=true;$('#expStop').hidden=false;
+  const tick2=setInterval(()=>{const left=Math.max(0,T.t0+secs+tail-ctx.currentTime);$('#expMsg').textContent='Nehme auf … noch '+Math.ceil(left)+' s. Die App spielt den Song dafür einmal in Echtzeit ab.'},250);
+  const restore=()=>{clearInterval(tick2);exportEnd=null;stop();S.click=clickWas;if(micOn)applyFx();expBusy(false);expJob=null};
+  expJob={cancel(){cancelled=true;nodes.forEach((n,j)=>{try{(targets[j]?targets[j].scg:limNode).disconnect(n);n.disconnect()}catch(x){}});restore();$('#expOut').hidden=true;$('#expMsg').textContent='Export abgebrochen.'}};
+  function finish(){if(cancelled)return;restore();const name=expName();
+    if(!stems){const w=wavBytes(res[0].L,res[0].R,sr);expReady(new Blob([w],{type:'audio/wav'}),name+'.wav','Fertig: '+name+'.wav, '+Math.round(secs)+' Sekunden, '+(w.length/1048576).toFixed(1)+' MB.')}
+    else{const files=act.map((t,j)=>({name:trkName(t,tracks.indexOf(t))+'.wav',data:wavBytes(res[j].L,res[j].R,sr)}));const z=zipBytes(files);
+      expReady(z,name+' Spuren.zip','Fertig: '+files.length+' Spuren als WAV in einer ZIP-Datei, '+(z.size/1048576).toFixed(1)+' MB. Hall und Echo der Spur-Effekte sind nur im ganzen Lied enthalten.')}}
+}
+$('#expMix').onclick=()=>exportAudio(false);$('#expStems').onclick=()=>exportAudio(true);
+$('#expMidi').onclick=()=>{const act=expActive().filter(t=>t.kind!=='voice');if(!act.length){toast('Für MIDI braucht es mindestens eine Instrument- oder Drum-Spur. Stimm-Aufnahmen haben keine Noten.',5000);return}
+  const name=expName(),b=midiBytes(+$('#expRep').value);expReady(b,name+'.mid','Fertig: '+name+'.mid mit '+act.length+(act.length>1?' Spuren':' Spur')+'. Drums liegen auf Kanal 10, jedes Instrument hat einen passenden General-MIDI-Klang.')};
+$('#expStop').onclick=()=>{if(expJob)expJob.cancel()};
+$('#expShare').onclick=async()=>{if(!expBlob)return;try{await navigator.share({files:[new File([expBlob],expFile,{type:expBlob.type})],title:expFile})}catch(e){if(e&&e.name!=='AbortError')toast('Teilen hat nicht geklappt. Nimm DATEI SPEICHERN.')}};
 
 /* ---------- Piano Roll: Noten jeder Spur sehen, setzen, verschieben, verlängern ---------- */
 const roll={i:-1,cw:28,g:.25,rows:[],changed:false,lastLen:.25};
