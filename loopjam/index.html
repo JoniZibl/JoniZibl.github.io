@@ -235,7 +235,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 .tsl select.btn,.tsl .swsel{font-size:11px;padding:9px 4px;min-width:0}
 </style>
 <main class="work">
-  <nav class="rail" id="tabs" aria-label="Bereiche"><button class="btn on" data-v="play">SPIELEN</button><button class="btn" data-v="fx">STIMM-EFFEKTE</button><button class="btn" data-v="chord">AKKORDE</button><button class="btn" data-v="sound">SOUND</button><button class="btn" data-v="track">SPUR</button></nav>
+  <nav class="rail" id="tabs" aria-label="Bereiche"><button class="btn on" data-v="play">SPIELEN</button><button class="btn" data-v="fx">STIMM-EFFEKTE</button><button class="btn" data-v="chord">AKKORDE</button><button class="btn" data-v="sound">SOUND</button><button class="btn" data-v="track">SPUR</button><button class="btn" data-v="mix">MIXER</button></nav>
   <section class="stage box">
 
   <div class="view on" id="v-play">
@@ -273,7 +273,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <h3>EIGENE DRUM-SOUNDS</h3>
       <div class="slots" id="slots"></div>
       <p class="hint" style="margin-top:8px">Feld antippen, Audiodatei wählen. Sie ersetzt den Sound in jedem Kit.</p>
-      <p class="hint" style="margin-top:8px;opacity:.75">Version 2026-12-09 h</p>
+      <p class="hint" style="margin-top:8px;opacity:.75">Version 2026-12-09 i</p>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
       <input type="file" id="smpfile" accept="audio/*" hidden>
     </div>
@@ -282,6 +282,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
   <div id="partpop" hidden><div class="pprow" id="partbtns"></div>
   <div class="pprow"><button class="btn" id="partadd">+ NEUER TEIL</button><button class="btn" id="partdel">TEIL LÖSCHEN</button></div>
   <p class="hint" id="parthint">Jeder Teil merkt sich, welche Spuren laufen. Spur antippen schaltet sie nur in diesem Teil an oder aus. Gewechselt wird sauber am Ende des Loops.</p></div>
+  <div class="view" id="v-mix"><div class="mix" id="mix"></div></div>
   <div class="view" id="v-chord">
     <div class="chslots" id="chslots"></div>
     <div class="row"><div class="chpick sp" id="chpick"></div><button class="btn" id="chcol" aria-label="Farbe des gewählten Akkords">FARBE: PUR</button><div class="grp box" id="chlenbox"><button class="btn sq" id="chshort" aria-label="Gewählten Akkord einen halben Schlag kürzer">−</button><span id="chlenv">4 Schläge</span><button class="btn sq" id="chlong" aria-label="Gewählten Akkord einen halben Schlag länger">+</button></div></div>
@@ -395,7 +396,17 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 #partBtn{font-size:13px;padding:9px 9px;white-space:nowrap}#partBtn.q{animation:blink .5s steps(2) infinite;background:var(--pink);color:var(--paper)}
 @keyframes blink{50%{opacity:.45}}
 #partpop{position:fixed;z-index:8;top:142px;left:50%;transform:translateX(-50%);background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:10px;box-shadow:0 6px 0 var(--ink);display:grid;gap:8px;max-width:92vw}
-#partpop[hidden]{display:none}#partpop .btn[hidden]{display:none}.pprow{display:flex;gap:8px;justify-content:center}
+#partpop[hidden]{display:none}
+.mix{display:flex;gap:8px;height:100%;overflow-x:auto;scrollbar-width:none;align-items:stretch}
+.strip{flex:0 0 74px;display:grid;grid-template-rows:auto 1fr auto auto;gap:6px;background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:6px;min-height:0;touch-action:none}
+.strip.sel{box-shadow:0 0 0 3px var(--pink)}
+.strip b{font-family:var(--disp);font-weight:400;font-size:14px;line-height:1.05;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.strip b small{display:block;font-family:var(--body);font-size:9px;opacity:.7}
+.fd{position:relative;border:3px solid var(--ink);border-radius:10px;background:#f3e3c6;overflow:hidden;min-height:40px;touch-action:none}
+.fd i{position:absolute;left:0;right:0;bottom:0;background:var(--bg)}.fd span{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--disp);font-size:15px;pointer-events:none}
+.pn{position:relative;height:22px;border:3px solid var(--ink);border-radius:8px;background:#f3e3c6;touch-action:none}.pn i{position:absolute;top:1px;bottom:1px;width:8px;margin-left:-4px;background:var(--ink);border-radius:3px}.pn span{position:absolute;inset:0;display:grid;place-items:center;font-size:9px;font-family:var(--body);pointer-events:none;opacity:.7}
+.ms{display:grid;grid-template-columns:1fr 1fr;gap:4px}.ms .btn{padding:6px 0;font-size:13px}.ms .btn.mm.on{background:var(--ink);color:var(--paper)}.ms .btn.ss.on{background:#e8c22c}
+.mixempty{margin:auto;text-align:center;max-width:360px}
+.rail .btn{min-height:0}#partpop .btn[hidden]{display:none}.pprow{display:flex;gap:8px;justify-content:center}
 #partbtns .btn{font-size:24px;min-width:64px;padding:10px 8px;display:grid;gap:1px}#partbtns .btn small{font-family:var(--body);font-size:10px;opacity:.75}
 #partbtns .btn.cur{background:var(--pink);color:var(--paper)}#partbtns .btn.q{animation:blink .5s steps(2) infinite}
 #partpop .pprow .btn{font-size:13px}#partpop .hint{max-width:440px;margin:0;text-align:center}
@@ -628,7 +639,7 @@ function ensureAudio(){
 let trkEcho,trkRev,liveBus,liveRoom;
 function initTrk(t){t.gain=ctx.createGain();t.drv=ctx.createWaveShaper();t.tone=ctx.createBiquadFilter();t.es=ctx.createGain();t.rs=ctx.createGain();
     t.q=[['lowshelf',180],['peaking',1400],['highshelf',6000]].map(([ty,fr])=>{const q=ctx.createBiquadFilter();q.type=ty;q.frequency.value=fr;q.Q.value=.8;return q});
-    t.gain.connect(t.drv).connect(t.tone).connect(t.q[0]).connect(t.q[1]).connect(t.q[2]);t.scg=ctx.createGain();t.q[2].connect(t.scg).connect(master);t.scg.connect(t.es).connect(trkEcho);t.scg.connect(t.rs).connect(trkRev);t.input=t.gain;setGain(t);applyTrackFx(t)}
+    t.gain.connect(t.drv).connect(t.tone).connect(t.q[0]).connect(t.q[1]).connect(t.q[2]);t.scg=ctx.createGain();t.pan=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();t.q[2].connect(t.scg).connect(t.pan).connect(master);t.scg.connect(t.es).connect(trkEcho);t.scg.connect(t.rs).connect(trkRev);t.input=t.gain;setGain(t);applyTrackFx(t)}
 // Sidechain: die Spur wird kurz leiser und kommt weich zurück ("Pumpen"), ausgelöst vom Schlag, vom Taktanfang oder von der Kick
 function duck(mode,when,except){const rel=Math.min(.14,60/S.bpm*.28);
   tracks.forEach(t=>{if(t===except||!t.scg||t.state==='empty'||(t.fx.sc||'off')!==mode)return;const a=t.fx.sca==null?.7:t.fx.sca;
@@ -639,10 +650,11 @@ function applyTrackFx(t){
   if(f.tone<-.02){t.tone.type='lowpass';t.tone.frequency.setTargetAtTime(18000*Math.pow(300/18000,-f.tone),n,.02)}
   else if(f.tone>.02){t.tone.type='highpass';t.tone.frequency.setTargetAtTime(20*Math.pow(100,f.tone),n,.02)}
   else{t.tone.type='lowpass';t.tone.frequency.setTargetAtTime(20000,n,.02)}
-  ['lo','mid','hi'].forEach((k,i)=>t.q[i].gain.setTargetAtTime(f[k]||0,n,.02));
+  ['lo','mid','hi'].forEach((k,i)=>t.q[i].gain.setTargetAtTime(f[k]||0,n,.02));if(t.pan&&t.pan.pan)t.pan.pan.setTargetAtTime(f.pan||0,n,.02);
   t.es.gain.setTargetAtTime(f.echo*.7,n,.02);t.rs.gain.setTargetAtTime(f.rev*1.2+(t.kind==='synth'&&t.synth?(t.synth.rv||0)*.9:0),n,.02);trkEcho.delayTime.setTargetAtTime(Math.min(1.9,60/S.bpm*.75),n,.02);
 }
-function setGain(t){if(t.gain)t.gain.gain.setTargetAtTime(t.muted?0:t.vol,ctx.currentTime,.01)}
+const effVol=t=>t.muted||(tracks.some(x=>x.solo&&x.state!=='empty')&&!t.solo)?0:t.vol;
+function setGain(t){if(t.gain)t.gain.gain.setTargetAtTime(effVol(t),ctx.currentTime,.01)}
 function toast(m,ms=3500){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',ms)}
 
 /* ---------- Mikrofon + Stimm-Effekte ---------- */
@@ -1325,7 +1337,7 @@ $('#loadloop').onclick=()=>$('#loopfile').click();
 $('#loopfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)loadLoop(f)};
 $('#smpfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;ensureAudio();
   try{drumBuf[slotIdx]=await ctx.decodeAudioData(await f.arrayBuffer());drumName[slotIdx]=f.name;drumHit(slotIdx,ctx.currentTime,master);renderSound();renderPads()}catch(x){toast('Diese Datei kann ich nicht lesen. Nimm WAV oder MP3.')}};
-$('#tabs').onclick=e=>{const b=e.target.closest('.btn');if(!b)return;curView=b.dataset.v;document.querySelectorAll('#tabs .btn').forEach(x=>x.classList.toggle('on',x===b));if(curView==='track')renderTiming();if(curView==='chord')renderChords();if(b.dataset.v==='track')renderTracks();document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v))};
+$('#tabs').onclick=e=>{const b=e.target.closest('.btn');if(!b)return;curView=b.dataset.v;document.querySelectorAll('#tabs .btn').forEach(x=>x.classList.toggle('on',x===b));if(curView==='track')renderTiming();if(curView==='chord')renderChords();if(curView==='mix')renderMix();if(b.dataset.v==='track')renderTracks();document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v))};
 $('#src').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;S.source=b.dataset.s;renderPlay();if((S.source==='voice'||S.source==='vnote')&&!micOn&&!micBlocked&&!micUserOff)enableMic();else if(ctx)applyFx();save()};
 const octStep=d=>{if(S.source==='bass')S.bass.oct=Math.max(0,Math.min(3,S.bass.oct+d));else S.oct=Math.max(1,Math.min(6,S.oct+d));save();renderPlay()};
 $('#octDn').onclick=()=>octStep(-1);$('#octUp').onclick=()=>octStep(1);
@@ -1595,7 +1607,7 @@ const dots=[...document.querySelectorAll('#dots i')],mbuf=new Float32Array(512),
 /* ---------- Songteile A–D: jeder Teil merkt sich, welche Spuren laufen (pm = Bitmaske je Spur) ---------- */
 function syncPM(){const bit=1<<S.part;tracks.forEach(t=>{if(t.state==='empty'){t.pm=0;return}if(t.pm==null)t.pm=0;t.pm=t.muted?t.pm&~bit:t.pm|bit})}
 function applyPart(k,when,nosync){if(!nosync)syncPM();S.part=k;const bit=1<<k;
-  tracks.forEach(t=>{if(t.state==='empty')return;t.muted=!(t.pm&bit);if(t.gain&&ctx)t.gain.gain.setTargetAtTime(t.muted?0:t.vol,Math.max(ctx.currentTime,when||0),.006)});save()}
+  tracks.forEach(t=>{if(t.state==='empty')return;t.muted=!(t.pm&bit);if(t.gain&&ctx)t.gain.gain.setTargetAtTime(effVol(t),Math.max(ctx.currentTime,when||0),.006)});save()}
 function partLen(){let L=4;tracks.forEach(t=>{if(t.state!=='empty')L=Math.max(L,t.bars*4)});return L}
 function goPart(k){
   if(partQ!=null&&(k===partQ||k===S.part)){clearTimeout(partTo);partQ=null;renderPart();if(k===S.part)toast('Wechsel abgebrochen.');return}
@@ -1654,6 +1666,30 @@ function makeBeat(){ensureAudio();const pick=$('#beatSel').value,st=pick==='AUTO
   setGain(t);applyTrackFx(t);S.sel=i;if(!T.playing)play();renderTracks();renderPlay();save();swSync();toast('🥁 '+st+' auf Spur '+(i+1)+'. Nochmal drücken = neue Variante.')}
 ['AUTO'].concat(Object.keys(BEATS)).forEach(n=>{const o=el('option');o.value=n;o.textContent=n==='AUTO'?'STIL: AUTO':n;$('#beatSel').append(o)});
 $('#beatBtn').onclick=makeBeat;
+
+/* ---------- Mixer: alle Spuren nebeneinander. Fader ziehen, Panorama ziehen (Doppeltipp = Mitte), M = stumm im aktuellen Teil, S = solo ---------- */
+let mixDrag=false;
+const KNAME={voice:'STIMME',drums:'DRUMS',synth:'SYNTH'};
+function mixName(t){return t.beat?t.beat:t.chord?'AKKORDE':t.chordBass?'BASS':t.synth&&t.kind==='synth'?(t.synth.name||'SYNTH'):KNAME[t.kind]||''}
+function renderMix(){if(mixDrag)return;const M=$('#mix');M.innerHTML='';const used=tracks.map((t,i)=>[t,i]).filter(([t])=>t.state!=='empty');
+  if(!used.length){M.append(el('p','hint mixempty','Noch keine Spuren. Nimm etwas auf oder leg Akkorde oder einen Beat an, dann erscheint hier für jede Spur ein Regler.'));return}
+  used.forEach(([t,i])=>{const s=el('div','strip'+(i===S.sel?' sel':'')),nm=el('b');nm.innerHTML=(i+1)+'<small></small>';nm.querySelector('small').textContent=mixName(t);
+    const fd=el('div','fd'),fi=el('i'),fv=el('span');fd.append(fi,fv);const pn=el('div','pn'),pi=el('i'),pv=el('span');pn.append(pi,pv);
+    const ms=el('div','ms'),mb=el('button','btn mm'+(t.muted?' on':''),'M'),sb=el('button','btn ss'+(t.solo?' on':''),'S');ms.append(mb,sb);
+    mb.setAttribute('aria-label','Spur '+(i+1)+' stumm');sb.setAttribute('aria-label','Spur '+(i+1)+' solo');
+    const showV=()=>{fi.style.height=t.vol*100+'%';fv.textContent=Math.round(t.vol*100)},p0=()=>t.fx.pan||0,
+      showP=()=>{const v=p0();pi.style.left=(50+v*50)+'%';pv.textContent=Math.abs(v)<.03?'MITTE':(v<0?'L ':'R ')+Math.round(Math.abs(v)*100)};showV();showP();
+    const drag=(elm,fn)=>{elm.addEventListener('pointerdown',e=>{e.preventDefault();mixDrag=true;try{elm.setPointerCapture(e.pointerId)}catch(x){}const r=elm.getBoundingClientRect();fn(e,r);
+      const mv=ev=>fn(ev,r),up=()=>{mixDrag=false;elm.removeEventListener('pointermove',mv);elm.removeEventListener('pointerup',up);elm.removeEventListener('pointercancel',up);save();renderTracks()};
+      elm.addEventListener('pointermove',mv);elm.addEventListener('pointerup',up);elm.addEventListener('pointercancel',up)})};
+    drag(fd,(e,r)=>{t.vol=Math.max(0,Math.min(1,(r.bottom-e.clientY)/r.height));if(ctx)setGain(t);showV();const v=trkEls[i]&&trkEls[i].querySelector('.vol i');if(v)v.style.height=t.vol*100+'%'});
+    let lastP=0;drag(pn,(e,r)=>{if(e.type==='pointerdown'){const n=performance.now();if(n-lastP<320){t.fx.pan=0;applyTrackFx(t);showP();lastP=0;return}lastP=n}
+      let v=((e.clientX-r.left)/r.width)*2-1;if(Math.abs(v)<.08)v=0;t.fx.pan=Math.max(-1,Math.min(1,v));applyTrackFx(t);showP()});
+    mb.onclick=()=>{ensureAudio();t.muted=!t.muted;setGain(t);save();renderTracks()};
+    sb.onclick=()=>{ensureAudio();t.solo=!t.solo;tracks.forEach(setGain);renderTracks()};
+    nm.onclick=()=>{S.sel=i;renderTracks()};
+    s.append(nm,fd,pn,ms);M.append(s)})}
+{const rt=renderTracks;renderTracks=function(){rt();if(curView==='mix')renderMix()}}
 (function frame(now){
   requestAnimationFrame(frame);
   if(now-lastSw>300){lastSw=now;swSync()}
