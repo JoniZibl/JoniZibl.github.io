@@ -273,7 +273,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <h3>EIGENE DRUM-SOUNDS</h3>
       <div class="slots" id="slots"></div>
       <p class="hint" style="margin-top:8px">Feld antippen, Audiodatei wählen. Sie ersetzt den Sound in jedem Kit.</p>
-      <p class="hint" style="margin-top:8px;opacity:.75">Version 2026-12-09 j</p>
+      <div class="row" style="margin-top:8px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-10 a</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
       <input type="file" id="smpfile" accept="audio/*" hidden>
     </div>
@@ -281,7 +281,8 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 
   <div id="partpop" hidden><div class="pprow" id="partbtns"></div>
   <div class="pprow"><button class="btn" id="partadd">+ NEUER TEIL</button><button class="btn" id="partdel">TEIL LÖSCHEN</button></div>
-  <p class="hint" id="parthint">Jeder Teil merkt sich, welche Spuren laufen. Spur antippen schaltet sie nur in diesem Teil an oder aus. Gewechselt wird sauber am Ende des Loops.</p></div>
+  <div class="pprow songrow" id="songrow"></div>
+  <p class="hint" id="parthint">Jeder Teil merkt sich, welche Spuren laufen. Spur antippen schaltet sie nur in diesem Teil an oder aus. Gewechselt wird sauber am Ende des Loops. SONG: Reihenfolge bauen (Feld antippen = anderer Teil), dann läuft der Song von allein und wird so auch exportiert.</p></div>
   <div class="view" id="v-mix"><div class="mix" id="mix"></div></div>
   <div class="view" id="v-chord">
     <div class="chslots" id="chslots"></div>
@@ -344,7 +345,11 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 
 <style>
 #fxp{position:fixed;inset:0;z-index:7;background:var(--paper);display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:7px;padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
-#fxp[hidden]{display:none}.fxpT{font-family:var(--disp);font-weight:400;font-size:20px}
+#fxp[hidden]{display:none}
+#intro{position:fixed;inset:0;z-index:9;background:rgba(42,26,14,.55);display:grid;place-items:center;padding:12px}#intro[hidden]{display:none}
+.introcard{background:var(--paper);border:3px solid var(--ink);border-radius:20px;box-shadow:0 7px 0 var(--ink);padding:14px 18px;width:min(560px,94vw);display:grid;gap:10px}
+.introstep h2{font-family:var(--disp);font-weight:400;font-size:26px;margin:0 0 4px}.introstep p{margin:0;font-size:15px;line-height:1.35}.introstep{display:grid;grid-template-columns:auto 1fr;column-gap:12px}.introstep .big{font-size:34px;grid-row:span 2}
+.introdots{display:flex;gap:5px}.introdots i{width:10px;height:10px;border-radius:50%;border:2px solid var(--ink)}.introdots i.on{background:var(--ink)}.fxpT{font-family:var(--disp);font-weight:400;font-size:20px}
 .fxpre{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.fxpre .btn{font-size:12px;padding:9px 10px;white-space:nowrap;flex:0 0 auto}.fxpre .btn.on{background:var(--pink);color:var(--paper)}
 .fxgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:7px;min-height:0}
 .fxt{border:3px solid var(--ink);border-radius:14px;padding:6px 8px;display:grid;grid-template-rows:auto 1fr;gap:4px;min-height:0;background:#f8e8cc}
@@ -418,12 +423,15 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 .rail .btn{min-height:0}#partpop .btn[hidden]{display:none}.pprow{display:flex;gap:8px;justify-content:center}
 #partbtns .btn{font-size:24px;min-width:64px;padding:10px 8px;display:grid;gap:1px}#partbtns .btn small{font-family:var(--body);font-size:10px;opacity:.75}
 #partbtns .btn.cur{background:var(--pink);color:var(--paper)}#partbtns .btn.q{animation:blink .5s steps(2) infinite}
-#partpop .pprow .btn{font-size:13px}#partpop .hint{max-width:440px;margin:0;text-align:center}
+#partpop .pprow .btn{font-size:13px}@media (max-height:440px){#parthint{display:none}#partpop{top:128px;padding:8px;gap:6px}#partbtns .btn{padding:6px 8px;font-size:20px}}.songrow{flex-wrap:wrap;align-items:center}.songrow .sg{min-width:34px;padding:7px 4px;font-size:16px}.songrow .sg.now{background:var(--pink);color:var(--paper)}.songrow .lab2{font-family:var(--disp);font-size:14px}#songOn.on{background:var(--ink);color:var(--paper)}#partpop .hint{max-width:440px;margin:0;text-align:center}
 #swpop span{font-size:12px;opacity:.55}
 #toast{pointer-events:none;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 14px;border-radius:12px;font-size:13px;max-width:86vw;text-align:center;display:none;z-index:9}
 #turn{position:fixed;inset:0;background:var(--bg);display:none;place-items:center;text-align:center;font-family:var(--disp);font-size:26px;padding:24px;z-index:10}
 @media (orientation:portrait) and (max-width:600px){#turn{display:grid}}
 </style>
+<div id="intro" hidden role="dialog" aria-label="Kurze Einführung"><div class="introcard">
+  <div class="introstep" id="introStep"></div>
+  <div class="row"><span id="introDots" class="introdots"></span><span class="sp"></span><button class="btn" id="introSkip">ÜBERSPRINGEN</button><button class="btn big-btn" id="introNext">WEITER</button></div></div></div>
 <div id="fxp" hidden role="dialog" aria-label="Effekte der Spur">
   <div class="row"><b id="fxpT" class="fxpT">SPUR 1 · FX</b><span class="sp"></span><button class="btn" id="fxpRnd">ZUFALL</button><button class="btn" id="fxpOff">ALLES AUS</button><button class="btn big-btn" id="fxpDone">FERTIG</button></div>
   <div class="fxpre" id="tfxpre"></div>
@@ -544,7 +552,7 @@ const VPRE={'TROCKEN':{},'NATUR':{comp:{amt:.35},rev:{mix:.12,size:.3}},
   'TELEFON':{tele:{amt:1},sat:{amt:.4},comp:{amt:.6}},
   'TIEFE STIMME':{oct:{mix:.7,div:.5},comp:{amt:.5},sat:{amt:.2},rev:{mix:.1,size:.3}}};
 
-const S={bpm:100,root:0,scale:'dur',bars:2,click:true,quant:true,source:'synth',oct:4,sel:0,passes:1,fxPre:null,bass:{snd:'E-BASS',view:'str',oct:1},synView:'pads',slide:false,kit:'akustik',monitor:true,aec:true,swing:0,tapMs:0,audio:'fast',np:1,part:0,latMs:0,latAuto:null,ch:{prog:[0,4,5,3],x:[9,0,7,9],name:'Pop-Hymne',song:'Let It Be · With or Without You',inst:'PIANO',pat:'rnd',sel:0,bass:'off',bl:[],rl:[],len:null},
+const S={bpm:100,root:0,scale:'dur',bars:2,click:true,quant:true,source:'synth',oct:4,sel:0,passes:1,fxPre:null,bass:{snd:'E-BASS',view:'str',oct:1},synView:'pads',slide:false,kit:'akustik',monitor:true,aec:true,swing:0,tapMs:0,audio:'fast',np:1,part:0,song:[],songOn:false,latMs:0,latAuto:null,ch:{prog:[0,4,5,3],x:[9,0,7,9],name:'Pop-Hymne',song:'Let It Be · With or Without You',inst:'PIANO',pat:'rnd',sel:0,bass:'off',bl:[],rl:[],len:null},
   synth:{...PRESETS.PIANO,name:'PIANO'},
   fx:{tune:{on:false,amt:.7},eq:{on:false,lo:0,mid:0,hi:0},comp:{on:false,amt:.5},sat:{on:false,amt:.3},echo:{on:false,mix:.3,fb:.4,div:.75},rev:{on:true,mix:.25,size:.5},dbl:{on:false,mix:.5},enh:{on:false,amt:.5},oct:{on:false,mix:.5,div:.5},tele:{on:false,amt:1}}};
 const PN='ABCD';let partQ=null,partTo=null;
@@ -854,10 +862,11 @@ function clickSound(t,acc){const o=ctx.createOscillator(),g=ctx.createGain();o.f
 /* ---------- Transport + Planung ---------- */
 const T={playing:false,t0:0,sched:0,timer:0};
 const beatAt=t=>(t-T.t0)*S.bpm/60, timeOf=b=>T.t0+b*60/S.bpm;
-function play(){ensureAudio();if(T.playing)return;T.t0=ctx.currentTime+.08;T.sched=0;T.playing=true;T.timer=setInterval(tick,25);tick();tracks.forEach(t=>{if(t._fx2&&t._fx2.osc.length){t._sig=null;applyTrackFx(t)}});renderTop()}
+function play(){ensureAudio();if(T.playing)return;T.t0=ctx.currentTime+.08;T.sched=0;T.playing=true;T.timer=setInterval(tick,25);tick();tracks.forEach(t=>{if(t._fx2&&t._fx2.osc.length){t._sig=null;applyTrackFx(t)}});startSong();renderTop()}
 function stop(){
   if(!T.playing)return;T.playing=false;clearInterval(T.timer);
   if(partQ!=null){clearTimeout(partTo);const k=partQ;partQ=null;applyPart(k,0);renderPart()}
+  clearTimeout(songTo);songIdx=-1;
   tracks.forEach((t,i)=>{stopSrcs(t);if(t.state==='armed'||(t.state==='rec'&&t.kind==='voice'&&!t.buf))wipe(i);else if(t.state==='rec'){t.state='play';dropRec(t)}t.recEnd=0;t.off=0;t.ev.forEach(e=>e.skip=0)});
   live.forEach((v,k)=>liveOff(k));renderTop();renderTracks();save();
 }
@@ -1386,7 +1395,7 @@ const NOSTORE='Speichern geht in dieser Ansicht nicht. Öffne die HTML-Datei dir
 async function saveJam(){
   const done=tracks.filter(t=>t.state==='play');if(!done.length){toast('Es gibt noch keinen fertigen Loop zum Speichern.');return}
   const id=Date.now(),name=$('#jamname').value.trim()||'Jam vom '+new Date(id).toLocaleDateString('de-DE');
-  syncPM();const snap={id,name,bpm:S.bpm,swing:S.swing||0,root:S.root,scale:S.scale,n:done.length,np:S.np,part:S.part,
+  syncPM();const snap={id,name,bpm:S.bpm,swing:S.swing||0,root:S.root,scale:S.scale,n:done.length,np:S.np,part:S.part,song:S.song.slice(),songOn:S.songOn,
     tr:tracks.map(t=>t.state!=='play'?null:{kind:t.kind,bars:t.bars,vol:t.vol,muted:t.muted,pm:t.pm,fx:t.fx,follow:t.follow,recBpm:t.recBpm,recRoot:t.recRoot,synth:t.synth,kit:t.kit,
       ev:t.ev.map(e=>({t:e.t,dur:e.dur,d:e.d,o:e.o,pad:e.pad,v:e.v,sd:e.sd,so:e.so})),audio:t.buf?t.buf.getChannelData(0).slice():null,sr:t.buf?t.buf.sampleRate:0}),
     drums:drumBuf.map(b=>b?{a:b.getChannelData(0).slice(),sr:b.sampleRate}:null)};
@@ -1404,7 +1413,7 @@ async function listJams(){
 }
 async function loadJam(j){
   ensureAudio();stop();await workletReady;hist.length=0;undoBtn();tracks.forEach((_,i)=>wipe(i));
-  S.bpm=j.bpm;S.root=j.root;S.scale=j.scale;S.swing=j.swing||0;S.np=j.np||1;S.part=Math.min(j.part||0,S.np-1);partQ=null;
+  S.bpm=j.bpm;S.root=j.root;S.scale=j.scale;S.swing=j.swing||0;S.np=j.np||1;S.part=Math.min(j.part||0,S.np-1);partQ=null;S.song=(j.song||[]).filter(x=>x<S.np);S.songOn=!!j.songOn;
   tracks.length=6;fitTracks(j.tr.reduce((m,s,i)=>s?i+1:m,0));buildGrid();
   j.tr.forEach((s,i)=>{if(!s||!tracks[i])return;const t=tracks[i];
     Object.assign(t,{kind:s.kind,bars:s.bars,vol:s.vol,muted:s.muted,pm:s.pm==null?(s.muted?0:15):s.pm,follow:s.follow,recBpm:s.recBpm,recRoot:s.recRoot,synth:s.synth,kit:s.kit,ev:s.ev.map(e=>({...e})),state:'play',off:0,start:0,recEnd:0,fx:{tone:0,drive:0,echo:0,rev:0,lo:0,mid:0,hi:0,sc:'off',sca:.7,...(s.fx||{})}});applyTrackFx(t);
@@ -1417,7 +1426,7 @@ $('#newproj').onclick=()=>{const b=$('#newproj');
   if(!b.classList.contains('ask')){b.classList.add('ask');b.textContent='SICHER?';newT=setTimeout(()=>{b.classList.remove('ask');b.textContent='NEU'},3000);return}
   clearTimeout(newT);b.classList.remove('ask');b.textContent='NEU';
   hist.length=0;undoBtn();if(ctx)stop();tracks.forEach((_,i)=>wipe(i));tracks.length=6;buildGrid();drumBuf.fill(null);
-  clearTimeout(partTo);partQ=null;Object.assign(S,{bpm:100,swing:0,root:0,scale:'dur',bars:2,passes:1,sel:0,np:1,part:0});renderPart();S.ch.prog=[0,4,5,3];S.ch.x=[9,0,7,9];S.ch.name='Pop-Hymne';S.ch.song='Let It Be · With or Without You';S.ch.sel=0;S.ch.bl=[];S.ch.rl=[];S.ch.len=null;
+  clearTimeout(partTo);partQ=null;Object.assign(S,{bpm:100,swing:0,root:0,scale:'dur',bars:2,passes:1,sel:0,np:1,part:0,song:[],songOn:false});renderPart();S.ch.prog=[0,4,5,3];S.ch.x=[9,0,7,9];S.ch.name='Pop-Hymne';S.ch.song='Let It Be · With or Without You';S.ch.sel=0;S.ch.bl=[];S.ch.rl=[];S.ch.len=null;
   if(ctx){applyFx();applyTrackFx(tracks[0])}renderTop();renderTracks();renderPlay();renderSound();if(curView==='chord')renderChords();save();
   toast('Neues Projekt. Gespeicherte Jams bleiben erhalten.')};
 $('#undo').onclick=undo;
@@ -1507,7 +1516,7 @@ function expBusy(on){['#expMix','#expStems','#expMidi'].forEach(s=>$(s).disabled
 async function exportAudio(stems){
   if(expJob)return;const act=expActive();if(!act.length){toast('Es gibt noch keinen fertigen Loop zum Exportieren.');return}
   ensureAudio();if(!(await workletReady)){toast('Export geht in diesem Browser nicht.');return}
-  const rep=+$('#expRep').value,beats=expCycle(act)*rep,secs=beats*60/S.bpm,tail=stems?.6:2.5,sr=ctx.sampleRate;
+  const songX=S.songOn&&S.song.length>1&&S.np>1,rep=+$('#expRep').value,beats=songX?S.song.length*partLen():expCycle(act)*rep,secs=beats*60/S.bpm,tail=stems?.6:2.5,sr=ctx.sampleRate;
   stop();const clickWas=S.click;S.click=false;if(monitor)monitor.gain.setValueAtTime(0,ctx.currentTime);
   exportEnd=beats;play();const start=Math.round(T.t0*sr),len=Math.round((secs+tail)*sr),targets=stems?act:[null],res=new Array(targets.length);let done=0,cancelled=false;
   const nodes=targets.map((t,j)=>{const n=new AudioWorkletNode(ctx,'cap',{numberOfInputs:1,numberOfOutputs:1,channelCount:2,channelCountMode:'explicit',outputChannelCount:[1]});
@@ -1624,6 +1633,7 @@ function applyPart(k,when,nosync){if(!nosync)syncPM();S.part=k;const bit=1<<k;
   tracks.forEach(t=>{if(t.state==='empty')return;t.muted=!(t.pm&bit);if(t.gain&&ctx)t.gain.gain.setTargetAtTime(effVol(t),Math.max(ctx.currentTime,when||0),.006)});save()}
 function partLen(){let L=4;tracks.forEach(t=>{if(t.state!=='empty')L=Math.max(L,t.bars*4)});return L}
 function goPart(k){
+  if(S.songOn&&T.playing){S.songOn=false;clearTimeout(songTo);songIdx=-1;toast('Song pausiert, du spielst die Teile jetzt selbst.')}
   if(partQ!=null&&(k===partQ||k===S.part)){clearTimeout(partTo);partQ=null;renderPart();if(k===S.part)toast('Wechsel abgebrochen.');return}
   if(k===S.part)return;
   if(!T.playing||!ctx){applyPart(k,0);renderTracks();renderPart();return}
@@ -1631,15 +1641,29 @@ function goPart(k){
   partTo=setTimeout(()=>{partQ=null;applyPart(k,tb);renderTracks();renderPart()},Math.max(0,(tb-ctx.currentTime-.04)*1000));renderPart();
 }
 function addPart(){if(S.np>=4){toast('Mehr als vier Teile gehen nicht.');return}
-  syncPM();const nb=1<<S.np,cb=1<<S.part;tracks.forEach(t=>{if(t.pm&cb)t.pm|=nb});S.np++;
+  syncPM();const nb=1<<S.np,cb=1<<S.part;tracks.forEach(t=>{if(t.pm&cb)t.pm|=nb});if(S.song.length&&S.song.join()===Array.from({length:S.np},(_,k)=>k).join())S.song.push(S.np);S.np++;
   applyPart(S.np-1,0);renderTracks();renderPart();toast('Teil '+PN[S.part]+' ist eine Kopie. Schalte Spuren an oder aus, oder nimm neue auf.',4500)}
 function delPart(){if(S.np<2)return;const b=$('#partdel');if(b.textContent!=='WIRKLICH?'){b.textContent='WIRKLICH?';setTimeout(()=>b.textContent='TEIL LÖSCHEN',2500);return}
-  syncPM();const k=S.part,lo=(1<<k)-1;tracks.forEach(t=>{t.pm=(t.pm&lo)|((t.pm>>(k+1))<<k)});clearTimeout(partTo);partQ=null;S.np--;
+  syncPM();const k=S.part,lo=(1<<k)-1;S.song=S.song.filter(v=>v!==k).map(v=>v>k?v-1:v);tracks.forEach(t=>{t.pm=(t.pm&lo)|((t.pm>>(k+1))<<k)});clearTimeout(partTo);partQ=null;S.np--;
   applyPart(Math.min(k,S.np-1),0,true);b.textContent='TEIL LÖSCHEN';renderTracks();renderPart()}
+let songTo=null,songIdx=-1;
+/* Song: Teile laufen nach der Reihenfolge in S.song, jeder Eintrag = ein Loop-Durchlauf */
+function startSong(){clearTimeout(songTo);songIdx=-1;if(!S.songOn||S.song.length<2||S.np<2||!T.playing)return;
+  const L=partLen();songIdx=0;applyPart(S.song[0],0);renderTracks();renderPart();
+  const next=k=>{const tb=timeOf(k*L);songTo=setTimeout(()=>{if(!T.playing||!S.songOn)return;songIdx=k%S.song.length;applyPart(S.song[songIdx],tb);renderTracks();renderPart();next(k+1)},Math.max(0,(tb-ctx.currentTime-.05)*1000))};next(1)}
+function renderSong(){const r=$('#songrow');r.innerHTML='';if(S.np<2){r.append(el('small','hint','Für einen Song brauchst du mindestens zwei Teile.'));return}
+  if(!S.song.length)S.song=Array.from({length:S.np},(_,k)=>k);r.append(el('span','lab2','SONG'));
+  S.song.forEach((v,j)=>{const b=el('button','btn sg'+(S.songOn&&T.playing&&j===songIdx?' now':''),PN[v]);b.setAttribute('aria-label','Song-Platz '+(j+1)+': Teil '+PN[v]+'. Antippen wechselt den Teil');
+    b.onclick=()=>{S.song[j]=(S.song[j]+1)%S.np;save();renderSong()};r.append(b)});
+  const add=el('button','btn sg','+');add.setAttribute('aria-label','Platz anhängen');add.onclick=()=>{if(S.song.length>=16)return;S.song.push(S.song[S.song.length-1]);save();renderSong()};
+  const del=el('button','btn sg','⌫');del.setAttribute('aria-label','Letzten Platz entfernen');del.onclick=()=>{if(S.song.length>2){S.song.pop();save();renderSong()}};
+  const on=el('button','btn'+(S.songOn?' on':''),S.songOn?'SONG LÄUFT':'SONG ABSPIELEN');on.id='songOn';
+  on.onclick=()=>{S.songOn=!S.songOn;save();if(S.songOn){if(T.playing){stop();}play()}else{clearTimeout(songTo);songIdx=-1}renderPart()};
+  r.append(add,del,on)}
 function renderPart(){const pb=$('#partBtn');pb.textContent=partQ!=null?PN[S.part]+' → '+PN[partQ]:'TEIL '+PN[S.part];pb.classList.toggle('q',partQ!=null);
   const box=$('#partbtns');box.innerHTML='';for(let k=0;k<S.np;k++){const n=tracks.filter(t=>t.state!=='empty'&&(k===S.part?!t.muted:(t.pm>>k)&1)).length,b=el('button','btn'+(k===S.part?' cur':'')+(k===partQ?' q':''));
     b.innerHTML=PN[k]+'<small>'+n+(n===1?' Spur':' Spuren')+'</small>';b.onclick=()=>{goPart(k);if(!T.playing)$('#partpop').hidden=true};box.append(b)}
-  $('#partadd').disabled=S.np>=4;$('#partdel').hidden=S.np<2}
+  $('#partadd').disabled=S.np>=4;$('#partdel').hidden=S.np<2;renderSong();$('#partBtn').textContent=(S.songOn&&T.playing?'♪ ':'')+$('#partBtn').textContent}
 $('#partBtn').onclick=()=>{const p=$('#partpop');p.hidden=!p.hidden;if(!p.hidden)renderPart()};
 {const rt=renderTracks;renderTracks=function(){rt();if(!$('#partpop').hidden)renderPart()}}
 $('#partadd').onclick=addPart;$('#partdel').onclick=delPart;
@@ -1766,6 +1790,20 @@ $('#fxpOff').onclick=()=>{const t=tracks[fxpI];pushUndo(fxpI,'Effekt');setFx(t,{
 $('#fxpRnd').onclick=()=>{const t=tracks[fxpI],pool=FXK.slice().sort(()=>Math.random()-.5).slice(0,2+Math.floor(Math.random()*2)),o={pre:''};
   pool.forEach(k=>{o[k]=+(0.35+Math.random()*.5).toFixed(2);const D=FXD[k];if(D.r)o[D.r]=pk(D.rs)[0]});pushUndo(fxpI,'Effekt');setFx(t,o);renderFxp();if(!T.playing&&t.state!=='empty')play()};
 $('#openFx').onclick=()=>openFxp(S.sel);
+
+/* ---------- Einführung beim ersten Start (später über SOUND → EINFÜHRUNG) ---------- */
+const INTRO=[
+  ['🎛','Willkommen bei LoopJam','Hier baust du Songs aus Loops. Oben stellst du Tempo und Tonart ein. Alles, was du spielst, passt automatisch zur Tonart.'],
+  ['🎙','Aufnehmen','Tippe auf ein leeres Feld oben. Nach dem Einzähler wird aufgenommen: Stimme, Instrument oder Drums, je nachdem was unter SPIELEN gewählt ist. Danach läuft es als Loop weiter.'],
+  ['🥁','Schnell ein Fundament','SPIELEN → DRUMS → BEAT legt einen fertigen Beat an. AKKORDE → ZUFALL legt bekannte Akkordfolgen mit Bass an. Nochmal drücken = neue Variante.'],
+  ['✨','Spuren veredeln','Doppeltipp auf eine Spur öffnet ihre Noten. Im MIXER regelst du alle Spuren, FX macht sie breit, pumpend oder lo-fi.'],
+  ['🎵','Zum ganzen Song','Mit TEIL A legst du Strophe, Refrain und mehr an und baust daraus einen Song. Unter SOUND exportierst du ihn als WAV oder MIDI. Viel Spaß!']];
+let introI=0;
+function showIntro(i){introI=i;const s=INTRO[i],b=$('#introStep');b.innerHTML='';const ic=el('span','big',s[0]),h2=el('h2',null,s[1]),pp=el('p',null,s[2]);b.append(ic,h2,pp);
+  const d=$('#introDots');d.innerHTML='';INTRO.forEach((_,k)=>d.append(el('i',k===i?'on':null)));$('#introNext').textContent=i===INTRO.length-1?"LOS GEHT'S":'WEITER';$('#intro').hidden=false}
+function endIntro(){$('#intro').hidden=true;try{localStorage.setItem('loopjam.intro','1')}catch(e){}}
+$('#introNext').onclick=()=>introI<INTRO.length-1?showIntro(introI+1):endIntro();$('#introSkip').onclick=endIntro;$('#introBtn').onclick=()=>showIntro(0);
+try{if(!localStorage.getItem('loopjam.intro')&&!tracks.some(t=>t.state!=='empty'))setTimeout(()=>showIntro(0),600)}catch(e){}
 (function frame(now){
   requestAnimationFrame(frame);
   if(now-lastSw>300){lastSw=now;swSync()}
