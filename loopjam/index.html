@@ -296,7 +296,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
   <div class="pprow songrow" id="songrow"></div>
   <p class="hint" id="parthint">Jeder Teil merkt sich, welche Spuren laufen. Spur antippen schaltet sie nur in diesem Teil an oder aus. Gewechselt wird sauber am Ende des Loops. SONG: Reihenfolge bauen (Feld antippen = anderer Teil), dann läuft der Song von allein und wird so auch exportiert.</p></div>
   <div class="view" id="v-song">
-    <div class="row songtop"><button class="btn" id="sgBack" aria-label="Zurück zu den anderen Bereichen">‹ ZURÜCK</button><button class="btn" id="sgMode">MODUS: LOOP</button><button class="btn" id="sgLoop">WIEDERHOLEN: AN</button><button class="btn sq" id="sgUndo" disabled aria-label="Rückgängig im Song">↶</button>
+    <div class="row songtop"><button class="btn" id="sgBack" aria-label="Zurück zu den anderen Bereichen">‹ ZURÜCK</button><button class="btn" id="sgMode">MODUS: LOOP</button><button class="btn" id="sgLoop">WIEDERHOLEN: AN</button><button class="btn sq" id="sgUndo" disabled aria-label="Rückgängig im Song">↶</button><button class="btn sq" id="sgRedo" disabled aria-label="Wiederherstellen im Song">↷</button>
       <span id="sgFade" class="row" hidden><select class="btn" id="sgFi" aria-label="Einblenden"></select><select class="btn" id="sgFo" aria-label="Ausblenden"></select></span>
       <span id="sgSelBox" class="row" hidden><span class="lab">BAUSTEIN</span><input type="range" id="sgVol" min="0" max="1" step="0.01" aria-label="Lautstärke des Bausteins"><button class="btn" id="sgDup">DOPPELN</button><button class="btn" id="sgDel">WEG</button></span>
       <span id="sgFxBox" class="row" hidden><span class="lab">EFFEKT</span><input type="range" id="sgFxVol" min="0" max="1" step="0.01" aria-label="Lautstärke des Effekts"><button class="btn sq" id="sgFxPlay" aria-label="Effekt anhören">▶</button><button class="btn" id="sgFxDel">WEG</button></span>
@@ -528,7 +528,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei. Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-10 v</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-10 w</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -2319,8 +2319,11 @@ $('#sgDup').onclick=()=>{const c=SG.sel;if(!c)return;let s=c.s+c.n;while(!sgFree
 $('#sgDel').onclick=()=>{const c=SG.sel;if(!c)return;hist2();S.arr.clips.splice(S.arr.clips.indexOf(c),1);SG.sel=null;save();renderSong()};
 $('#sgZo').onclick=()=>{SG.bw=Math.max(16,SG.bw-8);renderSong()};$('#sgZi').onclick=()=>{SG.bw=Math.min(80,SG.bw+8);renderSong()};
 // eigenes Rückgängig für die Song-Ansicht
-const sgHist=[];function hist2(){sgHist.push(JSON.stringify({c:S.arr.clips,f:S.arr.fx||[]}));if(sgHist.length>40)sgHist.shift();$('#sgUndo').disabled=false}
-$('#sgUndo').onclick=()=>{const s=sgHist.pop();if(s){const o=JSON.parse(s);if(Array.isArray(o)){S.arr.clips=o}else{S.arr.clips=o.c;S.arr.fx=o.f}SG.sel=null;fxSelC=null;save();renderSong()}$('#sgUndo').disabled=!sgHist.length};
+const sgHist=[],sgFut=[],sgSnap=()=>JSON.stringify({c:S.arr.clips,f:S.arr.fx||[]});function sgApply(s){const o=JSON.parse(s);if(Array.isArray(o)){S.arr.clips=o}else{S.arr.clips=o.c;S.arr.fx=o.f}SG.sel=null;if(typeof fxSelC!=='undefined')fxSelC=null;save();renderSong()}
+function sgBtns(){$('#sgUndo').disabled=!sgHist.length;$('#sgRedo').disabled=!sgFut.length}
+function hist2(){sgFut.length=0;sgHist.push(sgSnap());if(sgHist.length>40)sgHist.shift();sgBtns()}
+$('#sgUndo').onclick=()=>{const s=sgHist.pop();if(s){sgFut.push(sgSnap());sgApply(s)}sgBtns()};
+$('#sgRedo').onclick=()=>{const s=sgFut.pop();if(s){sgHist.push(sgSnap());sgApply(s)}sgBtns()};
 {const rt=renderTracks;renderTracks=function(){rt();if(curView==='song'&&!SG.drag)renderSong()}}
 $('#sgBack').onclick=()=>document.querySelector('#tabs [data-v=play]').click();
 /* ---------- Profi-Equalizer: 7 Bänder, Kurve mit Live-Spektrum, Punkte ziehen ---------- */
