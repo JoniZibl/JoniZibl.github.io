@@ -480,7 +480,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei. Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-10 d</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-10 e</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -1338,7 +1338,8 @@ function chPreview(k,x){const p=PRESETS[S.ch.inst]||PRESETS.PIANO,base=4-(p.oct|
 $('#chcol').onclick=()=>{fitProg();const c=S.ch,i=c.sel,r=c.prog[i],seq=[0,7,9,2,4];let k=seq.indexOf(chX(i));
   for(let n=0;n<5;n++){k=(k+1)%5;const x=seq[k];if(x===4&&S.scale==='dur'&&r===3)continue;if(x===4&&S.scale==='moll'&&r===5)continue;if((x===2||x===4)&&chName(r).endsWith('dim'))continue;break}
   c.x[i]=seq[k];writeChords(false);renderChords();save();ensureAudio();if(!tracks[S.sel].chord)chPreview(r,c.x[i])};
-$('#chrand').onclick=()=>{const c=S.ch,r=randProg();c.prog=r.p;c.x=r.x;c.sel=0;toast('🎵 '+c.name+' – klingt wie: '+c.song);c.len=randLens();c.pat='rnd';genRhy();if(c.bass!=='off'||c.inst==='NUR BASS'){c.bass='rnd';genBassRnd()}writeChords(true);renderChords();save()};
+$('#chrand').onclick=()=>{const c=S.ch,r=randProg();c.prog=r.p;c.x=r.x;c.sel=0;toast('🎵 '+c.name+' – klingt wie: '+c.song);c.len=randLens();if(c.pat==='rnd')genRhy();if(c.bass==='rnd')genBassRnd();writeChords(true); // nur Akkorde und Schläge sind Zufall, Groove und Bass bleiben wie gewählt (außer auf ZUFALL)
+renderChords();save()};
 $('#chput').onclick=()=>{writeChords(true);renderChords()};
 
 /* Bedienung */
