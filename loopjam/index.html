@@ -79,7 +79,7 @@ select.btn{appearance:none;-webkit-appearance:none;font-size:17px;padding:8px 12
   <div class="grp box" id="bpmgrp"><span class="lab">BPM</span><button class="btn sq" id="bpmDn" aria-label="Langsamer">−</button><button id="bpmv" aria-label="Tempo. Antippen im Takt stellt das Tempo, hoch- oder runterwischen stellt den Swing">100</button><button class="btn sq" id="bpmUp" aria-label="Schneller">+</button><span id="swv">SWING ↕</span></div>
   <div class="grp box"><span class="lab">Tonart</span><select class="btn" id="root" aria-label="Grundton"></select><select class="btn" id="scale" aria-label="Tongeschlecht"><option value="dur">DUR</option><option value="moll">MOLL</option></select></div>
   <button class="btn on" id="click" aria-label="Klick"><span class="lg">KLICK</span><span class="sm">♩</span></button>
-  <button class="btn sq" id="undo" aria-label="Letzten Schritt zurücknehmen" disabled>↶</button>
+  <button class="btn sq" id="undo" aria-label="Letzten Schritt zurücknehmen" disabled>↶</button><button class="btn sq" id="redo" aria-label="Wiederherstellen" disabled>↷</button>
   <button class="btn" id="partBtn" aria-label="Songteile">TEIL A</button>
   <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <button class="btn" id="micTop" hidden aria-label="Mikrofon ist an. Tippen zum Ausschalten">MIC</button>
@@ -452,6 +452,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 #sgRuler{cursor:pointer}#sgJumpMk{position:absolute;top:0;bottom:0;width:0;border-left:3px dashed var(--pink);pointer-events:none;display:none;z-index:3}
 .aulane{position:absolute;left:0;background:rgba(212,98,26,.06);border-bottom:1px solid rgba(42,26,14,.15);touch-action:none}.aulane svg{display:block}.auf{fill:rgba(212,98,26,.18)}.aup{fill:none;stroke:#D4621A;stroke-width:3;stroke-linejoin:round}.auk{fill:#FEF3E2;stroke:#2A1A0E;stroke-width:3}.auk.sel{fill:#D4621A}.sgl.aul{font-size:11px!important;color:var(--pink);background:rgba(212,98,26,.08)}
 #aupop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:80;background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:10px;width:min(560px,94vw);box-shadow:6px 6px 0 var(--ink)}#aupop[hidden]{display:none}#aulist{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}#aulist .btn{font-size:12px;padding:10px 6px}
+#fxpAuto.on{background:var(--pink);color:var(--paper)}#aubar[hidden]{display:none}#aubar{background:#fde3cc;border:2px dashed var(--pink);border-radius:10px;padding:6px;margin-bottom:6px;gap:6px}
 .sgc.sel{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 6px rgba(244,174,82,.9);z-index:2}
 #sgHead{position:absolute;top:0;bottom:0;width:2px;background:var(--rec);left:0;display:none;pointer-events:none;will-change:transform;z-index:3}
 .mix{display:flex;gap:8px;height:100%;overflow-x:auto;scrollbar-width:none;align-items:stretch}
@@ -477,6 +478,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
   <div class="row"><span id="introDots" class="introdots"></span><span class="sp"></span><button class="btn" id="introSkip">ÜBERSPRINGEN</button><button class="btn big-btn" id="introNext">WEITER</button></div></div></div>
 <div id="aupop" hidden><div class="row"><b class="fxpT">AUTOMATION FÜR DIESE SPUR</b><span class="sp"></span><button class="btn sq" id="auClose" aria-label="Schließen">✕</button></div><div id="aulist"></div><p class="hint">Antippen: Die Automation erscheint im SONG direkt unter dieser Spur. Dort setzt du Punkte und ziehst sie hoch oder runter.</p></div>
 <div id="fxp" hidden role="dialog" aria-label="Effekte der Spur">
+  <div class="row" id="aubar" hidden><b class="fxpT" style="color:var(--pink)">TIPPE JETZT EINEN REGLER AN</b><span class="sp"></span><button class="btn" id="auVol">LAUTSTÄRKE</button><button class="btn" id="auPan">LINKS/RECHTS</button><button class="btn" id="auStop">ABBRECHEN</button></div>
   <div class="row"><b id="fxpT" class="fxpT">SPUR 1 · FX</b><span class="sp"></span><button class="btn" id="fxpAuto">AUTOMATION</button><button class="btn" id="fxpRnd">ZUFALL</button><button class="btn" id="fxpOff">ALLES AUS</button><button class="btn big-btn" id="fxpDone">FERTIG</button></div>
   <div class="row"><h3 class="fxbh">EQUALIZER</h3><span class="sp"></span><button class="btn" id="peqOn">AUS</button></div>
   <canvas id="peqCv" aria-label="Equalizer-Kurve. Punkte ziehen: Frequenz und Lautstärke"></canvas>
@@ -534,7 +536,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei. Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-11 a</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-11 c</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -1135,7 +1137,7 @@ function updateShift(t){
 /* ---------- Rückgängig: einzelne Noten und ganze Schritte (Aufnahme, Runde, Löschen, Akkorde) ---------- */
 const hist=[];
 const undoBtn=()=>{const b=$('#undo');if(b)b.disabled=!hist.length};
-const snapTrk=t=>({state:(t.state==='play'||t.buf||t.ev.length)?'play':'empty',kind:t.kind,bars:t.bars,off:t.off,ev:t.ev.map(e=>({...e})),buf:t.buf,recBpm:t.recBpm,recRoot:t.recRoot,follow:t.follow,vol:t.vol,muted:t.muted,pm:t.pm,beat:t.beat,chord:t.chord,chordBass:t.chordBass,fx:{...t.fx},synth:t.synth?{...t.synth}:null,kit:t.kit,passes:t.passes});
+const snapTrk=t=>({state:(t.state==='play'||t.buf||t.ev.length)?'play':'empty',kind:t.kind,bars:t.bars,off:t.off,ev:t.ev.map(e=>({...e})),buf:t.buf,recBpm:t.recBpm,recRoot:t.recRoot,follow:t.follow,vol:t.vol,muted:t.muted,pm:t.pm,beat:t.beat,chord:t.chord,chordBass:t.chordBass,fx:JSON.parse(JSON.stringify(t.fx)),synth:t.synth?{...t.synth}:null,kit:t.kit,passes:t.passes});
 function pushUndo(i,what){if(i<0||!tracks[i])return;hist.push({i,what,snap:snapTrk(tracks[i]),ch:what==='Akkorde'?JSON.stringify(S.ch):null});if(hist.length>60)hist.shift();undoBtn()}
 function undo(){
   let msg='';
@@ -2566,9 +2568,9 @@ $('#slotclr').onclick=()=>{drumBuf.fill(null);drumName.fill('');persistDrums();r
 /* ---------- AUTOMATION: Werte über die Zeit, als Linie unter der Spur im Song ---------- */
 const AH=70;
 const AUP=[['vol','LAUTSTÄRKE',.8],['lp','FILTER ZU',1],['hp','FILTER DÜNN',0],['pan','LINKS/RECHTS',.5],['rev','HALL',0],['echo','ECHO',0]];
-const auName=p=>(AUP.find(x=>x[0]===p)||[0,p])[1],auDef=p=>(AUP.find(x=>x[0]===p)||[0,0,0])[2];
+const auName=p=>(AUP.find(x=>x[0]===p)||[0,p])[1],auDef=p=>(AUP.find(x=>x[0]===p)||[0,0,0])[2],auNm=a=>a.n||auName(a.p),auDf=a=>a.d!=null?a.d:auDef(a.p);
 const aul=()=>Array.isArray(S.arr.au)?S.arr.au:(S.arr.au=[]);
-function auVal(a,x){const P=a.pts;if(!P.length)return auDef(a.p);if(x<=P[0][0])return P[0][1];for(let k=1;k<P.length;k++)if(x<=P[k][0]){const [x0,y0]=P[k-1],[x1,y1]=P[k];return x1===x0?y1:y0+(y1-y0)*(x-x0)/(x1-x0)}return P[P.length-1][1]}
+function auVal(a,x){const P=a.pts;if(!P.length)return auDf(a);if(x<=P[0][0])return P[0][1];for(let k=1;k<P.length;k++)if(x<=P[k][0]){const [x0,y0]=P[k-1],[x1,y1]=P[k];return x1===x0?y1:y0+(y1-y0)*(x-x0)/(x1-x0)}return P[P.length-1][1]}
 function auNodes(t){if(t.aut||!t.pan||!ctx)return t.aut;try{t.pan.disconnect()}catch(e){}const av=ctx.createGain(),lp=ctx.createBiquadFilter(),hp=ctx.createBiquadFilter(),ar=ctx.createGain(),ae=ctx.createGain();
   lp.type='lowpass';lp.frequency.value=20000;lp.Q.value=.9;hp.type='highpass';hp.frequency.value=10;hp.Q.value=.9;t.pan.connect(lp).connect(hp).connect(av).connect(master);
   ar.gain.value=0;ae.gain.value=0;av.connect(ar).connect(trkRev);av.connect(ae).connect(trkEcho);t.aut={av,lp,hp,ar,ae};return t.aut}
@@ -2584,11 +2586,11 @@ function auTick(sb,eb){const SB=songBeats();if(!SB)return;const fresh=T.auFrom==
 {const w=wipe;wipe=function(i){const r=w.apply(this,arguments);if(S.arr&&S.arr.au)S.arr.au=S.arr.au.filter(a=>a.l!==i);return r}}
 // Zeichnen unter der Spur
 function sgAuRender(){const rows=$('#sgRows'),L=$('#sgLanesIn'),W=parseFloat($('#sgCanvas').style.width)||600;
-  (SG.lanes||[]).forEach(({a,y})=>{const lab=el('div','sgl aul');lab.style.top=y+'px';lab.style.height=AH+'px';const nm=el('span');nm.textContent='↳ '+auName(a.p);lab.append(nm);
+  (SG.lanes||[]).forEach(({a,y})=>{const lab=el('div','sgl aul');lab.style.top=y+'px';lab.style.height=AH+'px';const nm=el('span');nm.textContent='↳ '+auNm(a);lab.append(nm);
     const x=el('button','btn sgfx','✕');x.setAttribute('aria-label','Automation entfernen');x.onclick=()=>{hist2();aul().splice(aul().indexOf(a),1);save();renderSong();if(T.playing&&!aul().length)auReset()};lab.append(x);L.append(lab);
     const ln=el('div','aulane');ln.style.top=y+'px';ln.style.height=AH+'px';ln.style.width=W+'px';ln._a=a;ln._y=y;
     const NS='http://www.w3.org/2000/svg',sv=document.createElementNS(NS,'svg');sv.setAttribute('width',W);sv.setAttribute('height',AH);
-    const H=AH-12,Y=v=>6+(1-v)*H,X=b=>b/4*SG.bw,P=a.pts;let d='M0 '+Y(P.length?P[0][1]:auDef(a.p));P.forEach(([b,v])=>d+=' L'+X(b)+' '+Y(v));d+=' L'+W+' '+Y(P.length?P[P.length-1][1]:auDef(a.p));
+    const H=AH-12,Y=v=>6+(1-v)*H,X=b=>b/4*SG.bw,P=a.pts;let d='M0 '+Y(P.length?P[0][1]:auDf(a));P.forEach(([b,v])=>d+=' L'+X(b)+' '+Y(v));d+=' L'+W+' '+Y(P.length?P[P.length-1][1]:auDf(a));
     const fill=document.createElementNS(NS,'path');fill.setAttribute('d',d+' L'+W+' '+AH+' L0 '+AH+' Z');fill.setAttribute('class','auf');sv.append(fill);
     const pa=document.createElementNS(NS,'path');pa.setAttribute('d',d);pa.setAttribute('class','aup');sv.append(pa);
     P.forEach((q,k)=>{const c=document.createElementNS(NS,'circle');c.setAttribute('cx',X(q[0]));c.setAttribute('cy',Y(q[1]));c.setAttribute('r',7);c.setAttribute('class','auk'+(SG.auSel===q?' sel':''));sv.append(c)});
@@ -2609,7 +2611,60 @@ function auAdd(i,p){let a=aul().find(a=>a.l===i&&a.p===p);if(!a){hist2();a={l:i,
   if(S.playMode!=='song'&&sgClips().length)S.playMode='song';if(!sgClips().length)sgAutoFill();save();
   if(curView!=='song')document.querySelector('#tabs [data-v=song]').click();else renderSong();
   toast('Automation '+auName(p)+' liegt jetzt unter Spur '+(i+1)+'. In die Linie tippen = Punkt setzen, Punkt ziehen = Wert ändern, Punkt antippen = löschen.',6000)}
-$('#fxpAuto').onclick=auMenu;$('#auClose').onclick=()=>$('#aupop').hidden=true;
+$('#auClose').onclick=()=>$('#aupop').hidden=true;
+// Jeden Regler im Effekt-Fenster automatisieren: AUTOMATION antippen, dann Regler antippen
+let auLearn=false;
+const getP=(o,p)=>p.split('.').reduce((x,k)=>x==null?x:x[k],o),setP=(o,p,v)=>{const ks=p.split('.'),l=ks.pop();let x=o;for(const k of ks){if(x[k]==null||typeof x[k]!=='object')x[k]={};x=x[k]}x[l]=v};
+function numDiff(a,b,pre,out){for(const k of new Set([...Object.keys(a||{}),...Object.keys(b||{})])){const x=a?a[k]:undefined,y=b?b[k]:undefined,p=pre?pre+'.'+k:k;
+  if((typeof x==='number'||x==null)&&typeof y==='number'&&x!==y)out.push(p);else if(y&&typeof y==='object'&&!Array.isArray(y))numDiff(x&&typeof x==='object'?x:{},y,p,out)}return out}
+function auSetLearn(on){auLearn=on;$('#fxpAuto').classList.toggle('on',on);$('#fxpAuto').textContent=on?'REGLER ANTIPPEN …':'AUTOMATION';$('#aubar').hidden=!on}
+function sliderName(el){let n=el.getAttribute('aria-label')||'';if(!n){const b=el.closest('.fxt,label,.sl,div');const t=b&&b.querySelector('.nm,.lab,b,span');n=t?t.textContent:''}return (n||'REGLER').replace(/ Stärke$/,'').toUpperCase().slice(0,24)}
+$('#fxp').addEventListener('pointerdown',e=>{if(!auLearn)return;const r=e.target.closest('input[type=range]');if(!r)return;e.preventDefault();e.stopPropagation();
+  const t=tracks[fxpI];if(!t)return;const mn=+r.min||0,mx=r.max===''?1:+r.max,old=+r.value,before=JSON.parse(JSON.stringify(t.fx));
+  const probe=mn+(mx-mn)*.25,probe2=mn+(mx-mn)*.75;r.value=probe;r.dispatchEvent(new Event('input',{bubbles:true}));const after=JSON.parse(JSON.stringify(t.fx));r.value=probe2;r.dispatchEvent(new Event('input',{bubbles:true}));const after2=JSON.parse(JSON.stringify(t.fx));
+  r.value=old;r.dispatchEvent(new Event('input',{bubbles:true}));{const B=JSON.parse(JSON.stringify(before));Object.keys(t.fx).forEach(k=>delete t.fx[k]);Object.assign(t.fx,B)}applyTrackFx(t);
+  const ps=numDiff(after,after2,'',[]).filter(p=>!/^_|\._/.test(p)&&p!=='pre');if(!ps.length){toast('Diesen Regler kann ich leider nicht automatisieren. Nimm einen anderen.');return}
+  const p=ps[0],v1=getP(after,p),v2=getP(after2,p),k=(v2-v1)/((probe2-probe)||1),a0=v1-k*(probe-mn);
+  const lo=a0,hi=a0+k*(mx-mn),nm=sliderName(r);auSetLearn(false);
+  let a=aul().find(a=>a.l===fxpI&&a.path===p);if(!a){hist2();a={l:fxpI,p:'x',path:p,lo,hi,n:nm,d:(old-mn)/((mx-mn)||1),pts:[]};aul().push(a)}
+  auGo(fxpI,nm)},true);
+function auGo(i,nm){$('#aupop').hidden=true;$('#fxp').hidden=true;if(S.playMode!=='song'&&sgClips().length)S.playMode='song';if(!sgClips().length)sgAutoFill();save();
+  if(curView!=='song')document.querySelector('#tabs [data-v=song]').click();else renderSong();
+  toast('Automation '+nm+' liegt jetzt unter Spur '+(i+1)+'. In die Linie tippen = Punkt setzen, Punkt ziehen = Wert ändern, Punkt antippen = löschen.',6000)}
+$('#fxpAuto').onclick=()=>auSetLearn(!auLearn);
+$('#auVol').onclick=()=>{auSetLearn(false);auAdd(fxpI,'vol')};$('#auPan').onclick=()=>{auSetLearn(false);auAdd(fxpI,'pan')};$('#auStop').onclick=()=>auSetLearn(false);
+{const d=$('#fxpDone').onclick;$('#fxpDone').onclick=function(){auSetLearn(false);return d.apply(this,arguments)}}
+// Abspielen der Regler-Automationen (laufend, etwa 30-mal pro Sekunde)
+const auBase=new Map();
+setInterval(()=>{if(!ctx||!T.playing||!T.song){if(auBase.size){auBase.forEach((v,key)=>{const [l,p]=key.split('|'),t=tracks[+l];if(t){setP(t.fx,p,v);applyTrackFx(t)}});auBase.clear()}return}
+  const SB=songBeats();if(!SB)return;const b=beatAt(ctx.currentTime+(typeof outLat==='function'?0:0)),pos=S.arr.loop?((b%SB)+SB)%SB:Math.min(b,SB),touched=new Set();
+  for(const a of aul()){if(!a.path||!a.pts.length)continue;const t=tracks[a.l];if(!t||t.state==='empty')continue;const key=a.l+'|'+a.path;if(!auBase.has(key))auBase.set(key,getP(t.fx,a.path));
+    let v=a.lo+(a.hi-a.lo)*auVal(a,pos);if(FXK.includes(a.path)&&!(v>0))v=.0005;setP(t.fx,a.path,v);touched.add(t)}
+  touched.forEach(t=>applyTrackFx(t))},33);
+/* ---------- Rückgängig + Wiederherstellen überall (Spuren, Noten, Effekte, Mixer, Song) ---------- */
+let SEQ=0,urInt=false;const RED=[],sgT=[];
+hist.push=function(...a){a.forEach(x=>x._t=++SEQ);if(!urInt)RED.length=0;return Array.prototype.push.apply(this,a)};
+const hPush=x=>{urInt=true;hist.push(x);urInt=false;if(hist.length>60)hist.shift()};
+{const h2=hist2;hist2=function(){h2();sgT.push(++SEQ);RED.length=0;while(sgT.length>sgHist.length)sgT.shift()}}
+function gUndo(){const th=hist.length?hist[hist.length-1]._t||0:-1,ts=sgHist.length?sgT[sgT.length-1]||0:-1;
+  if(th<0&&ts<0){toast('Nichts mehr zum Zurücknehmen.',2000);return}
+  if(ts>th){const cur=sgSnap(),s=sgHist.pop();sgT.pop();RED.push({k:'s',snap:cur});sgApply(s);toast('Im Song zurückgenommen.',1500)}
+  else{const h=hist[hist.length-1];if(h.ev)RED.push({k:'n',tr:h.tr,ev:h.ev});else if(tracks[h.i])RED.push({k:'t',i:h.i,what:h.what,snap:snapTrk(tracks[h.i]),ch:h.ch?JSON.stringify(S.ch):null});undo();if(fxOpen())renderFxp()}
+  gBtns()}
+function gRedo(){const r=RED.pop();if(!r){toast('Nichts zum Wiederherstellen.',2000);return}
+  if(r.k==='s'){sgHist.push(sgSnap());sgT.push(++SEQ);sgApply(r.snap);toast('Im Song wiederhergestellt.',1500)}
+  else if(r.k==='n'){if(tracks.includes(r.tr)){r.tr.ev.push(r.ev);hPush({tr:r.tr,ev:r.ev});renderTracks();save();toast('Note wiederhergestellt.',1500)}}
+  else{const t=tracks[r.i];if(t){hPush({i:r.i,what:r.what,snap:snapTrk(t),ch:r.ch?JSON.stringify(S.ch):null});hPush({i:r.i,what:r.what,snap:r.snap,ch:r.ch});undo();hist.length&&hist[hist.length-1];toast(r.what+' auf Spur '+(r.i+1)+' wiederhergestellt.',1800);if(fxOpen())renderFxp()}}
+  gBtns()}
+const fxOpen=()=>!$('#fxp').hidden;
+function gBtns(){const u=!hist.length&&!sgHist.length,r=!RED.length;['#undo','#sgUndo'].forEach(s=>{const b=$(s);if(b)b.disabled=u});['#redo','#sgRedo'].forEach(s=>{const b=$(s);if(b)b.disabled=r})}
+setInterval(gBtns,400);
+$('#undo').onclick=gUndo;$('#redo').onclick=gRedo;$('#sgUndo').onclick=gUndo;$('#sgRedo').onclick=gRedo;
+// Effekt-Fenster: vor jeder Änderung merken
+$('#fxp').addEventListener('pointerdown',e=>{if(auLearn)return;const x=e.target.closest('input[type=range],select,.btn');if(!x||x.closest('#aubar')||['fxpDone','fxpAuto'].includes(x.id))return;pushUndo(fxpI,'Effekt')},true);
+$('#fxp').addEventListener('keydown',e=>{if(e.target.matches('input[type=range]')&&!e.repeat)pushUndo(fxpI,'Effekt')},true);
+// Mixer: Regler und Knöpfe
+$('#mix').addEventListener('pointerdown',e=>{const st=e.target.closest('.strip');if(!st)return;const k=[...$('#mix').querySelectorAll('.strip')].indexOf(st),used=tracks.map((t,i)=>[t,i]).filter(([t])=>t.state!=='empty');if(used[k])pushUndo(used[k][1],'Mixer')},true);
 </script>
 </body>
 </html>
