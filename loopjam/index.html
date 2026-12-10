@@ -439,10 +439,6 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
   <div class="row"><span id="introDots" class="introdots"></span><span class="sp"></span><button class="btn" id="introSkip">ÜBERSPRINGEN</button><button class="btn big-btn" id="introNext">WEITER</button></div></div></div>
 <div id="fxp" hidden role="dialog" aria-label="Effekte der Spur">
   <div class="row"><b id="fxpT" class="fxpT">SPUR 1 · FX</b><span class="sp"></span><button class="btn" id="fxpRnd">ZUFALL</button><button class="btn" id="fxpOff">ALLES AUS</button><button class="btn big-btn" id="fxpDone">FERTIG</button></div>
-  <div class="fxpre" id="tfxpre"></div>
-  <div class="fxgrid" id="tfxgrid"></div>
-  <div class="row"><h3 class="fxbh">RETRO-FARBE</h3><span class="sp"></span><button class="btn" id="rtOn">AUS</button></div>
-  <div id="rtbox"></div>
   <h3 class="fxbh">KLANG, RAUM & PUMPEN</h3>
   <div class="tsl fxbase">
         <label class="sl"><span class="lab">Klang</span><input type="range" id="tfx-tone" min="-1" max="1" step="0.02" value="0"></label>
@@ -455,6 +451,11 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
         <label class="sl"><span class="lab">Pumpen</span><select class="btn" id="tfx-sc"><option value="off">SIDECHAIN AUS</option><option value="kick">AUF DIE KICK</option><option value="beat">AUF JEDEN SCHLAG</option><option value="bar">AUF TAKT-ANFANG</option></select></label>
         <label class="sl"><span class="lab">Stärke</span><input type="range" id="tfx-sca" min="0" max="1" step="0.01" value="0.7"></label>
   </div>
+  <div class="row"><h3 class="fxbh">RETRO-FARBE</h3><span class="sp"></span><button class="btn" id="rtOn">AUS</button></div>
+  <div id="rtbox"></div>
+  <h3 class="fxbh">WEITERE EFFEKTE</h3>
+  <div class="fxpre" id="tfxpre"></div>
+  <div class="fxgrid" id="tfxgrid"></div>
 </div>
 <div id="roll" hidden role="dialog" aria-label="Noten bearbeiten">
   <div class="prtop">
@@ -490,7 +491,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei. Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-10 m</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-10 n</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
