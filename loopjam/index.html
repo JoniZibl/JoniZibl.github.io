@@ -148,12 +148,12 @@ select.btn{appearance:none;-webkit-appearance:none;font-size:17px;padding:8px 12
 .pad.down{transform:translateY(4px);box-shadow:0 1px 0 var(--ink);filter:brightness(1.2)}
 .playrow{display:flex;gap:8px;min-height:0;min-width:0}
 .playrow>*{flex:1;min-width:0}
-#bassctl{flex:none;width:112px;display:grid;gap:7px;align-content:start}
+#bassctl{flex:none;width:112px;display:grid;gap:7px;align-content:start;overflow-y:auto;max-height:100%;scrollbar-width:none}
 #bassctl[hidden]{display:none}
 #bassctl .btn{font-size:11px;padding:10px 4px;white-space:normal;width:100%}
 #bassctl .btn[hidden]{display:none}
 @media (max-height:420px){#bassctl{gap:5px}#bassctl .btn{padding:7px 4px}}
-#beatBtn,#melBtn{background:var(--pink);color:var(--paper)}#slideBtn{touch-action:none}#slideBtn small{display:block;font-family:var(--body);font-size:10px;opacity:.8}
+#beatBtn,#melBtn{background:var(--pink);color:var(--paper)}#slideBtn,#arpBtn{touch-action:none}#arpBtn small{display:block;font-family:var(--body);font-size:10px;opacity:.8}#arpBtn.on{background:var(--ink);color:var(--paper)}#slideBtn small{display:block;font-family:var(--body);font-size:10px;opacity:.8}
 #slideBtn.on{background:var(--pink);color:var(--paper)}
 .fb{display:grid;grid-template-rows:repeat(4,minmax(0,1fr));min-height:112px;background:#6b4526;border:3px solid var(--ink);border-radius:12px;overflow:hidden;touch-action:none}
 .fb[hidden]{display:none}
@@ -253,7 +253,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <span class="sp"></span><span class="row" id="octrow"><button class="btn sq" id="octDn" aria-label="Oktave tiefer">−</button><button class="btn sq" id="octUp" aria-label="Oktave höher">+</button></span>
     </div>
     <div class="playrow">
-    <div id="bassctl" hidden><select class="btn" id="kitSel" aria-label="Drum-Kit"></select><select class="btn" id="beatSel" aria-label="Beat-Stil"></select><button class="btn big-btn" id="beatBtn" aria-label="Fertigen Beat auf eine Spur legen">BEAT</button><select class="btn" id="synSnd" aria-label="Instrument"></select><select class="btn" id="bassSnd" aria-label="Bass-Sound"></select><button class="btn" id="bassView">TASTEN ZEIGEN</button><button class="btn" id="slideBtn" aria-pressed="false">SLIDE AUS</button><button class="btn big-btn" id="melBtn" aria-label="Melodie zu den Akkorden erfinden">MELODIE</button></div>
+    <div id="bassctl" hidden><select class="btn" id="kitSel" aria-label="Drum-Kit"></select><select class="btn" id="beatSel" aria-label="Beat-Stil"></select><button class="btn big-btn" id="beatBtn" aria-label="Fertigen Beat auf eine Spur legen">BEAT</button><select class="btn" id="synSnd" aria-label="Instrument"></select><select class="btn" id="bassSnd" aria-label="Bass-Sound"></select><button class="btn" id="bassView">TASTEN ZEIGEN</button><button class="btn" id="slideBtn" aria-pressed="false">SLIDE AUS</button><button class="btn" id="arpBtn" aria-pressed="false">ARP AUS</button><button class="btn big-btn" id="melBtn" aria-label="Melodie zu den Akkorden erfinden">MELODIE</button></div>
     <div class="pads" id="pads"></div>
     <div class="keys" id="keys" hidden></div>
     <div class="fb" id="fb" hidden></div>
@@ -305,7 +305,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
     <div class="row wrap">
       <select class="btn" id="chinst" aria-label="Instrument für die Akkorde"></select>
       <select class="btn" id="chbars" aria-label="Länge in Takten"><option value="1">1 TAKT</option><option value="2">2 TAKTE</option><option value="4">4 TAKTE</option><option value="8">8 TAKTE</option></select>
-      <select class="btn" id="chpat" aria-label="Spielweise"><option value="rnd">GROOVE-ZUFALL</option><option value="rhy">RHYTHMUS</option><option value="hold">GEHALTEN</option><option value="arp">ZERLEGT</option></select>
+      <select class="btn" id="chpat" aria-label="Spielweise"><option value="rnd">GROOVE-ZUFALL</option><option value="rhy">RHYTHMUS</option><option value="hold">GEHALTEN</option><option value="arp">ZERLEGT</option><option value="a_up8">ARP HOCH 1/8</option><option value="a_up16">ARP HOCH 1/16</option><option value="a_dn16">ARP RUNTER 1/16</option><option value="a_ud16">ARP HOCH-RUNTER 1/16</option><option value="a_rnd16">ARP ZUFALL 1/16</option><option value="a_oct16">ARP OKTAVEN 1/16</option><option value="a_tri">ARP TRIOLEN</option><option value="a_alb">ALBERTI 1/8</option><option value="a_pul">PULS 1/8</option><option value="a_brk">GEBROCHEN</option></select>
     </div>
     <div class="row wrap chrow2">
       <select class="btn" id="chbass" aria-label="Bass zu den Akkorden"><option value="off">OHNE BASS</option><option value="root">BASS: GRUNDTON</option><option value="eight">BASS: ACHTEL</option><option value="groove">BASS: GROOVE</option><option value="rnd">BASS: ZUFALL</option></select>
@@ -517,7 +517,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei. Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-10 r</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-10 s</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -614,7 +614,7 @@ function save(){try{syncPM();S.ntr=tracks.length;localStorage.setItem('loopjam.v
   {const need=Math.max(6,Math.min(12,S.ntr||0),(j.tr||[]).reduce((m,t,i)=>t?i+1:m,0));while(tracks.length<need)tracks.push(mkTrack());if(S.sel>=tracks.length)S.sel=0}
   (j.tr||[]).forEach((t,i)=>{if(t&&tracks[i])Object.assign(tracks[i],t,{state:'play',off:0,start:0,recEnd:0})})}catch(e){}
   const RN={PAD:'WARM PAD',BASS:'SYNTH-BASS'},up=s=>{if(!s)return s;const n=RN[s.name]||s.name;return PRESETS[n]&&s.v!==2&&n!=='KEYS'?{...PRESETS[n],name:n}:s};S.synth=up(S.synth);tracks.forEach(t=>t.synth=up(t.synth));
-  if(!['PIANO','GITARRE','E-PIANO','STREICHER','EPISCH','HARFE','ORGEL','WARM PAD','EPIC PAD','SUPERSAW','NUR BASS'].includes(S.ch.inst))S.ch.inst='PIANO';if(!KITS[S.kit])S.kit='akustik';
+  if(S.ch.inst!=='NUR BASS'&&!PRESETS[S.ch.inst]&&!(S.mySyn||[]).some(m=>m.name===S.ch.inst))S.ch.inst='PIANO';if(!KITS[S.kit])S.kit='akustik';
   if(S.source==='piano'){S.source='synth';S.synCat='inst';S.synView='keys';S.synth={...PRESETS.PIANO,name:'PIANO'}}
   S.catSnd={inst:'PIANO',syn:'SUPERSAW',vs:'SUPERSAW',...(S.catSnd||{})};if(S.source==='vnote')S.vmode='vnote';
   if(!S.arr||!Array.isArray(S.arr.clips))S.arr={clips:[],loop:true};if(!S.playMode)S.playMode='loop';if(S.np>1){S.np=1;S.part=0;S.songOn=false;S.song=[]}
@@ -828,6 +828,7 @@ const noteMidi=(d,o)=>12*(o+1)+S.root+SCALES[S.scale][d];
 const mtof=m=>440*Math.pow(2,(m-69)/12);
 const ICO_PLAY='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',ICO_STOP='<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5" fill="currentColor"/></svg>';
 let wkOK=false;
+const ARPM=['AUS','HOCH','RUNTER','HOCH-RUNTER','ZUFALL','OKTAVEN','GESPIELT'],ARPR=[[.5,'1/8'],[.25,'1/16'],[1/3,'1/8 TRIOLE'],[1/6,'1/16 TRIOLE'],[.125,'1/32'],[1,'1/4']];
 const SLIDE_T=.045,ksCache=new Map();let orgWave;
 // Gleiten über eine feste Zeit (ds Sekunden); 0 = schnelles Gleiten wie bisher
 function glideTo(fq,rates,f1,f2,tg,ds){const all=[...fq.map(([a,k])=>[a,k]),...rates.map(([s,k])=>[s.playbackRate,k])];
@@ -1045,23 +1046,31 @@ function fitProg(){const n=chSlots(),c=S.ch,tot=S.bars*4;if(!c.x||c.x.length!==c
   if(!c.len||c.len.length!==n||Math.abs(c.len.reduce((x,y)=>x+y,0)-tot)>.01){c.len=Array(n).fill(tot/n);c.rl=[];c.bl=[]}
   if(c.sel>=n)c.sel=0}
 function chordEvents(){
-  const c=S.ch,p=PRESETS[c.inst],base=4-(p.oct||0),ev=[],strum=p.set==='guitar'?.03:.008;let t0=0;
+  const c=S.ch,p=chSyn(),base=4-(p.oct||0),ev=[],strum=p.set==='guitar'?.03:.008;let t0=0;
   if(c.pat==='rnd'&&(!c.rl||c.rl.length!==c.len.length))genRhy();
   let prev=null;c.prog.forEach((r,i)=>{const L=c.len[i],lo=r>=3?-1:0,vs=voiceChord(r,chX(i),base,prev);prev=vs;const tones=vs.map(s=>({d:((s%7)+7)%7,o:Math.floor(s/7)})),bass={d:r,o:base-1+lo};
     const add=(tn,t,dur,k,v)=>ev.push({t:t0+t+(k||0)*strum,dur,d:tn.d,o:tn.o,v:(v||1)*hum()});add(bass,0,L-.1,0,.9);
     if(c.pat==='hold')tones.forEach((tn,k)=>add(tn,0,L-.1,k));
     else if(c.pat==='rhy')[[0,1.4,1],[1.5,.9,.75],[2.5,.9,.85],[3.5,.45,.7],[4,1.4,.95],[5.5,.9,.75],[6.5,.9,.8]].filter(x=>x[0]<L).forEach(([t,d,v])=>tones.forEach((tn,k)=>add(tn,t,Math.min(d,L-t),k,v)));
     else if(c.pat==='rnd')c.rl[i].filter(x=>x[0]<L).forEach(([t,d,v])=>tones.forEach((tn,k)=>add(tn,t,Math.min(d,L-t),k,v)));
+    else if(c.pat.startsWith('a_'))chArp(c.pat,tones,L,add);
     else{const tp=tones.length>3?tones[3]:{d:tones[0].d,o:tones[0].o+1},seq=[tones[0],tones[1],tones[2],tp,tones[2],tones[1],tones[2],tones[1]];for(let s=0;s<L*2;s++)add(seq[s%8],s*.5,.9,0,s%2?.72:.95)}
     t0+=L});
   return ev}
+// Arpeggio-Muster für den Groove: Reihenfolge der Akkordtöne und Notenwert
+function chArp(pat,tones,L,add){const up=tones.slice(),n=up.length,o8=up.concat(up.map(t=>({d:t.d,o:t.o+1})));
+  const P={a_up8:[up,.5],a_up16:[up,.25],a_dn16:[up.slice().reverse(),.25],a_ud16:[up.concat(up.slice(1,-1).reverse()),.25],a_rnd16:[null,.25],a_oct16:[o8,.25],a_tri:[up,1/3],a_alb:[[up[0],up[2]||up[1],up[1],up[2]||up[1]],.5],a_pul:['chord',.5],a_brk:[[up[0],up[n-1],up[1],up[n-1],up[0],up[2]||up[1],up[1],up[n-1]],.5]}[pat];
+  const [seq,st]=P,steps=Math.round(L/st);
+  for(let s=0;s<steps;s++){const t=s*st,acc=Math.abs(t-Math.round(t))<1e-6?.95:.75;
+    if(seq==='chord'){tones.forEach((tn,k)=>add(tn,t,st*.8,k,s%2?.7:.95))}
+    else{const tn=seq?seq[s%seq.length]:up[Math.floor(Math.random()*n)];add(tn,t,st*.92,0,acc)}}}
 function writeChords(force){
   fitProg();const t=tracks[S.sel],only=S.ch.inst==='NUR BASS';
   if(!(t.state==='empty'||t.chord)){if(force)toast('Spur '+(S.sel+1)+' ist schon belegt. Tippe oben ein leeres Feld an und drück nochmal.');return false}
   if(t.state==='empty'&&!force)return false;
   if(force)pushUndo(S.sel,'Akkorde');
   ensureAudio();const len=S.bars*4;if(only&&S.ch.bass==='off')S.ch.bass='groove';
-  Object.assign(t,{kind:'synth',bars:S.bars,state:'play',ev:only?bassEvents():chordEvents(),synth:only?{...BASS_SND[S.bass.snd],name:S.bass.snd}:{...PRESETS[S.ch.inst],name:S.ch.inst},chord:true,muted:false,overdub:false,recEnd:0,start:0,off:T.playing?Math.floor(beatAt(ctx.currentTime)/len)*len:0});
+  Object.assign(t,{kind:'synth',bars:S.bars,state:'play',ev:only?bassEvents():chordEvents(),synth:only?{...BASS_SND[S.bass.snd],name:S.bass.snd}:chSyn(),chord:true,muted:false,overdub:false,recEnd:0,start:0,off:T.playing?Math.floor(beatAt(ctx.currentTime)/len)*len:0});
   setGain(t);applyTrackFx(t);needPatch(t.synth);if(!T.playing)play();writeBass(t);renderTracks();save();return true}
 /* Basslauf zu den Akkorden. Notenarten: 0 Grundton, 1 Terz, 2 Quinte, 3 Oktave, 4/5 Schritt unter/über dem nächsten Grundton */
 const BRHY=[[0,1.5,2,3],[0,1.5,2.5,3.5],[0,.5,1.5,2,3,3.5],[0,2,2.5,3.5],[0,1,2,3],[0,1,1.5,2.5,3],[0,1.5,3,3.5],[0,.5,1.5,2.5,3.5],[0,1.5,2,2.5,3.5]];
@@ -1094,7 +1103,7 @@ function renderChords(){
       ensureAudio();if(!tracks[S.sel].chord)chPreview(k,0)};$('#chpick').append(b)}
   $('#chlenv').textContent=fmtLen(c.len[c.sel]);$('#chcol').textContent='FARBE: '+({0:'PUR',7:'7',9:'ADD9',2:'SUS2',4:'SUS4'})[chX(c.sel)];
   $('#chname').textContent=c.name?c.name+' · '+c.song:'';
-  $('#chinst').value=c.inst;$('#chbars').value=S.bars;$('#chpat').value=c.pat;
+  chInstOpts();$('#chinst').value=c.inst;$('#chbars').value=S.bars;$('#chpat').value=c.pat;
   $('#chbass').value=c.bass;$('#chbsnd').value=S.bass.snd;{const w=$('#chbsnd-sw');if(w)w.hidden=c.bass==='off'&&c.inst!=='NUR BASS'}$('#chput').textContent=t.chord?'LÄUFT':'AUF SPUR '+(S.sel+1);
 }
 function setKey(){if(curView==='chord')renderChords();if(ctx){tracks.forEach(t=>{if(t.buf){updateShift(t);resync(t)}});applyFx()}renderPlay();renderTracks();save()}
@@ -1197,7 +1206,8 @@ const held=new Map(),slideStack=[];
 function playable(b,key,spf){b._key=key;b._spf=typeof spf==='function'?spf:()=>spf;b.classList.add('pl');
   b.addEventListener('pointerdown',e=>{e.preventDefault();press(e.pointerId,b,b.closest('.keys,.fb,.pads')||b)});b.addEventListener('contextmenu',e=>e.preventDefault())}
 function press(pid,b,host){
-  const sp=b._spf(),sl=S.slide&&sp.pad==null;try{(sl?host:b).setPointerCapture(pid)}catch(x){}
+  const sp=b._spf();if(S.arp&&sp.pad==null){b.classList.add('down');held.set(pid,{b,sp,mode:'arp'});arpAdd(pid,sp);return}
+  const sl=S.slide&&sp.pad==null;try{(sl?host:b).setPointerCapture(pid)}catch(x){}
   b.classList.add('down');
   if(!sl){held.set(pid,{b,sp,key:b._key,mode:'poly'});liveOn(b._key,sp);return}
   const top=slideStack.length?held.get(slideStack[slideStack.length-1]):null;if(top)top.b.classList.remove('down');
@@ -1208,6 +1218,7 @@ addEventListener('pointermove',e=>{const h=held.get(e.pointerId);if(!h||h.mode!=
   const t=document.elementFromPoint(e.clientX,e.clientY),nb=t&&t.closest('.pl');if(!nb||nb===h.b)return;const sp=nb._spf();if(sp.pad!=null)return;
   h.b.classList.remove('down');nb.classList.add('down');h.b=nb;h.sp=sp;if(slideStack[slideStack.length-1]===e.pointerId)liveRetune('slide',sp,true)});
 function release(e){const h=held.get(e.pointerId);if(!h)return;held.delete(e.pointerId);h.b.classList.remove('down');
+  if(h.mode==='arp'){arpDel(e.pointerId);return}
   if(h.mode==='poly'){liveOff(h.key);return}
   const i=slideStack.indexOf(e.pointerId);if(i>=0)slideStack.splice(i,1);
   if(slideStack.length){const top=held.get(slideStack[slideStack.length-1]);top.b.classList.add('down');liveRetune('slide',top.sp,true)}else liveOff('slide')}
@@ -1284,7 +1295,8 @@ function renderPlay(){
   const v=S.source==='voice'||S.source==='vnote';
   const bs=S.source==='bass',sy=S.source==='synth',bk=bs&&S.bass.view==='keys',sk=sy&&S.synView==='keys',pi=S.source==='piano'||bk||sk,np=v||pi||bs;$('#pads').hidden=np;$('#pads').style.display=np?'none':'';$('#keys').hidden=!pi;if(pi)renderKeys();
   $('#fb').hidden=!(bs&&!bk);if(bs&&!bk)renderFret();const dr=S.source==='drums';$('#bassctl').hidden=!(bs||sy||dr||S.source==='piano');{const k=$('#kitSel-sw'),g=$('#beatSel-sw');if(k)k.hidden=!dr;if(g)g.hidden=!dr;$('#beatBtn').hidden=!dr}$('#kitSel').value=S.kit;$('#slideBtn').hidden=dr;$('#bassSnd').value=S.bass.snd;$('#synSnd').value=PRESETS[S.synth.name]?S.synth.name:'EIGENER';
-  {const a=$('#bassSnd-sw'),c=$('#synSnd-sw');if(a)a.hidden=!bs;if(c)c.hidden=!sy;$('#melBtn').hidden=!sy}
+  {const a=$('#bassSnd-sw'),c=$('#synSnd-sw');if(a)a.hidden=!bs;if(c)c.hidden=!sy;$('#melBtn').hidden=!sy;$('#arpBtn').hidden=dr}
+  {const b=$('#arpBtn'),m=S.arp||0,rl=(ARPR.find(x=>x[0]===S.arpR)||ARPR[1])[1];b.innerHTML='ARP '+ARPM[m]+(m?'<small>'+rl+' ↔</small>':'');b.classList.toggle('on',!!m);b.setAttribute('aria-label','Arpeggiator '+ARPM[m]+(m?', '+rl+'. Gedrückt halten und seitlich wischen ändert den Notenwert':''))}
   $('#bassView').hidden=S.source==='piano'||dr;$('#bassView').textContent=bs?(bk?'SAITEN ZEIGEN':'TASTEN ZEIGEN'):(sk?'PADS ZEIGEN':'TASTEN ZEIGEN');
   {const b=$('#slideBtn'),m=+S.slide||0,tl=(SLT.find(x=>x[0]===(S.slideT||0))||SLT[0])[1];b.innerHTML='SLIDE '+['AUS','AN','IMMER'][m]+(m?'<small>'+tl+' ↔</small>':'');b.classList.toggle('on',!!m);b.setAttribute('aria-label','Slide '+['aus','an','immer'][m]+(m?', Gleitzeit '+tl+'. Gedrückt halten und seitlich wischen ändert die Gleitzeit':''))}
   $('#voicev').hidden=!v;$('#octrow').style.visibility=S.source==='drums'||S.source==='voice'||(bs&&!bk)?'hidden':'visible';
@@ -1383,13 +1395,15 @@ $('#labNew').onclick=()=>{const s=rndSynth();s.name=nextMy();s.my=true;S.mySyn.p
 let slotIdx=0;
 const slotEls=DRUMS.map((n,i)=>{const b=el('button','btn',n);b.onclick=()=>{slotIdx=i;$('#smpfile').click()};$('#slots').append(b);return b});
 
-['PIANO','GITARRE','E-PIANO','STREICHER','EPISCH','HARFE','ORGEL','WARM PAD','EPIC PAD','SUPERSAW','NUR BASS'].forEach(n=>{const o=el('option');o.value=n;o.textContent=n;$('#chinst').append(o)});
-$('#chinst').onchange=e=>{S.ch.inst=e.target.value;needPatch(PRESETS[S.ch.inst]);writeChords(false);renderChords();renderTracks();save()};
+function chSyn(){const m=(S.mySyn||[]).find(x=>x.name===S.ch.inst);return m?{...m}:{...(PRESETS[S.ch.inst]||PRESETS.PIANO),name:PRESETS[S.ch.inst]?S.ch.inst:'PIANO'}}
+function chInstOpts(){const s=$('#chinst'),want=PGROUPS.flatMap(g=>g[1]).concat((S.mySyn||[]).map(m=>m.name),['NUR BASS']);if(s.options.length===want.length&&[...s.options].every((o,i)=>o.value===want[i]))return;s.innerHTML='';want.forEach(n=>{const o=el('option');o.value=n;o.textContent=n;s.append(o)})}
+chInstOpts();
+$('#chinst').onchange=e=>{S.ch.inst=e.target.value;if(S.ch.inst!=='NUR BASS')needPatch(chSyn());writeChords(false);renderChords();renderTracks();save()};
 $('#chpat').onchange=e=>{S.ch.pat=e.target.value;if(S.ch.pat==='rnd'){fitProg();genRhy()}writeChords(false);save()};
 $('#chshort').onclick=()=>chLen(-.5);$('#chlong').onclick=()=>chLen(.5);
 $('#chbars').onchange=e=>{S.bars=+e.target.value;renderTop();writeChords(false);renderChords();save()};
 $('#chbass').onchange=e=>{S.ch.bass=e.target.value;fitProg();if(S.ch.bass==='rnd')genBassRnd();if(!writeChords(false)&&S.ch.bass!=='off')toast('Der Bass kommt dazu, sobald die Akkorde auf einer Spur liegen. Tippe auf ZUFALL oder AUF SPUR.');renderTracks();save()};
-function chPreview(k,x){const p=PRESETS[S.ch.inst]||PRESETS.PIANO,base=4-(p.oct||0);voiceChord(k,x,base,null).forEach(s=>synthOn(p,noteMidi(((s%7)+7)%7,Math.floor(s/7)),ctx.currentTime,master,.8))}
+function chPreview(k,x){const p=chSyn(),base=4-(p.oct||0);voiceChord(k,x,base,null).forEach(s=>synthOn(p,noteMidi(((s%7)+7)%7,Math.floor(s/7)),ctx.currentTime,master,.8))}
 $('#chcol').onclick=()=>{fitProg();const c=S.ch,i=c.sel,r=c.prog[i],seq=[0,7,9,2,4];let k=seq.indexOf(chX(i));
   for(let n=0;n<5;n++){k=(k+1)%5;const x=seq[k];if(x===4&&S.scale==='dur'&&r===3)continue;if(x===4&&S.scale==='moll'&&r===5)continue;if((x===2||x===4)&&chName(r).endsWith('dim'))continue;break}
   c.x[i]=seq[k];writeChords(false);renderChords();save();ensureAudio();if(!tracks[S.sel].chord)chPreview(r,c.x[i])};
@@ -2341,6 +2355,29 @@ $('#peqOn').onclick=()=>{const t=tracks[fxpI],q=peqOf(t);pushUndo(fxpI,'Effekt')
 $('#peqBand').onclick=()=>{const t=tracks[fxpI];peqChange(t,nq=>{const b=nq.bands[peqSel];b.t=(b.t+1)%PEQT.length;b.on=true});save();peqUi(t)};
 $('#peqBOn').onclick=()=>{const t=tracks[fxpI];peqChange(t,nq=>{nq.bands[peqSel].on=!nq.bands[peqSel].on});save();peqUi(t)};
 $('#peqQ').oninput=e=>{const t=tracks[fxpI];peqChange(t,nq=>{nq.bands[peqSel].q=+(.1*Math.pow(180,+e.target.value)).toFixed(2)});peqUi(t)};$('#peqQ').onchange=()=>save();
+
+/* ---------- Arpeggiator zum Live-Spielen: Tasten halten, die App spielt sie zerlegt im Takt (wird als Noten aufgenommen) ---------- */
+const arp={held:[],i:0,next:null,timer:0};
+function arpSeq(){let n=arp.held.map(h=>h.sp);if(S.arp!==6)n=n.slice().sort((a,b)=>noteMidi(a.d,a.o)-noteMidi(b.d,b.o));if(S.arp===5)n=n.concat(n.map(s=>({d:s.d,o:s.o+1})));return n}
+function recArp(sp,abs,dur,v){const t=recTarget('synth',abs);if(!t)return;const len=t.bars*4,ev={t:(((abs-t.off)%len)+len)%len,dur,skip:abs+.02,d:sp.d,o:sp.o,v};t.ev.push(ev);hist.push({tr:t,ev});if(hist.length>60)hist.shift();undoBtn()}
+function arpTick(){if(!arp.held.length||!S.arp){clearInterval(arp.timer);arp.timer=0;arp.next=null;return}
+  const r=(ARPR.find(x=>x[0]===S.arpR)||ARPR[1])[0],sec=r*60/S.bpm,now=ctx.currentTime;
+  if(arp.next==null)arp.next=T.playing?Math.max(now+.005,timeOf(Math.ceil(beatAt(now+.005)/r-1e-6)*r)):now+.01;
+  while(arp.next<now+.06){const seq=arpSeq(),n=seq.length,m=S.arp;let k;
+    if(m===2)k=n-1-arp.i%n;else if(m===3){const L=Math.max(1,2*n-2),j=arp.i%L;k=j<n?j:L-j}else if(m===4)k=Math.floor(Math.random()*n);else k=arp.i%n;
+    const sp=seq[Math.min(n-1,k)],ls=liveSynth(),b=T.playing?beatAt(arp.next):0,v=T.playing&&Math.abs(b-Math.round(b))<.02?1:.8;
+    liveRoom.gain.setTargetAtTime((ls.rv||0)*.9,now,.03);synthOn(ls,noteMidi(sp.d,sp.o),Math.max(now,arp.next),liveBus,sec*.85,v);
+    if(T.playing)recArp(sp,b,r*.85,v);arp.i++;arp.next+=sec}}
+function arpAdd(pid,sp){ensureAudio();arp.held.push({pid,sp});if(!arp.timer){arp.i=0;arp.next=null;arp.timer=setInterval(arpTick,12);arpTick()}}
+function arpDel(pid){arp.held=arp.held.filter(h=>h.pid!==pid)}
+{const b=$('#arpBtn'),pop=$('#swpop'),P=pop.children;let x0=0,i0=0,mv=false,dn=false;
+  const show=i=>{const r=b.getBoundingClientRect();P[0].textContent=ARPR[i-1]?ARPR[i-1][1]:'';P[1].textContent='ARP '+ARPR[i][1];P[2].textContent=ARPR[i+1]?ARPR[i+1][1]:'';pop.style.display='flex';pop.style.left=Math.max(150,Math.min(innerWidth-150,r.left+r.width/2))+'px';pop.style.top=(r.top>70?r.top-58:r.bottom+10)+'px'};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();dn=true;mv=false;x0=e.clientX;i0=Math.max(0,ARPR.findIndex(x=>x[0]===(S.arpR||.25)));try{b.setPointerCapture(e.pointerId)}catch(x){}});
+  b.addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-x0;if(Math.abs(dx)>8)mv=true;if(!mv)return;if(!S.arp)S.arp=1;const i=Math.max(0,Math.min(ARPR.length-1,i0+Math.round(dx/30)));S.arpR=ARPR[i][0];show(i);renderPlay()});
+  const up=e=>{if(!dn)return;dn=false;pop.style.display='none';
+    if(!mv&&e.type==='pointerup'){S.arp=((S.arp||0)+1)%ARPM.length;if(S.arp===1)toast('ARP an: Tasten gedrückt halten, sie werden im Takt zerlegt. Seitlich wischen auf ARP = Notenwert.',4500)}
+    if(S.arpR==null)S.arpR=.25;save();renderPlay()};
+  b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('contextmenu',e=>e.preventDefault())}
 (function frame(now){
   requestAnimationFrame(frame);
   if(now-lastSw>300){lastSw=now;swSync()}
