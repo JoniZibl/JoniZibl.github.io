@@ -293,7 +293,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
   <div class="pprow songrow" id="songrow"></div>
   <p class="hint" id="parthint">Jeder Teil merkt sich, welche Spuren laufen. Spur antippen schaltet sie nur in diesem Teil an oder aus. Gewechselt wird sauber am Ende des Loops. SONG: Reihenfolge bauen (Feld antippen = anderer Teil), dann läuft der Song von allein und wird so auch exportiert.</p></div>
   <div class="view" id="v-song">
-    <div class="row songtop"><button class="btn" id="sgMode">MODUS: LOOP</button><button class="btn" id="sgLoop">WIEDERHOLEN: AN</button><button class="btn sq" id="sgUndo" disabled aria-label="Rückgängig im Song">↶</button>
+    <div class="row songtop"><button class="btn" id="sgBack" aria-label="Zurück zu den anderen Bereichen">‹ ZURÜCK</button><button class="btn" id="sgMode">MODUS: LOOP</button><button class="btn" id="sgLoop">WIEDERHOLEN: AN</button><button class="btn sq" id="sgUndo" disabled aria-label="Rückgängig im Song">↶</button>
       <span id="sgSelBox" class="row" hidden><span class="lab">BAUSTEIN</span><input type="range" id="sgVol" min="0" max="1" step="0.01" aria-label="Lautstärke des Bausteins"><button class="btn" id="sgDup">DOPPELN</button><button class="btn" id="sgDel">WEG</button></span>
       <span class="sp"></span><span id="sgInfo" class="hint"></span><button class="btn sq" id="sgZo" aria-label="Kleiner">−</button><button class="btn sq" id="sgZi" aria-label="Größer">+</button></div>
     <div class="sgwrap"><div id="sgLanes"><div id="sgLanesIn"></div></div><div id="sgScroll"><div id="sgCanvas"><div id="sgRuler"></div><div id="sgRows"></div><i id="sgHead"></i></div></div></div>
@@ -422,7 +422,9 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 @keyframes blink{50%{opacity:.45}}
 #partpop{position:fixed;z-index:8;top:142px;left:50%;transform:translateX(-50%);background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:10px;box-shadow:0 6px 0 var(--ink);display:grid;gap:8px;max-width:92vw}
 #partpop[hidden]{display:none}#partBtn,#partpop{display:none!important}
-#v-song{grid-template-rows:auto minmax(0,1fr);gap:6px}.songtop{gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.songtop .btn{font-size:12px;padding:8px 9px;white-space:nowrap;flex:none}.songtop .sq{width:34px;height:34px;padding:0;font-size:18px}
+#v-song{grid-template-rows:auto minmax(0,1fr);gap:6px}
+.app.songfull{grid-template-rows:auto minmax(0,1fr)}.app.songfull>#grid{display:none!important}.app.songfull .work{grid-template-columns:minmax(0,1fr)}.app.songfull .rail{display:none}.app.songfull .stage{padding:8px}
+#sgBack{background:var(--ink);color:var(--paper)}.sgc span{font-size:12px!important}.sgl{font-size:13px!important}#sgRuler{height:24px!important}#sgRuler span{height:24px!important;font-size:12px!important;line-height:24px}.songtop{gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.songtop .btn{font-size:12px;padding:8px 9px;white-space:nowrap;flex:none}.songtop .sq{width:34px;height:34px;padding:0;font-size:18px}
 #sgMode.on{background:var(--ink);color:var(--paper)}#sgLoop.on{background:var(--bg)}#sgSelBox{gap:6px;flex:none}#sgSelBox[hidden]{display:none}#sgVol{width:90px;height:30px}#sgInfo{white-space:nowrap;margin:0}
 .sgwrap{display:grid;grid-template-columns:104px minmax(0,1fr);border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff;min-height:0}
 #sgLanes{overflow:hidden;border-right:3px solid var(--ink);background:var(--bg);position:relative}#sgLanesIn{position:relative}
@@ -430,7 +432,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 .sgfx{font-size:10px!important;padding:4px 5px!important}.sgfx.on{background:var(--pink);color:var(--paper)}
 #sgScroll{overflow:auto;position:relative;touch-action:pan-x pan-y;overscroll-behavior:contain}#sgCanvas{position:relative}
 #sgRuler{position:absolute;left:0;right:0;top:0;height:20px;border-bottom:2px solid var(--ink);background:var(--paper)}#sgRuler span{position:absolute;top:0;height:20px;font-size:10px;font-weight:700;padding-left:3px;border-left:1px solid rgba(42,26,14,.2);box-sizing:border-box}#sgRuler span.q{border-left:2px solid var(--ink)}
-#sgRows div{position:absolute;left:0;right:0;border-bottom:1px solid rgba(42,26,14,.1)}#sgRows div.off{background:rgba(42,26,14,.05)}#sgRows .sgbar{position:absolute;top:20px;bottom:0;width:0;border-left:2px solid rgba(42,26,14,.15)}
+#sgRows div{position:absolute;left:0;right:0;border-bottom:1px solid rgba(42,26,14,.1)}#sgRows div.off{background:rgba(42,26,14,.05)}#sgRows .sgbar{position:absolute;top:24px;bottom:0;width:0;border-left:2px solid rgba(42,26,14,.15)}
 .sgc{position:absolute;border:2px solid var(--ink);border-radius:6px;background:var(--bg);overflow:hidden;touch-action:none;box-sizing:border-box;display:flex;align-items:center}
 .sgc span{font-family:var(--disp);font-size:10px;padding:0 5px;white-space:nowrap;pointer-events:none}.sgc.k-drums{background:#2A1A0E;color:var(--paper)}.sgc.k-voice{background:var(--pink);color:var(--paper)}.sgc.k-ch{background:#F4AE52}.sgc.k-synth{background:#f7c98a}
 .sgc .rep{position:absolute;top:3px;bottom:3px;width:0;border-left:2px dashed rgba(127,127,127,.6);pointer-events:none}.sgc .eg{position:absolute;right:0;top:0;bottom:0;width:14px;background:rgba(255,255,255,.35);cursor:ew-resize}
@@ -511,7 +513,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei. Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-10 o</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-10 p</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -1426,7 +1428,7 @@ $('#loadloop').onclick=()=>$('#loopfile').click();
 $('#loopfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)loadLoop(f)};
 $('#smpfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;ensureAudio();
   try{drumBuf[slotIdx]=await ctx.decodeAudioData(await f.arrayBuffer());drumName[slotIdx]=f.name;drumHit(slotIdx,ctx.currentTime,master);renderSound();renderPads()}catch(x){toast('Diese Datei kann ich nicht lesen. Nimm WAV oder MP3.')}};
-$('#tabs').onclick=e=>{const b=e.target.closest('.btn');if(!b)return;curView=b.dataset.v;document.querySelectorAll('#tabs .btn').forEach(x=>x.classList.toggle('on',x===b));if(curView==='track')renderTiming();if(curView==='chord')renderChords();if(curView==='mix')renderMix();if(curView==='song')renderSong();if(b.dataset.v==='track')renderTracks();document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v))};
+$('#tabs').onclick=e=>{const b=e.target.closest('.btn');if(!b)return;curView=b.dataset.v;$('.app').classList.toggle('songfull',curView==='song');document.querySelectorAll('#tabs .btn').forEach(x=>x.classList.toggle('on',x===b));if(curView==='track')renderTiming();if(curView==='chord')renderChords();if(curView==='mix')renderMix();if(curView==='song')renderSong();if(b.dataset.v==='track')renderTracks();document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v))};
 function srcChanged(){renderPlay();if((S.source==='voice'||S.source==='vnote')&&!micOn&&!micBlocked&&!micUserOff)enableMic();else if(ctx)applyFx();save()}
 const octStep=d=>{if(S.source==='bass')S.bass.oct=Math.max(0,Math.min(3,S.bass.oct+d));else S.oct=Math.max(1,Math.min(6,S.oct+d));save();renderPlay()};
 $('#octDn').onclick=()=>octStep(-1);$('#octUp').onclick=()=>octStep(1);
@@ -2185,7 +2187,7 @@ function makeMelody(){ensureAudio();let i=tracks[S.sel]&&(tracks[S.sel].state===
   const hasCh=tracks.some(x=>x.chord&&x.state!=='empty');toast('🎵 Melodie auf Spur '+(i+1)+(hasCh?' passt zu deinen Akkorden.':' passt zur Akkordfolge unter AKKORDE.')+' Nochmal = neue Idee.',4000)}
 $('#melBtn').onclick=makeMelody;
 /* ---------- SONG: Spuren wie Bausteine auf einer Zeitleiste anordnen (wie die Playlist in FL Studio) ---------- */
-const SG={bw:34,rh:36,top:20,sel:null,drag:null,upAt:0};
+const SG={bw:46,rh:46,top:24,sel:null,drag:null,upAt:0};
 const sgValid=c=>tracks[c.l]&&tracks[c.l].state!=='empty';
 const sgClips=()=>(S.arr.clips||[]).filter(sgValid);
 function songBars(){const cs=sgClips();if(!cs.length)return 0;const end=Math.max(...cs.map(c=>c.s+c.n)),m=Math.max(1,...cs.map(c=>tracks[c.l].bars));return Math.ceil(end/m)*m}
@@ -2236,6 +2238,7 @@ $('#sgZo').onclick=()=>{SG.bw=Math.max(16,SG.bw-8);renderSong()};$('#sgZi').oncl
 const sgHist=[];function hist2(){sgHist.push(JSON.stringify(S.arr.clips));if(sgHist.length>40)sgHist.shift();$('#sgUndo').disabled=false}
 $('#sgUndo').onclick=()=>{const s=sgHist.pop();if(s){S.arr.clips=JSON.parse(s);SG.sel=null;save();renderSong()}$('#sgUndo').disabled=!sgHist.length};
 {const rt=renderTracks;renderTracks=function(){rt();if(curView==='song'&&!SG.drag)renderSong()}}
+$('#sgBack').onclick=()=>document.querySelector('#tabs [data-v=play]').click();
 (function frame(now){
   requestAnimationFrame(frame);
   if(now-lastSw>300){lastSw=now;swSync()}
