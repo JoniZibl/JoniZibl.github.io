@@ -1,0 +1,71 @@
+name: LoopJam APK bauen
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'loopjam/index.html'
+      - 'loopjam/samples/**'
+      - 'loopjam/android/**'
+      - '.github/workflows/loopjam-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: loopjam-apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Capacitor-Projekt anlegen
+        run: |
+          mkdir -p build/www
+          cp loopjam/index.html build/www/
+          cp -r loopjam/samples build/www/
+          cd build
+          npm init -y >/dev/null
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npx cap init LoopJam de.jonizibl.loopjam --web-dir www
+          npx cap add android
+
+      - name: Android-Einstellungen (Querformat, Mikrofon, Version)
+        run: |
+          cd build/android
+          M=app/src/main/AndroidManifest.xml
+          sed -i 's|android:name=".MainActivity"|android:name=".MainActivity" android:screenOrientation="sensorLandscape"|' $M
+          sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />|' $M
+          sed -i "s|versionCode 1|versionCode ${{ github.run_number }}|; s|versionName \"1.0\"|versionName \"1.${{ github.run_number }}\"|" app/build.gradle
+          grep -n "screenOrientation\|RECORD_AUDIO" $M
+          grep -n "versionCode\|versionName" app/build.gradle
+
+      - name: APK bauen
+        run: |
+          mkdir -p ~/.android
+          cp loopjam/android/loopjam-debug.keystore ~/.android/debug.keystore
+          cd build/android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../../LoopJam.apk
+
+      - name: Als Download bereitstellen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view loopjam-latest >/dev/null 2>&1 || gh release create loopjam-latest --title "LoopJam für Android" --notes "Immer die neueste LoopJam-APK. Herunterladen, öffnen, installieren."
+          gh release upload loopjam-latest LoopJam.apk --clobber
+          gh release edit loopjam-latest --notes "Immer die neueste LoopJam-APK (Build ${{ github.run_number }}). Herunterladen, öffnen, installieren."
