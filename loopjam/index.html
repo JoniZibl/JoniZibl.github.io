@@ -368,7 +368,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 #rtbox{display:grid;gap:7px}#rtbox .rtp{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}#rtbox .rtp .btn{font-size:12px;padding:8px 10px;white-space:nowrap;flex:none}#rtbox .rtp .btn.on{background:var(--ink);color:var(--paper)}
 #rtbox .rtg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.rtt{grid-template-rows:none!important;align-content:start}.rtl{font-family:var(--disp);font-weight:400;font-size:15px}
 .rtsub{display:grid;gap:0}.rtsub span{font-size:9px;font-weight:700;opacity:.75}.rtsub input{height:28px}.rtsub input::-webkit-slider-thumb{width:22px;height:22px;margin-top:-6px}.rtsub input::-webkit-slider-runnable-track{height:10px}.rtch{font-size:11px;padding:6px 6px;text-align:left}.rtsubs{display:grid;gap:3px;margin-top:4px}#rtbox .rtg{grid-template-columns:repeat(2,minmax(0,1fr))!important}@media (min-width:900px){#rtbox .rtg{grid-template-columns:repeat(3,minmax(0,1fr))!important}}#rtbox .rtc{background:#f8e8cc}#rtbox .rtc.on{background:var(--pink);color:var(--paper)}#rtbox.off .rtg,#rtbox.off .rtmag{opacity:.45}.rtmag{display:block}.rtmag .rtsub{width:100%}.fxbase{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;padding-bottom:10px}@media (max-width:560px){.fxbase{grid-template-columns:1fr}}
-#fxp>.row:first-child{position:sticky;top:-6px;background:var(--paper);z-index:2;padding:4px 0}
+#fxp>.fxphead{position:sticky;top:-6px;background:var(--paper);z-index:4;padding:4px 0;display:grid;gap:6px}#fxp>*{min-width:0}#fxp{scroll-padding-top:120px}#peqPre .btn{min-height:34px}
 .fxt{border:3px solid var(--ink);border-radius:14px;padding:6px 8px;display:grid;grid-template-rows:auto 1fr;gap:4px;min-height:0;background:#f8e8cc}
 .fxt.on{background:var(--bg)}.fxt .row{gap:6px}.fxt .nm{font-size:14px;padding:6px 8px;flex:1;text-align:left}.fxt.on .nm{background:var(--ink);color:var(--paper)}
 .fxt .rt{font-size:11px;padding:6px 6px;white-space:nowrap}.fxt small{font-size:10px;opacity:.75;font-family:var(--body);line-height:1.15}.fxt input{width:100%}
@@ -452,7 +452,9 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 #sgRuler{cursor:pointer}#sgJumpMk{position:absolute;top:0;bottom:0;width:0;border-left:3px dashed var(--pink);pointer-events:none;display:none;z-index:3}
 .aulane{position:absolute;left:0;background:rgba(212,98,26,.06);border-bottom:1px solid rgba(42,26,14,.15);touch-action:none}.aulane svg{display:block}.auf{fill:rgba(212,98,26,.18)}.aup{fill:none;stroke:#D4621A;stroke-width:3;stroke-linejoin:round}.auk{fill:#FEF3E2;stroke:#2A1A0E;stroke-width:3}.auk.sel{fill:#D4621A}.sgl.aul{font-size:11px!important;color:var(--pink);background:rgba(212,98,26,.08)}
 #aupop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:80;background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:10px;width:min(560px,94vw);box-shadow:6px 6px 0 var(--ink)}#aupop[hidden]{display:none}#aulist{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}#aulist .btn{font-size:12px;padding:10px 6px}
-#fxpAuto.on{background:var(--pink);color:var(--paper)}#aubar[hidden]{display:none}#aubar{background:#fde3cc;border:2px dashed var(--pink);border-radius:10px;padding:6px;margin-bottom:6px;gap:6px}
+#fxpAuto.on{background:var(--pink);color:var(--paper)}#aubar[hidden]{display:none}#aubar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;background:#fde3cc;border:2px dashed var(--pink);border-radius:10px;padding:6px;margin-bottom:6px;gap:6px}
+.chpick{display:flex!important;overflow-x:auto;scrollbar-width:none;min-width:120px}.chpick .btn{flex:1 0 40px;min-width:40px}.fxpre .btn{min-height:36px}.sgfx{min-width:34px;min-height:32px}
+#aubar .btn{flex:none;font-size:11px;padding:7px 8px}
 .sgc.sel{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 6px rgba(244,174,82,.9);z-index:2}
 #sgHead{position:absolute;top:0;bottom:0;width:2px;background:var(--rec);left:0;display:none;pointer-events:none;will-change:transform;z-index:3}
 .mix{display:flex;gap:8px;height:100%;overflow-x:auto;scrollbar-width:none;align-items:stretch}
@@ -478,8 +480,8 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
   <div class="row"><span id="introDots" class="introdots"></span><span class="sp"></span><button class="btn" id="introSkip">ÜBERSPRINGEN</button><button class="btn big-btn" id="introNext">WEITER</button></div></div></div>
 <div id="aupop" hidden><div class="row"><b class="fxpT">AUTOMATION FÜR DIESE SPUR</b><span class="sp"></span><button class="btn sq" id="auClose" aria-label="Schließen">✕</button></div><div id="aulist"></div><p class="hint">Antippen: Die Automation erscheint im SONG direkt unter dieser Spur. Dort setzt du Punkte und ziehst sie hoch oder runter.</p></div>
 <div id="fxp" hidden role="dialog" aria-label="Effekte der Spur">
-  <div class="row" id="aubar" hidden><b class="fxpT" style="color:var(--pink)">TIPPE JETZT EINEN REGLER AN</b><span class="sp"></span><button class="btn" id="auVol">LAUTSTÄRKE</button><button class="btn" id="auPan">LINKS/RECHTS</button><button class="btn" id="auStop">ABBRECHEN</button></div>
-  <div class="row"><b id="fxpT" class="fxpT">SPUR 1 · FX</b><span class="sp"></span><button class="btn" id="fxpAuto">AUTOMATION</button><button class="btn" id="fxpRnd">ZUFALL</button><button class="btn" id="fxpOff">ALLES AUS</button><button class="btn big-btn" id="fxpDone">FERTIG</button></div>
+  <div class="fxphead"><div class="row" id="aubar" hidden><b class="fxpT" style="color:var(--pink);font-size:13px;white-space:nowrap">REGLER ANTIPPEN ↓</b><span class="sp"></span><button class="btn" id="auVol">LAUTSTÄRKE</button><button class="btn" id="auPan">LINKS/RECHTS</button><button class="btn" id="auStop">ABBRECHEN</button></div>
+  <div class="row"><b id="fxpT" class="fxpT">SPUR 1 · FX</b><span class="sp"></span><button class="btn" id="fxpAuto">AUTOMATION</button><button class="btn" id="fxpRnd">ZUFALL</button><button class="btn" id="fxpOff">ALLES AUS</button><button class="btn big-btn" id="fxpDone">FERTIG</button></div></div>
   <div class="row"><h3 class="fxbh">EQUALIZER</h3><span class="sp"></span><button class="btn" id="peqOn">AUS</button></div>
   <canvas id="peqCv" aria-label="Equalizer-Kurve. Punkte ziehen: Frequenz und Lautstärke"></canvas>
   <div class="row peqrow"><button class="btn" id="peqBand">BAND 3</button><button class="btn" id="peqBOn">BAND AN</button><label class="peqql"><span>BREITE (Q)</span><input type="range" id="peqQ" min="0" max="1" step="0.01"></label><span id="peqInfo" class="hint"></span></div>
@@ -536,7 +538,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei. Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-11 c</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-11 d</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
