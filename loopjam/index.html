@@ -431,7 +431,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 #v-song{grid-template-rows:auto minmax(0,1fr);gap:6px}
 .app.songfull{grid-template-rows:auto minmax(0,1fr)}.app.songfull>#grid{display:none!important}.app.songfull .work{grid-template-columns:minmax(0,1fr)}.app.songfull .rail{display:none}.app.songfull .stage{padding:8px}
 #sgBack{background:var(--ink);color:var(--paper)}.sgc span{font-size:12px!important}.sgl{font-size:13px!important}#sgRuler{height:24px!important}#sgRuler span{height:24px!important;font-size:12px!important;line-height:24px}.songtop{gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.songtop .btn{font-size:12px;padding:8px 9px;white-space:nowrap;flex:none}.songtop .sq{width:34px;height:34px;padding:0;font-size:18px}
-#sgMode.on{background:var(--ink);color:var(--paper)}#sgLoop.on{background:var(--bg)}#sgSelBox{gap:6px;flex:none}#sgSelBox[hidden]{display:none}#sgVol{width:90px;height:30px}#sgInfo{white-space:nowrap;margin:0}
+#sgMode.on{background:var(--ink);color:var(--paper)}#sgLoop.on{background:var(--bg)}#sgSelBox,#sgFxBox,#sgFade{gap:6px;flex:none}#sgSelBox[hidden],#sgFxBox[hidden],#sgFade[hidden]{display:none}#sgFxVol{width:90px;height:30px}#sgVol{width:90px;height:30px}#sgInfo{white-space:nowrap;margin:0}
 .sgwrap{display:grid;grid-template-columns:104px minmax(0,1fr);border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff;min-height:0}
 #sgLanes{overflow:hidden;border-right:3px solid var(--ink);background:var(--bg);position:relative}#sgLanesIn{position:relative}
 .sgl{position:absolute;left:0;right:0;display:flex;align-items:center;gap:4px;padding:0 4px 0 6px;border-bottom:1px solid rgba(42,26,14,.15);font-family:var(--disp);font-size:11px}.sgl span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.sgl.off{opacity:.4}
@@ -443,10 +443,11 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 .sgc span{font-family:var(--disp);font-size:10px;padding:0 5px;white-space:nowrap;pointer-events:none}.sgc.k-drums{background:#2A1A0E;color:var(--paper)}.sgc.k-voice{background:var(--pink);color:var(--paper)}.sgc.k-ch{background:#F4AE52}.sgc.k-synth{background:#f7c98a}
 .sgc .rep{position:absolute;top:3px;bottom:3px;width:0;border-left:2px dashed rgba(127,127,127,.6);pointer-events:none}.sgc .eg{position:absolute;right:0;top:0;bottom:0;width:14px;background:rgba(255,255,255,.35);cursor:ew-resize}
 .fxrow{background:repeating-linear-gradient(45deg,rgba(212,98,26,.07) 0 8px,transparent 8px 16px)}.sgl.fxl{color:var(--pink)}
-.sgf{position:absolute;border:2px solid var(--ink);border-radius:6px;background:linear-gradient(90deg,#FEF3E2,#D4621A);color:var(--ink);overflow:hidden;touch-action:none;box-sizing:border-box;display:flex;align-items:center}.sgf span{font-family:var(--disp);font-size:11px;padding:0 5px;white-space:nowrap;pointer-events:none}.sgf.sel{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 6px rgba(244,174,82,.9);z-index:2}
+.sgf{position:absolute;border:2px solid var(--ink);border-radius:6px;background:#FEF3E2;color:var(--ink);overflow:hidden;touch-action:none;box-sizing:border-box;display:flex;align-items:center}.sgf span{font-family:var(--disp);font-size:11px;padding:0 5px;white-space:nowrap;pointer-events:none}.sgf.sel{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 6px rgba(244,174,82,.9);z-index:2}
 #sgFxPop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:10px;width:min(620px,94vw);max-height:90vh;overflow:auto;box-shadow:6px 6px 0 var(--ink)}#sgFxPop[hidden]{display:none}#fxlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin:8px 0}#fxlist .btn{font-size:12px;padding:9px 6px}#fxlist .own{background:var(--pink);color:var(--paper)}#fxPopT{font-family:var(--disp)}
 .sgc .egl,.sgf .egl{position:absolute;left:0;top:0;bottom:0;width:14px;background:rgba(255,255,255,.35);cursor:ew-resize;z-index:1}.sgf .eg{position:absolute;right:0;top:0;bottom:0;width:14px;background:rgba(255,255,255,.35);cursor:ew-resize;z-index:1}
 .fdi,.fdo{position:absolute;top:0;bottom:0;pointer-events:none}.fdi{left:0;background:linear-gradient(to top left,transparent 50%,rgba(42,26,14,.5) 50%)}.fdo{right:0;background:linear-gradient(to top right,transparent 50%,rgba(42,26,14,.5) 50%)}#sgFade select{font-size:12px;padding:6px 4px}
+.wav{position:absolute;left:0;top:2px;pointer-events:none}.sgc span,.sgf span{position:relative;z-index:1}.sgc.k-voice .wav,.sgc.k-drums .wav{filter:invert(1)}
 .sgc.sel{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 6px rgba(244,174,82,.9);z-index:2}
 #sgHead{position:absolute;top:0;bottom:0;width:2px;background:var(--rec);left:0;display:none;pointer-events:none;will-change:transform;z-index:3}
 .mix{display:flex;gap:8px;height:100%;overflow-x:auto;scrollbar-width:none;align-items:stretch}
@@ -528,7 +529,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei. Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-10 w</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-10 x</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -2290,7 +2291,7 @@ function renderSong(){if(curView!=='song')return;const bars=Math.max(16,songBars
   for(let b=0;b<bars;b+=4){const g=el('i','sgbar');g.style.left=b*SG.bw+'px';rows.append(g)}
   sgClips().forEach(c=>{const t=tracks[c.l],d=el('div','sgc k-'+(t.chord?'ch':t.kind)+(SG.sel===c?' sel':''));d._c=c;
     d.style.left=cA(c)/4*SG.bw+'px';d.style.width=((cE(c)-cA(c))/4*SG.bw-3)+'px';d.style.top=SG.top+c.l*SG.rh+3+'px';d.style.height=SG.rh-6+'px';d.style.opacity=.45+.55*c.v;
-    const tx=el('span');tx.textContent=mixName(t)||KIND[t.kind]||'';d.append(tx);for(let k=t.bars;k<c.n;k+=t.bars){const x=k*4-(c.ti||0);if(x<=0||x>=cE(c)-cA(c))continue;const m=el('i','rep');m.style.left=x/4*SG.bw-2+'px';d.append(m)}
+    if(t.kind==='voice'&&t.buf)sgWave(d,t.buf,(c.ti||0),cE(c)-cA(c),t.bars*4,t.recBpm);const tx=el('span');tx.textContent=mixName(t)||KIND[t.kind]||'';d.append(tx);for(let k=t.bars;k<c.n;k+=t.bars){const x=k*4-(c.ti||0);if(x<=0||x>=cE(c)-cA(c))continue;const m=el('i','rep');m.style.left=x/4*SG.bw-2+'px';d.append(m)}
     sgDeco(d,c);rows.append(d)});
   const sb=songBars();$('#sgInfo').textContent=sb?'SONG: '+sb+' TAKTE · '+Math.round(sb*4*60/S.bpm)+' s':'Noch leer: tippe in eine Zeile';
   $('#sgMode').textContent=S.playMode==='song'?'MODUS: SONG':'MODUS: LOOP';$('#sgMode').classList.toggle('on',S.playMode==='song');
@@ -2444,7 +2445,7 @@ function fxGen(k,o,D,bar){const out=o.destination,G=v=>{const g=o.createGain();g
 }
 function fxBuf(k){if(k.startsWith('u:')){const u=USND[k.slice(2)];return u?u.buf:null}const bpm=S.bpm,key=k+'@'+bpm;if(SFXC[key]instanceof AudioBuffer)return SFXC[key];if(SFXC[key])return null;
   const d=SFX.find(x=>x[0]===k);if(!d)return null;const bar=240/bpm,len=['imp','crash','sub'].includes(k)?Math.max(2.5,bar):d[2]*bar,sr=44100,OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
-  try{const o=new OC(2,Math.ceil(len*sr),sr);fxGen(k,o,len,bar);SFXC[key]=o.startRendering().then(b=>{SFXC[key]=b}).catch(()=>{delete SFXC[key]})}catch(e){}return null}
+  try{const o=new OC(2,Math.ceil(len*sr),sr);fxGen(k,o,len,bar);SFXC[key]=o.startRendering().then(b=>{SFXC[key]=b;if(curView==='song'&&!fxDrag)renderSong()}).catch(()=>{delete SFXC[key]})}catch(e){}return null}
 function fxPrep(){fxl().forEach(c=>fxBuf(c.k))}
 function fxStart(k,when,v){const b=fxBuf(k);if(!b)return false;if(!fxBus){fxBus=ctx.createGain();fxBus.gain.value=.8;fxBus.connect(master)}const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;g.gain.value=v==null?1:v;s.connect(g).connect(fxBus);s.start(Math.max(when,ctx.currentTime));fxLive.add(s);s.onended=()=>fxLive.delete(s);return true}
 function fxStopAll(){const n=ctx?ctx.currentTime:0;fxLive.forEach(s=>{try{s.stop(n+.03)}catch(e){}});fxLive.clear()}
@@ -2473,10 +2474,19 @@ function sgFxRender(){const i=tracks.length,top=SG.top+i*SG.rh,C=$('#sgCanvas'),
   const lab=el('div','sgl fxl');lab.style.top=top+'px';lab.style.height=SG.rh+'px';const nm=el('span');nm.textContent='✨ EFFEKTE';lab.append(nm);$('#sgLanesIn').append(lab);
   if(!fxl().includes(fxSelC))fxSelC=null;
   fxl().forEach(c=>{c.n=fxBars(c.k);const d=el('div','sgf'+(fxSelC===c?' sel':''));d._f=c;d.style.left=cA(c)/4*SG.bw+'px';d.style.width=((cE(c)-cA(c))/4*SG.bw-3)+'px';d.style.top=top+3+'px';d.style.height=SG.rh-6+'px';d.style.opacity=.45+.55*(c.v==null?1:c.v);
-    const tx=el('span');tx.textContent=fxName(c.k);d.append(tx);sgDeco(d,c);rows.append(d)});
+    const b=fxBuf(c.k);if(b)sgWave(d,b,c.ti||0,cE(c)-cA(c),0,0);const tx=el('span');tx.textContent=fxName(c.k);d.append(tx);sgDeco(d,c);rows.append(d)});
   sgFadeUI();
   $('#sgFxBox').hidden=!fxSelC;if(fxSelC){$('#sgSelBox').hidden=true;$('#sgFxVol').value=fxSelC.v==null?1:fxSelC.v}}
 let fxAt=0;
+// Wellenform (Lautstärke über die Zeit) auf Bausteinen zeichnen
+const PEAKS=new WeakMap();
+function peaksOf(b){let p=PEAKS.get(b);if(p)return p;const R=200,n=Math.ceil(b.duration*R),hop=b.sampleRate/R;p=new Float32Array(n);
+  for(let c=0;c<b.numberOfChannels;c++){const a=b.getChannelData(c);for(let i=0;i<n;i++){let m=p[i];const e=Math.min(a.length,Math.floor((i+1)*hop));for(let j=Math.floor(i*hop);j<e;j+=2){const v=a[j]<0?-a[j]:a[j];if(v>m)m=v}p[i]=m}}
+  let mx=0;for(const v of p)if(v>mx)mx=v;if(mx>0)for(let i=0;i<n;i++)p[i]/=mx;PEAKS.set(b,p);return p}
+function sgWave(d,b,ti,lenB,loopB,recBpm){const W=Math.max(1,Math.min(4000,Math.round(lenB/4*SG.bw))),H=SG.rh-10,cv=el('canvas','wav');cv.width=W;cv.height=H;
+  const g=cv.getContext('2d'),p=peaksOf(b),R=200,secPerB=(recBpm?60/recBpm:60/S.bpm),pxPerB=SG.bw/4;g.fillStyle=d.classList.contains('sgf')?'rgba(212,98,26,.8)':'rgba(42,26,14,.55)';
+  for(let x=0;x<W;x++){let bt=ti+x/pxPerB;if(loopB)bt=bt%loopB;const t0=bt*secPerB,t1=t0+secPerB/pxPerB;let m=0;for(let i=Math.floor(t0*R),e=Math.min(p.length,Math.ceil(t1*R));i<e;i++)if(p[i]>m)m=p[i];
+    if(m>0){const h=Math.max(1,Math.sqrt(m)*H*.95);g.fillRect(x,(H-h)/2,1,h)}}d.append(cv)}
 // Zuschneiden (Anfang/Ende in Schlägen) und Ein-/Ausblenden für Bausteine und Effekte
 function sgDeco(d,c){d.append(el('b','egl'),el('b','eg'));if(c.fi>0){const f=el('i','fdi');f.style.width=Math.min(c.fi,cE(c)-cA(c))/4*SG.bw+'px';d.append(f)}if(c.fo>0){const f=el('i','fdo');f.style.width=Math.min(c.fo,cE(c)-cA(c))/4*SG.bw+'px';d.append(f)}}
 function sgTrim(D,dx){const c=D.c,db=Math.round(dx*4);if(!D.moved&&Math.abs(dx)>.12)D.moved=true;if(!D.moved)return true;if(!D.saved){hist2();D.saved=true}
@@ -2494,7 +2504,7 @@ function fxPick(s){fxAt=s;const L=$('#fxlist');L.innerHTML='';
   const add=(k,lab,cls)=>{const b=el('button','btn'+(cls?' '+cls:''),lab);b.onclick=()=>fxPlace(k);L.append(b)};
   SFX.forEach(d=>add(d[0],d[1]));Object.keys(USND).forEach(id=>add('u:'+id,'★ '+USND[id].name,'own'));
   const up=el('button','btn own','+ EIGENER SOUND');up.onclick=()=>$('#fxfile').click();L.append(up);
-  $('#fxPopT').textContent='EFFEKT AB TAKT '+(s+1);$('#sgFxPop').hidden=false;ensureAudio();SFX.forEach(d=>fxBuf(d[0]))}
+  $('#fxPopT').textContent='EFFEKT AB TAKT '+(Math.floor(s)+1)+(s%1?' · SCHLAG '+(Math.round(s%1*4)+1):'');$('#sgFxPop').hidden=false;ensureAudio();SFX.forEach(d=>fxBuf(d[0]))}
 function fxPlace(k){$('#sgFxPop').hidden=true;hist2();const c={k,s:fxAt,v:1};fxl().push(c);fxSelC=c;SG.sel=null;
   if(S.playMode!=='song'&&sgClips().length){S.playMode='song';toast('Modus SONG: ▶ spielt jetzt deinen Song mit den Effekten ab.')}
   if(!T.playing){const pv=()=>{if(!fxStart(k,ctx.currentTime+.02,c.v))setTimeout(pv,120)};pv()}else fxBuf(k);
@@ -2503,11 +2513,11 @@ function fxPlace(k){$('#sgFxPop').hidden=true;hist2();const c={k,s:fxAt,v:1};fxl
 $('#fxfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const id=await addFxFile(f);if(id)fxPlace('u:'+id)};
 $('#fxClose').onclick=()=>$('#sgFxPop').hidden=true;
 $('#sgCanvas').addEventListener('click',e=>{if(e.target.closest('.sgf')||e.target.closest('.sgc')||performance.now()-SG.upAt<450)return;const p=sgPos(e);if(p.l!==tracks.length)return;
-  if(!sgClips().length){toast('Lege zuerst Spuren in den Song. Dann kannst du hier Effekte dazulegen.',4000);return}fxSelC=null;fxPick(Math.max(0,Math.floor(p.x)))});
+  if(!sgClips().length){toast('Lege zuerst Spuren in den Song. Dann kannst du hier Effekte dazulegen.',4000);return}fxSelC=null;fxPick(Math.max(0,Math.floor(p.x*4)/4))});
 let fxDrag=null;
 $('#sgRows').addEventListener('pointerdown',e=>{const d=e.target.closest('.sgf');if(!d)return;e.preventDefault();const c=d._f;fxDrag={c,d,x0:sgPos(e).x,s0:c.s,n0:c.n,ti0:c.ti||0,to0:c.to||0,edge:e.target.classList.contains('eg')?'r':e.target.classList.contains('egl')?'l':null,moved:false,saved:false,fx:true};try{d.setPointerCapture(e.pointerId)}catch(x){}});
 $('#sgRows').addEventListener('pointermove',e=>{const D=fxDrag;if(!D)return;const dx=sgPos(e).x-D.x0;if(Math.abs(dx)>.3)D.moved=true;if(!D.moved)return;if(!D.saved){hist2();D.saved=true}
-  if(D.edge){sgTrim(D,dx);return}const s=Math.max(0,Math.round(D.s0+dx));if(s!==D.c.s){D.c.s=s;D.d.style.left=cA(D.c)/4*SG.bw+'px'}});
+  if(D.edge){sgTrim(D,dx);return}const s=Math.max(0,Math.round((D.s0+dx)*16)/16);if(s!==D.c.s){D.c.s=s;D.d.style.left=cA(D.c)/4*SG.bw+'px'}});
 function fxClip(c,b){const buf=fxBuf(c.k);if(!buf)return;if(!fxBus){fxBus=ctx.createGain();fxBus.gain.value=.8;fxBus.connect(master)}
   const A=cA(c),E=cE(c),spb=60/S.bpm,off=(c.ti||0)*spb;if(off>=buf.duration)return;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buf;s.connect(g).connect(fxBus);
   const base=b-A,t0=timeOf(b);g.gain.setValueAtTime(cFac(c,A),t0);[A+(c.fi||0),E-(c.fo||0),E].filter(x=>x>A).sort((x,y)=>x-y).forEach(x=>g.gain.linearRampToValueAtTime(cFac(c,x),timeOf(x+base)));
