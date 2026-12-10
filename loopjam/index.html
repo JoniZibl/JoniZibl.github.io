@@ -237,8 +237,8 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 #v-chord .big-btn{padding:10px 9px;font-size:13px}
 #v-chord .row.wrap{gap:6px}
 #chrand{background:var(--pink);color:var(--paper)}
-#v-track{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:14px;align-content:start}
-#v-track .col{display:grid;gap:7px;align-content:start}
+#v-track{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-content:start}#v-track #bars .btn,#v-track #passes .btn{min-width:0}
+#v-track .col{display:grid;gap:7px;align-content:start}#v-track .tsl{display:block;width:100%}#v-track .sl{display:flex;gap:10px;align-items:center;width:100%}#v-track .sl input{flex:1;min-width:0;width:auto}
 .tsl{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
 .tsl .sl{grid-template-columns:50px 1fr}
 .tsl select.btn,.tsl .swsel{font-size:11px;padding:9px 4px;min-width:0}
@@ -327,19 +327,10 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <h3 id="selname">SPUR 1</h3>
       <div class="tsl">
         <label class="sl"><span class="lab">Laut</span><input type="range" id="vol" min="0" max="1" step="0.01" value="0.8"></label>
-        <label class="sl"><span class="lab">Klang</span><input type="range" id="tfx-tone" min="-1" max="1" step="0.02" value="0"></label>
-        <label class="sl"><span class="lab">Drive</span><input type="range" id="tfx-drive" min="0" max="1" step="0.01" value="0"></label>
-        <label class="sl"><span class="lab">Echo</span><input type="range" id="tfx-echo" min="0" max="1" step="0.01" value="0"></label>
-        <label class="sl"><span class="lab">Hall</span><input type="range" id="tfx-rev" min="0" max="1" step="0.01" value="0"></label>
-        <label class="sl"><span class="lab">Bass</span><input type="range" id="tfx-lo" min="-12" max="12" step="0.5" value="0"></label>
-        <label class="sl"><span class="lab">Mitten</span><input type="range" id="tfx-mid" min="-12" max="12" step="0.5" value="0"></label>
-        <label class="sl"><span class="lab">Höhen</span><input type="range" id="tfx-hi" min="-12" max="12" step="0.5" value="0"></label>
-        <label class="sl"><span class="lab">Pumpen</span><select class="btn" id="tfx-sc"><option value="off">SIDECHAIN AUS</option><option value="kick">AUF DIE KICK</option><option value="beat">AUF JEDEN SCHLAG</option><option value="bar">AUF TAKT-ANFANG</option></select></label>
-        <label class="sl"><span class="lab">Stärke</span><input type="range" id="tfx-sca" min="0" max="1" step="0.01" value="0.7"></label>
       </div>
+      <p class="hint">Effekte, Hall, EQ und Pumpen für diese Spur: im MIXER auf FX tippen.</p>
       <div class="row wrap">
         <button class="btn big-btn" id="editNotes">NOTEN</button>
-        <button class="btn big-btn" id="openFx" style="background:var(--pink);color:var(--paper)">KRASSE FX</button>
         <button class="btn big-btn" id="overdub" hidden>DAZUSPIELEN</button>
         <button class="btn big-btn" id="follow" hidden>TONART FOLGEN</button>
         <button class="btn big-btn" id="loadloop">LOOP LADEN</button>
@@ -353,14 +344,16 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 </div>
 
 <style>
-#fxp{position:fixed;inset:0;z-index:7;background:var(--paper);display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:7px;padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+#fxp{position:fixed;inset:0;z-index:7;background:var(--paper);display:grid;align-content:start;overflow-y:auto;gap:7px;padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
 #fxp[hidden]{display:none}
 #intro{position:fixed;inset:0;z-index:9;background:rgba(42,26,14,.55);display:grid;place-items:center;padding:12px}#intro[hidden]{display:none}
 .introcard{background:var(--paper);border:3px solid var(--ink);border-radius:20px;box-shadow:0 7px 0 var(--ink);padding:14px 18px;width:min(560px,94vw);display:grid;gap:10px}
 .introstep h2{font-family:var(--disp);font-weight:400;font-size:26px;margin:0 0 4px}.introstep p{margin:0;font-size:15px;line-height:1.35}.introstep{display:grid;grid-template-columns:auto 1fr;column-gap:12px}.introstep .big{font-size:34px;grid-row:span 2}
 .introdots{display:flex;gap:5px}.introdots i{width:10px;height:10px;border-radius:50%;border:2px solid var(--ink)}.introdots i.on{background:var(--ink)}.fxpT{font-family:var(--disp);font-weight:400;font-size:20px}
 .fxpre{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.fxpre .btn{font-size:12px;padding:9px 10px;white-space:nowrap;flex:0 0 auto}.fxpre .btn.on{background:var(--pink);color:var(--paper)}
-.fxgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:7px;min-height:0}
+.fxgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(96px,auto);gap:7px}
+.fxbh{margin:6px 0 0;font-size:16px}.fxbase{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;padding-bottom:10px}@media (max-width:560px){.fxbase{grid-template-columns:1fr}}
+#fxp>.row:first-child{position:sticky;top:-6px;background:var(--paper);z-index:2;padding:4px 0}
 .fxt{border:3px solid var(--ink);border-radius:14px;padding:6px 8px;display:grid;grid-template-rows:auto 1fr;gap:4px;min-height:0;background:#f8e8cc}
 .fxt.on{background:var(--bg)}.fxt .row{gap:6px}.fxt .nm{font-size:14px;padding:6px 8px;flex:1;text-align:left}.fxt.on .nm{background:var(--ink);color:var(--paper)}
 .fxt .rt{font-size:11px;padding:6px 6px;white-space:nowrap}.fxt small{font-size:10px;opacity:.75;font-family:var(--body);line-height:1.15}.fxt input{width:100%}
@@ -445,6 +438,18 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
   <div class="row"><b id="fxpT" class="fxpT">SPUR 1 · FX</b><span class="sp"></span><button class="btn" id="fxpRnd">ZUFALL</button><button class="btn" id="fxpOff">ALLES AUS</button><button class="btn big-btn" id="fxpDone">FERTIG</button></div>
   <div class="fxpre" id="tfxpre"></div>
   <div class="fxgrid" id="tfxgrid"></div>
+  <h3 class="fxbh">KLANG, RAUM & PUMPEN</h3>
+  <div class="tsl fxbase">
+        <label class="sl"><span class="lab">Klang</span><input type="range" id="tfx-tone" min="-1" max="1" step="0.02" value="0"></label>
+        <label class="sl"><span class="lab">Drive</span><input type="range" id="tfx-drive" min="0" max="1" step="0.01" value="0"></label>
+        <label class="sl"><span class="lab">Echo</span><input type="range" id="tfx-echo" min="0" max="1" step="0.01" value="0"></label>
+        <label class="sl"><span class="lab">Hall</span><input type="range" id="tfx-rev" min="0" max="1" step="0.01" value="0"></label>
+        <label class="sl"><span class="lab">Bass</span><input type="range" id="tfx-lo" min="-12" max="12" step="0.5" value="0"></label>
+        <label class="sl"><span class="lab">Mitten</span><input type="range" id="tfx-mid" min="-12" max="12" step="0.5" value="0"></label>
+        <label class="sl"><span class="lab">Höhen</span><input type="range" id="tfx-hi" min="-12" max="12" step="0.5" value="0"></label>
+        <label class="sl"><span class="lab">Pumpen</span><select class="btn" id="tfx-sc"><option value="off">SIDECHAIN AUS</option><option value="kick">AUF DIE KICK</option><option value="beat">AUF JEDEN SCHLAG</option><option value="bar">AUF TAKT-ANFANG</option></select></label>
+        <label class="sl"><span class="lab">Stärke</span><input type="range" id="tfx-sca" min="0" max="1" step="0.01" value="0.7"></label>
+  </div>
 </div>
 <div id="roll" hidden role="dialog" aria-label="Noten bearbeiten">
   <div class="prtop">
@@ -480,7 +485,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei. Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-10 i</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-10 j</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -1224,7 +1229,7 @@ function renderTracks(){
     b.querySelector('.vol i').style.height=t.vol*100+'%';
     b.setAttribute('aria-label','Spur '+(i+1)+', '+b.querySelector('.k').textContent+', '+b.querySelector('.s').textContent)});
   const t=tracks[S.sel],full=t.state==='play';
-  $('#selname').textContent='SPUR '+(S.sel+1)+(full?' · EFFEKTE':'');$('#vol').value=t.vol;['tone','drive','echo','rev','lo','mid','hi','sca'].forEach(k=>$('#tfx-'+k).value=t.fx[k]==null?(k==='sca'?.7:0):t.fx[k]);$('#tfx-sc').value=t.fx.sc||'off';
+  $('#selname').textContent='SPUR '+(S.sel+1);$('#vol').value=t.vol;['tone','drive','echo','rev','lo','mid','hi','sca'].forEach(k=>$('#tfx-'+k).value=t.fx[k]==null?(k==='sca'?.7:0):t.fx[k]);$('#tfx-sc').value=t.fx.sc||'off';
   $('#editNotes').hidden=t.kind==='voice';$('#overdub').hidden=!(full&&t.kind!=='voice');$('#overdub').classList.toggle('on',t.overdub);
   $('#follow').hidden=!(full&&t.kind==='voice');$('#follow').classList.toggle('on',t.follow);
   if(curView==='chord')renderChords();
@@ -1819,7 +1824,7 @@ function renderMix(){if(mixDrag)return;const M=$('#mix');M.innerHTML='';const us
     mb.onclick=()=>{ensureAudio();t.muted=!t.muted;setGain(t);save();renderTracks()};
     sb.onclick=()=>{ensureAudio();t.solo=!t.solo;tracks.forEach(setGain);renderTracks()};
     nm.onclick=()=>{S.sel=i;renderTracks()};
-    const fb=el('button','btn fxb'+(FXK.some(k=>t.fx[k]>0)?' on':''),'FX');fb.onclick=()=>openFxp(i);
+    const fb=el('button','btn fxb'+(FXK.some(k=>t.fx[k]>0)||['tone','drive','echo','rev','lo','mid','hi'].some(k=>t.fx[k])||(t.fx.sc&&t.fx.sc!=='off')?' on':''),'FX');fb.onclick=()=>openFxp(i);
     s.append(nm,fd,pn,ms,fb);M.append(s)})}
 {const rt=renderTracks;renderTracks=function(){rt();if(curView==='mix')renderMix()}}
 
@@ -1866,8 +1871,8 @@ const FXPRE=[
   ['RADIO',{lf:.3,pu:.55,tone:.45}],['UNTERWASSER',{fw:.5,fwR:16,tone:-.55,rev:.35}],['ACHTEL-ZERHACKER',{gt:1,gtR:.5,pu:.4}]];
 let fxpI=0;
 function setFx(t,obj){const f=t.fx;FXK.forEach(k=>f[k]=0);if(obj.pre){f.tone=0;f.echo=0;f.rev=0}Object.assign(f,obj);applyTrackFx(t);save()}
-function openFxp(i){fxpI=i;ensureAudio();$('#fxp').hidden=false;renderFxp()}
-function renderFxp(){const t=tracks[fxpI];if(!t)return;const f=t.fx;$('#fxpT').textContent='SPUR '+(fxpI+1)+' · FX';
+function openFxp(i){fxpI=i;S.sel=i;ensureAudio();$('#fxp').hidden=false;renderTracks();renderFxp()}
+function renderFxp(){const t=tracks[fxpI];if(!t)return;const f=t.fx;['tone','drive','echo','rev','lo','mid','hi','sca'].forEach(k=>$('#tfx-'+k).value=f[k]==null?(k==='sca'?.7:0):f[k]);$('#tfx-sc').value=f.sc||'off';swSync();$('#fxpT').textContent='SPUR '+(fxpI+1)+' · FX';
   const pr=$('#tfxpre');pr.innerHTML='';FXPRE.forEach(([n,o])=>{const b=el('button','btn'+(f.pre===n?' on':''),n);b.onclick=()=>{pushUndo(fxpI,'Effekt');setFx(t,{...o,pre:n});renderFxp();if(!T.playing&&t.state!=='empty')play()};pr.append(b)});
   const g=$('#tfxgrid');g.innerHTML='';
   ['fw','gt','wd','ph','pu','lf'].forEach(k=>{const D=FXD[k],on=f[k]>0,box=el('div','fxt'+(on?' on':'')),top=el('div','row'),nm=el('button','btn nm',D.n);top.append(nm);
@@ -1879,10 +1884,9 @@ function renderFxp(){const t=tracks[fxpI];if(!t)return;const f=t.fx;$('#fxpT').t
     sl.oninput=()=>{f[k]=+sl.value;if(f[k]>0)f['_'+k]=f[k];f.pre='';box.classList.toggle('on',f[k]>0);applyTrackFx(t)};sl.onchange=()=>{save();renderFxp()};
     box.append(top,bot);g.append(box)})}
 $('#fxpDone').onclick=()=>{$('#fxp').hidden=true;renderTracks()};
-$('#fxpOff').onclick=()=>{const t=tracks[fxpI];pushUndo(fxpI,'Effekt');setFx(t,{pre:''});renderFxp()};
+$('#fxpOff').onclick=()=>{const t=tracks[fxpI];pushUndo(fxpI,'Effekt');Object.assign(t.fx,{tone:0,drive:0,echo:0,rev:0,lo:0,mid:0,hi:0,sc:'off'});if(t.scg&&ctx){t.scg.gain.cancelScheduledValues(0);t.scg.gain.setValueAtTime(1,ctx.currentTime)}setFx(t,{pre:''});renderFxp()};
 $('#fxpRnd').onclick=()=>{const t=tracks[fxpI],pool=FXK.slice().sort(()=>Math.random()-.5).slice(0,2+Math.floor(Math.random()*2)),o={pre:''};
   pool.forEach(k=>{o[k]=+(0.35+Math.random()*.5).toFixed(2);const D=FXD[k];if(D.r)o[D.r]=pk(D.rs)[0]});pushUndo(fxpI,'Effekt');setFx(t,o);renderFxp();if(!T.playing&&t.state!=='empty')play()};
-$('#openFx').onclick=()=>openFxp(S.sel);
 
 /* ---------- Einführung beim ersten Start (später über SPEICHERN → EINFÜHRUNG) ---------- */
 const INTRO=[
