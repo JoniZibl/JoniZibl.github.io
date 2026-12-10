@@ -538,7 +538,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei. Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-11 e</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-11 f</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -2725,13 +2725,14 @@ function dBuf(i,j){const key=i+':'+j;const v=DBUF[key];if(v instanceof AudioBuff
   const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,len=Math.min(3,(e[1].d||.5)*3+.4),o=new OC(1,Math.ceil(len*44100),44100);
   try{dGen(i,o,e[1]);DBUF[key]=o.startRendering().then(b=>{DBUF[key]=b}).catch(()=>{delete DBUF[key]})}catch(x){}return null}
 // Fertige Kits aus der Sammlung (Index je Pad)
-const GKITS={g_trap:['TRAP',[5,2,2,0,7,2,2,2]],g_boom:['BOOM BAP',[2,1,0,1,0,1,1,1]],g_house:['HOUSE',[4,3,1,1,1,0,0,0]],g_909:['TECHNO 909',[10,3,1,1,1,0,0,0]],g_dnb:['DRUM & BASS',[6,6,3,3,3,0,0,0]],
+const GKITS={g_trap:['TRAP',[5,2,2,0,7,2,2,2]],g_boom:['BOOM BAP',[2,1,0,1,0,1,1,1]],g_house:['HOUSE',[4,3,1,1,1,0,0,0]],g_909:['TECHNO 909',[10,3,1,1,3,0,0,0]],g_dnb:['DRUM & BASS',[6,6,3,3,7,0,0,0]],
   g_pop:['POP',[1,0,0,3,0,1,1,1]],g_rock:['ROCK',[8,4,3,4,2,1,1,1]],g_afro:['AFRO',[7,5,6,3,5,3,3,3]],g_reggae:['REGGAETON',[0,9,2,3,3,4,4,4]],g_lofi2:['LO-FI 2',[9,7,7,1,6,1,1,1]],
   g_808:['808 KLASSIK',[0,3,0,0,0,2,2,2]],g_hart:['HART',[3,8,5,2,2,0,0,0]],g_rnd:['🎲 NEUES KIT',null]};
 Object.entries(GKITS).forEach(([k,[n]])=>{KITS[k]=n;if(!$('#kitSel option[value="'+k+'"]')){const op=el('option');op.value=k;op.textContent=n;$('#kitSel').append(op);const p=$('#prKit');if(p){const o2=el('option');o2.value=k;o2.textContent=n;p.append(o2)}}});
 function rndKit(){return DLIB.map((L,c)=>Math.floor(Math.random()*L.length)).reduce((a,v,c)=>{if(c<5)a[c]=v;else a[5]=a[6]=a[7]=v;return a},[])}
-const kitPads=k=>k==='g_rnd'?(S.rndKit||(S.rndKit=rndKit())):GKITS[k]?GKITS[k][1]:null;
-function padSel(k,i){const ov=S.padOv&&S.padOv[k];if(ov&&ov[i]!=null)return ov[i];const kp=kitPads(k);return kp?kp[i]:null}
+const SKX={synth:[null,null,null,0,0],akustik:[null,null,null,2,5],hiphop:[null,null,null,1,3],'80er':[null,null,null,4,2],vintage:[null,null,null,3,6],techno:[null,null,null,1,1],elektro:[null,null,null,0,7],lofi:[null,null,null,3,6]};
+const kitPads=k=>k==='g_rnd'?(S.rndKit||(S.rndKit=rndKit())):GKITS[k]?GKITS[k][1]:SKX[k]||null;
+function padSel(k,i){const ov=S.padOv&&S.padOv[k];if(ov&&ov[i]!=null)return ov[i];const kp=kitPads(k);return kp&&kp[i]!=null?kp[i]:null}
 function libHit(i,t,dest,kit){const j=padSel(kit,i);if(j==null)return false;const b=dBuf(i,j);if(!b)return false;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;g.gain.value=.9;s.connect(g).connect(dest);s.start(t);return true}
 function prepKit(k){for(let i=0;i<8;i++){const j=padSel(k,i);if(j!=null)dBuf(i,j)}}
 function prepAll(){const ks=new Set([S.kit,...tracks.map(t=>t.kit).filter(Boolean)]);ks.forEach(prepKit)}
@@ -2748,6 +2749,13 @@ padEls.forEach((p,i)=>{let y0=null,used=false;
   ['pointerup','pointercancel','pointerleave'].forEach(t=>p.addEventListener(t,()=>{if(used)toast(DRUMS[i]+': '+DLIB[padCat(i)][padSel(S.kit,i)][0]+'. Hoch/runter wischen = weiter.',2200);y0=null;used=false},true))});
 {const rp=renderPads;renderPads=function(){rp();if(S.source!=='drums')return;padEls.forEach((p,i)=>{if(drumBuf[i])return;const j=padSel(S.kit,i);if(j!=null){const s=p.querySelector('small')||p.appendChild(el('small'));s.textContent=DLIB[padCat(i)][j][0]}})}}
 renderPads();
+
+// DRUMS-Knopf oben: Kit vorbereiten, Zufalls-Kit neu würfeln, gewählte Drum-Spur mit umstellen
+{const av=applyVal;applyVal=function(tab,v,quiet){if(tab==='drums'){if(v==='g_rnd'&&!quiet){S.rndKit=rndKit();if(S.padOv)delete S.padOv.g_rnd}prepKit(v)}
+  const r=av.apply(this,arguments);
+  if(tab==='drums'){const t=tracks[S.sel];if(t&&t.kind==='drums'&&t.state!=='empty'&&t.kit!==v){t.kit=v;if(!quiet)toast('Spur '+(S.sel+1)+' spielt jetzt mit '+KITS[v]+'.',1800)}save();renderPads()}return r}}
+// alle Drum-Sounds gleich am Anfang vorbereiten, damit beim Umschalten sofort der richtige Klang kommt
+setTimeout(()=>{for(let i=0;i<8;i++)for(let j=0;j<DLIB[padCat(i)].length;j++)dBuf(i,j)},600);
 </script>
 </body>
 </html>
