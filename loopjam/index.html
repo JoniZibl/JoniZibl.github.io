@@ -517,7 +517,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei. Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-10 s</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-10 t</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -604,7 +604,7 @@ const S={bpm:100,root:0,scale:'dur',bars:2,click:true,quant:true,source:'synth',
   synth:{...PRESETS.PIANO,name:'PIANO'},
   fx:{tune:{on:false,amt:.7},eq:{on:false,lo:0,mid:0,hi:0},comp:{on:false,amt:.5},sat:{on:false,amt:.3},echo:{on:false,mix:.3,fb:.4,div:.75},rev:{on:true,mix:.25,size:.5},dbl:{on:false,mix:.5},enh:{on:false,amt:.5},oct:{on:false,mix:.5,div:.5},tele:{on:false,amt:1}}};
 const PN='ABCD';let partQ=null,partTo=null;
-const mkTrack=()=>({pm:0,state:'empty',kind:null,bars:2,off:0,start:0,recEnd:0,ev:[],buf:null,recBpm:100,recRoot:0,follow:true,vol:.8,muted:false,overdub:false,chord:false,chordBass:false,fx:{tone:0,drive:0,echo:0,rev:0,lo:0,mid:0,hi:0,sc:'off',sca:.7},synth:null,gain:null,shifter:null,input:null,srcs:[],recNode:null});
+const mkTrack=()=>({pm:0,state:'empty',kind:null,bars:2,off:0,start:0,recEnd:0,ev:[],buf:null,recBpm:100,recRoot:0,follow:true,vol:.8,muted:false,overdub:false,chord:false,chordBass:false,fx:{tone:0,drive:0,echo:0,rev:0,lo:0,mid:0,hi:0,sc:'kick',sca:.55,scDef:true},synth:null,gain:null,shifter:null,input:null,srcs:[],recNode:null});
 const tracks=Array.from({length:6},mkTrack);
 const drumBuf=new Array(8).fill(null), drumName=new Array(8).fill('');
 
@@ -720,7 +720,7 @@ function initTrk(t){t.gain=ctx.createGain();t.drv=ctx.createWaveShaper();t.tone=
     t.gain.connect(t.drv).connect(t.tone).connect(t.q[0]).connect(t.q[1]).connect(t.q[2]);t.scg=ctx.createGain();t.pan=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();t.q[2].connect(t.scg).connect(t.pan).connect(master);t.scg.connect(t.es).connect(trkEcho);t.scg.connect(t.rs).connect(trkRev);t.input=t.gain;setGain(t);applyTrackFx(t)}
 // Sidechain: die Spur wird kurz leiser und kommt weich zurück ("Pumpen"), ausgelöst vom Schlag, vom Taktanfang oder von der Kick
 function duck(mode,when,except){const rel=Math.min(.14,60/S.bpm*.28);
-  tracks.forEach(t=>{if(t===except||!t.scg||t.state==='empty'||(t.fx.sc||'off')!==mode)return;const a=t.fx.sca==null?.7:t.fx.sca;
+  tracks.forEach(t=>{if(t===except||!t.scg||t.state==='empty'||(t.fx.sc||'off')!==mode||(t.kind==='drums'&&t.fx.scDef))return;/* Drums pumpen nicht automatisch mit */const a=t.fx.sca==null?.7:t.fx.sca;
     const g=t.scg.gain,lo=1-a*.9;g.setTargetAtTime(lo,Math.max(ctx.currentTime,when-.006),.004);g.setTargetAtTime(1,when+.035,rel)})} // weich runter und hoch: kein Knacken
 function applyTrackFx(t){
   if(!ctx||!t.tone)return;const f=t.fx,n=ctx.currentTime;
@@ -1135,7 +1135,7 @@ function undo(){
 
 /* ---------- Spuren: aufnehmen, löschen, laden ---------- */
 function dropRec(t){(t.recNodes||[]).forEach(n=>{try{voiceBus.disconnect(n);n.disconnect()}catch(e){}});t.recNodes=null}
-function wipe(i){const t=tracks[i];stopSrcs(t);dropRec(t);t.fx={tone:0,drive:0,echo:0,rev:0,lo:0,mid:0,hi:0,sc:'off',sca:.7};applyTrackFx(t);
+function wipe(i){const t=tracks[i];stopSrcs(t);dropRec(t);t.fx={tone:0,drive:0,echo:0,rev:0,lo:0,mid:0,hi:0,sc:'kick',sca:.55,scDef:true};applyTrackFx(t);
   if(t.shifter){t.shifter.disconnect();t.shifter=null}if(t.gain)t.input=t.gain;{const li=tracks.indexOf(t);if(S.arr)S.arr.clips=S.arr.clips.filter(c=>c.l!==li)}Object.assign(t,{pm:0,beat:null,mel:false,state:'empty',kind:null,ev:[],buf:null,muted:false,overdub:false,chord:false,chordBass:false,recEnd:0});if(ctx)setGain(t)}
 async function arm(i){
   ensureAudio();const t=tracks[i],voice=S.source==='voice';
@@ -1437,7 +1437,7 @@ function disableMic(){micUserOff=true; // Mikro ganz freigeben: das Handy zeigt 
 $('#mic').onclick=()=>{micOn?disableMic():enableMic()};$('#micTop').onclick=disableMic;
 $('#vol').oninput=e=>{const t=tracks[S.sel];t.vol=+e.target.value;if(ctx)setGain(t);trkEls[S.sel].querySelector('.vol i').style.height=t.vol*100+'%';save()};
 ['tone','drive','echo','rev','lo','mid','hi','sca'].forEach(k=>$('#tfx-'+k).oninput=e=>{const t=tracks[S.sel];t.fx[k]=+e.target.value;ensureAudio();applyTrackFx(t);save()});
-$('#tfx-sc').onchange=e=>{const t=tracks[S.sel];t.fx.sc=e.target.value;if(t.scg&&t.fx.sc==='off'){t.scg.gain.cancelScheduledValues(ctx.currentTime);t.scg.gain.setTargetAtTime(1,ctx.currentTime,.02)}save();
+$('#tfx-sc').onchange=e=>{const t=tracks[S.sel];t.fx.sc=e.target.value;t.fx.scDef=false;if(t.scg&&t.fx.sc==='off'){t.scg.gain.cancelScheduledValues(ctx.currentTime);t.scg.gain.setTargetAtTime(1,ctx.currentTime,.02)}save();
   if(t.fx.sc==='kick'&&!tracks.some(x=>x.kind==='drums'&&x.ev.some(v=>v.pad===0)))toast('Noch keine Kick im Projekt. Nimm einen Drum-Loop mit Kick auf, dann pumpt die Spur dazu.')};
 $('#overdub').onclick=()=>{const t=tracks[S.sel];t.overdub=!t.overdub;renderTracks();if(t.overdub)toast('Alles, was du jetzt mit '+KIND[t.kind]+' spielst, landet in Spur '+(S.sel+1)+'.')};
 $('#follow').onclick=()=>{const t=tracks[S.sel];t.follow=!t.follow;updateShift(t);resync(t);renderTracks()};
@@ -1509,7 +1509,7 @@ async function loadJam(j){
   S.bpm=j.bpm;S.root=j.root;S.scale=j.scale;S.swing=j.swing||0;S.np=j.np||1;S.part=Math.min(j.part||0,S.np-1);partQ=null;S.song=(j.song||[]).filter(x=>x<S.np);S.songOn=!!j.songOn;S.arr=j.arr||{clips:[],loop:true};S.playMode=j.playMode||'loop';
   tracks.length=6;fitTracks(j.tr.reduce((m,s,i)=>s?i+1:m,0));buildGrid();
   j.tr.forEach((s,i)=>{if(!s||!tracks[i])return;const t=tracks[i];
-    Object.assign(t,{kind:s.kind,bars:s.bars,vol:s.vol,muted:s.muted,pm:s.pm==null?(s.muted?0:15):s.pm,follow:s.follow,recBpm:s.recBpm,recRoot:s.recRoot,synth:s.synth,kit:s.kit,ev:s.ev.map(e=>({...e})),state:'play',off:0,start:0,recEnd:0,fx:{tone:0,drive:0,echo:0,rev:0,lo:0,mid:0,hi:0,sc:'off',sca:.7,...(s.fx||{})}});applyTrackFx(t);
+    Object.assign(t,{kind:s.kind,bars:s.bars,vol:s.vol,muted:s.muted,pm:s.pm==null?(s.muted?0:15):s.pm,follow:s.follow,recBpm:s.recBpm,recRoot:s.recRoot,synth:s.synth,kit:s.kit,ev:s.ev.map(e=>({...e})),state:'play',off:0,start:0,recEnd:0,fx:{tone:0,drive:0,echo:0,rev:0,lo:0,mid:0,hi:0,sc:'kick',sca:.55,scDef:true,...(s.fx||{})}});applyTrackFx(t);
     if(s.audio){const b=ctx.createBuffer(1,s.audio.length,s.sr);b.copyToChannel(s.audio,0);t.buf=b;updateShift(t)}setGain(t)});
   (j.drums||[]).forEach((d,i)=>{if(d){const b=ctx.createBuffer(1,d.a.length,d.sr);b.copyToChannel(d.a,0);drumBuf[i]=b}else drumBuf[i]=null});
   applyFx();renderTop();renderTracks();renderPlay();renderSound();renderPart();save();$('#jampanel').hidden=true;toast('Geladen: '+j.name+'. Tippe auf START.');
