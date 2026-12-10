@@ -34,6 +34,7 @@ jobs:
 
       - name: Capacitor-Projekt anlegen
         run: |
+          exec > >(tee -a setup.log) 2>&1
           mkdir -p build/www
           cp loopjam/index.html build/www/
           cp -r loopjam/samples build/www/
@@ -61,7 +62,8 @@ jobs:
           cp loopjam/android/loopjam-debug.keystore ~/.android/debug.keystore
           cd build/android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          set -o pipefail
+          ./gradlew assembleDebug --no-daemon 2>&1 | tee ../../gradle.log
           cp app/build/outputs/apk/debug/app-debug.apk ../../LoopJam.apk
 
       - name: Als Download bereitstellen
@@ -71,3 +73,12 @@ jobs:
           gh release view loopjam-latest >/dev/null 2>&1 || gh release create loopjam-latest --title "LoopJam für Android" --notes "Immer die neueste LoopJam-APK. Herunterladen, öffnen, installieren."
           gh release upload loopjam-latest LoopJam.apk --clobber
           gh release edit loopjam-latest --notes "Immer die neueste LoopJam-APK (Build ${{ github.run_number }}). Herunterladen, öffnen, installieren."
+
+      - name: Fehler melden
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          { echo "BAU FEHLGESCHLAGEN (Build ${{ github.run_number }})"; tail -c 2500 setup.log 2>/dev/null; echo; echo ----; grep -iE "error|failed|what went wrong" -A3 gradle.log 2>/dev/null | head -60; } > fehler.txt
+          gh release view loopjam-debug >/dev/null 2>&1 || gh release create loopjam-debug --prerelease --title "LoopJam Bau-Fehler" --notes "-"
+          gh release edit loopjam-debug --notes-file fehler.txt
