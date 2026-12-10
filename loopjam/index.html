@@ -480,7 +480,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei. Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-10 f</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-10 g</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -572,7 +572,7 @@ const tracks=Array.from({length:6},mkTrack);
 const drumBuf=new Array(8).fill(null), drumName=new Array(8).fill('');
 
 /* ---------- speichern ---------- */
-function save(){try{syncPM();S.ntr=tracks.length;localStorage.setItem('loopjam.v1',JSON.stringify({S,tr:tracks.map(t=>(t.state==='play'&&t.kind!=='voice')?{kind:t.kind,bars:t.bars,vol:t.vol,muted:t.muted,pm:t.pm,beat:t.beat,mel:t.mel,chord:t.chord,chordBass:t.chordBass,fx:t.fx,synth:t.synth,kit:t.kit,ev:t.ev.map(e=>({t:e.t,dur:e.dur,d:e.d,o:e.o,pad:e.pad,v:e.v,sd:e.sd,so:e.so}))}:null)}))}catch(e){}}
+function save(){try{syncPM();S.ntr=tracks.length;localStorage.setItem('loopjam.v1',JSON.stringify({S,tr:tracks.map(t=>(t.state==='play'&&t.kind!=='voice')?{kind:t.kind,bars:t.bars,vol:t.vol,muted:t.muted,pm:t.pm,beat:t.beat,mel:t.mel,chord:t.chord,chordBass:t.chordBass,fx:t.fx,synth:t.synth,kit:t.kit,ev:t.ev.map(e=>({t:e.t,dur:e.dur,d:e.d,o:e.o,pad:e.pad,v:e.v,sd:e.sd,so:e.so,gl:e.gl}))}:null)}))}catch(e){}}
 (function load(){try{const j=JSON.parse(localStorage.getItem('loopjam.v1'));if(!j)return;const fx=S.fx;Object.assign(S,j.S);for(const k in fx)S.fx[k]={...fx[k],...(j.S.fx||{})[k]};
   {const need=Math.max(6,Math.min(12,S.ntr||0),(j.tr||[]).reduce((m,t,i)=>t?i+1:m,0));while(tracks.length<need)tracks.push(mkTrack());if(S.sel>=tracks.length)S.sel=0}
   (j.tr||[]).forEach((t,i)=>{if(t&&tracks[i])Object.assign(tracks[i],t,{state:'play',off:0,start:0,recEnd:0})})}catch(e){}
@@ -812,7 +812,7 @@ function synVoices(p,f,t,flt,fq,srcs){ // bis zu 7 verstimmte Stimmen je Welle, 
   if(p.sub>0){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f/2;g.gain.value=p.sub*.7;o.connect(g).connect(flt);o.start(t);srcs.push(o);fq.push([o.frequency,.5])}
   if(p.noi>0){const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=noiseBuf;s.loop=true;g.gain.value=p.noi*.4;s.connect(g).connect(flt);s.start(t);srcs.push(s)}
 }
-function synthOn(p,midi,t,dest,dur,vel,from){
+function synthOn(p,midi,t,dest,dur,vel,from,gl){
   if(p.type==='smp'&&!SMP[p.set]){needPatch(p);p=p.fb?{...p,...p.fb,type:p.fb.type}:{...FALLBACK,oct:p.oct,rv:p.rv,atk:Math.max(p.atk||0,.02),rel:p.rel||.4}}
   const mm=midi+12*(p.oct||0),f=mtof(mm),amp=ctx.createGain(),flt=ctx.createBiquadFilter(),srcs=[],fq=[],rates=[],syn=p.type==='syn';let peak=.22;
   if(syn){flt.type=p.ft||'lowpass';flt.Q.value=p.res||.7;flt.frequency.setValueAtTime(Math.min(18000,p.cut*(1+(p.fenv||0)*10)),t);if(p.fenv)flt.frequency.setTargetAtTime(p.cut,t+Math.min(p.atk,.05),(p.fdec||.3)/3);peak=.34}
@@ -846,6 +846,7 @@ function synthOn(p,midi,t,dest,dur,vel,from){
   if(p.pdrop&&from==null)fq.forEach(([a,k])=>{a.setValueAtTime(f*k*Math.pow(2,p.pdrop/12),t);a.setTargetAtTime(f*k,t+.002,p.pdt||.04)}); // 808: Ton fällt kurz von oben
   if(from!=null){const f0=mtof(from+12*(p.oct||0)); // gleitet vom vorigen Ton in diesen (Slide)
     fq.forEach(([a,k])=>{a.setValueAtTime(f0*k,t);a.setTargetAtTime(f*k,t+.004,SLIDE_T)});rates.forEach(([s,k])=>{s.playbackRate.setValueAtTime(f0*k,t);s.playbackRate.setTargetAtTime(f*k,t+.004,SLIDE_T)})}
+  if(gl)gl.forEach(([tg,m2])=>{const f2=mtof(m2+12*(p.oct||0));fq.forEach(([a,k])=>a.setTargetAtTime(f2*k,tg,SLIDE_T));rates.forEach(([s,k])=>s.playbackRate.setTargetAtTime(f2*k,tg,SLIDE_T))}); // aufgenommene Slides: ein Ton gleitet weiter
   if(dur!=null){const t2=Math.max(t+dur,t+p.atk);amp.gain.setTargetAtTime(0,t2,p.rel/3);end(t2);return null}
   return {tune(m2,g){const f2=mtof(m2+12*(p.oct||0)),n=ctx.currentTime,tc=g||.012;fq.forEach(([a,k])=>a.setTargetAtTime(f2*k,n,tc));rates.forEach(([s,k])=>s.playbackRate.setTargetAtTime(f2*k,n,tc))},
     off(){const t2=ctx.currentTime;if(amp.gain.cancelAndHoldAtTime)amp.gain.cancelAndHoldAtTime(t2);else{const v=amp.gain.value;amp.gain.cancelScheduledValues(t2);amp.gain.setValueAtTime(v,t2)}amp.gain.setTargetAtTime(0,t2,p.rel/3);end(t2)}};
@@ -906,7 +907,7 @@ function tick(){
     }else if(t.state!=='armed'){
       for(const e of t.ev){let k=Math.ceil((sb-t.off-e.t)/len);if(k<0)k=0;
         const sw=swingOf(e.t);for(let b=t.off+e.t+k*len;b<eb;b+=len){if(exportEnd!=null&&b>=exportEnd-1e-6)break;if(e.skip&&b<e.skip)continue;const w=timeOf(b+sw);
-          if(t.kind==='drums'){drumHit(e.pad,w,t.gain,t.kit,e.v);if(e.pad===0)duck('kick',w,t)}else synthOn(t.synth,noteMidi(e.d,e.o),w,t.gain,e.dur*60/S.bpm,e.v,e.sd!=null?noteMidi(e.sd,e.so):null)}}
+          if(t.kind==='drums'){drumHit(e.pad,w,t.gain,t.kit,e.v);if(e.pad===0)duck('kick',w,t)}else synthOn(t.synth,noteMidi(e.d,e.o),w,t.gain,e.dur*60/S.bpm,e.v,e.sd!=null?noteMidi(e.sd,e.so):null,e.gl?e.gl.map(([r,d,o])=>[w+r*60/S.bpm,noteMidi(d,o)]):null)}}
     }
   });
   T.sched=eb;if(ch)renderTracks();
@@ -1134,7 +1135,9 @@ function recEv(ent,sp,now,sf){
   const ev={t:(((q-t.off)%len)+len)%len,dur:.25,skip:Math.max(q,abs)+.02,...sp};if(sf){ev.sd=sf.d;ev.so=sf.o}t.ev.push(ev);ent.ev=ev;ent.b0=abs;ent.tr=t;hist.push({tr:t,ev});if(hist.length>60)hist.shift();undoBtn();
 }
 function closeEv(e){if(e.ev&&T.playing)e.ev.dur=Math.max(.12,Math.min(e.tr.bars*4,beatAt(ctx.currentTime-tapLat())-e.b0))}
-function liveRetune(id,sp,g){const e=live.get(id);if(!e||!e.h){liveOn(id,sp);return}const from=e.cur;e.cur=sp;e.h.tune(noteMidi(sp.d,sp.o),g?SLIDE_T:0);closeEv(e);recEv(e,sp,ctx.currentTime,g?from:null)}
+function liveRetune(id,sp,g){const e=live.get(id);if(!e||!e.h){liveOn(id,sp);return}const from=e.cur;e.cur=sp;e.h.tune(noteMidi(sp.d,sp.o),g?SLIDE_T:0);
+  if(g&&e.ev&&T.playing){const r=beatAt(ctx.currentTime-tapLat())-e.b0;if(r<e.tr.bars*4){(e.ev.gl=e.ev.gl||[]).push([Math.max(0,+r.toFixed(3)),sp.d,sp.o]);return}} // Slide: derselbe Ton gleitet weiter, wird so auch aufgenommen
+  closeEv(e);recEv(e,sp,ctx.currentTime,g?from:null)}
 function liveOff(id){const e=live.get(id);if(!e)return;live.delete(id);if(e.h)e.h.off();
   closeEv(e)}
 /* ---------- Spielflächen: Tasten, Saiten, Pads. Mit Slide gleitet ein Ton beim Ziehen in den nächsten ---------- */
@@ -1414,7 +1417,7 @@ async function saveJam(){
   const id=Date.now(),name=$('#jamname').value.trim()||'Jam vom '+new Date(id).toLocaleDateString('de-DE');
   syncPM();const snap={id,name,bpm:S.bpm,swing:S.swing||0,root:S.root,scale:S.scale,n:done.length,np:S.np,part:S.part,song:S.song.slice(),songOn:S.songOn,
     tr:tracks.map(t=>t.state!=='play'?null:{kind:t.kind,bars:t.bars,vol:t.vol,muted:t.muted,pm:t.pm,fx:t.fx,follow:t.follow,recBpm:t.recBpm,recRoot:t.recRoot,synth:t.synth,kit:t.kit,
-      ev:t.ev.map(e=>({t:e.t,dur:e.dur,d:e.d,o:e.o,pad:e.pad,v:e.v,sd:e.sd,so:e.so})),audio:t.buf?t.buf.getChannelData(0).slice():null,sr:t.buf?t.buf.sampleRate:0}),
+      ev:t.ev.map(e=>({t:e.t,dur:e.dur,d:e.d,o:e.o,pad:e.pad,v:e.v,sd:e.sd,so:e.so,gl:e.gl})),audio:t.buf?t.buf.getChannelData(0).slice():null,sr:t.buf?t.buf.sampleRate:0}),
     drums:drumBuf.map(b=>b?{a:b.getChannelData(0).slice(),sr:b.sampleRate}:null)};
   try{await jtx('readwrite',s=>s.put(snap))}catch(e){toast(NOSTORE,6000);return}
   $('#jamname').value='';toast('Gespeichert: '+name);listJams();
@@ -1518,7 +1521,8 @@ function midiBytes(rep){
   let ch=0;
   tracks.forEach((t,i)=>{if(!act.includes(t))return;const dr=t.kind==='drums',c=dr?9:ch++%16===9?ch++:(ch-1)%16,len=t.bars*4,ev=[],tn=str(trkName(t,i));
     ev.push({k:0,o:0,b:[0xFF,0x03,tn.length,...tn]});if(!dr){const pg=GM_PG[t.synth&&t.synth.name];ev.push({k:0,o:0,b:[0xC0|c,pg==null?81:pg]})}
-    for(let b0=0;b0<total;b0+=len)t.ev.forEach(e=>{const st=b0+e.t+swingOf(e.t);if(b0+e.t>=total)return;
+    const segs=e=>{if(!e.gl||!e.gl.length)return [e];const out=[];let pt=0,pd=e.d,po=e.o;e.gl.forEach(([r,d,o])=>{if(r>pt)out.push({...e,t:e.t+pt,d:pd,o:po,dur:r-pt});pt=r;pd=d;po=o});out.push({...e,t:e.t+pt,d:pd,o:po,dur:Math.max(.05,e.dur-pt)});return out}; // Slides werden in MIDI zu einzelnen Tönen
+    for(let b0=0;b0<total;b0+=len)t.ev.flatMap(segs).forEach(e=>{const st=b0+e.t+swingOf(e.t);if(b0+e.t>=total)return;
       const n=dr?GM_DR[e.pad]:Math.max(0,Math.min(127,noteMidi(e.d,e.o)+12*((t.synth&&t.synth.oct)||0))),vel=Math.max(1,Math.min(127,Math.round((e.v==null?.85:e.v)*127)));
       const k0=Math.round(st*PPQ),k1=Math.max(k0+10,Math.round((st+(dr?.25:Math.max(.05,e.dur)))*PPQ));ev.push({k:k0,o:1,b:[0x90|c,n,vel]},{k:k1,o:0,b:[0x80|c,n,0]})});
     trks.push(mtrk(ev))});
