@@ -513,7 +513,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei. Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-10 p</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-10 q</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -717,7 +717,7 @@ function initTrk(t){t.gain=ctx.createGain();t.drv=ctx.createWaveShaper();t.tone=
 // Sidechain: die Spur wird kurz leiser und kommt weich zurück ("Pumpen"), ausgelöst vom Schlag, vom Taktanfang oder von der Kick
 function duck(mode,when,except){const rel=Math.min(.14,60/S.bpm*.28);
   tracks.forEach(t=>{if(t===except||!t.scg||t.state==='empty'||(t.fx.sc||'off')!==mode)return;const a=t.fx.sca==null?.7:t.fx.sca;
-    t.scg.gain.setValueAtTime(1-a*.92,when);t.scg.gain.setTargetAtTime(1,when+.015,rel)})}
+    const g=t.scg.gain,lo=1-a*.9;g.setTargetAtTime(lo,Math.max(ctx.currentTime,when-.006),.004);g.setTargetAtTime(1,when+.035,rel)})} // weich runter und hoch: kein Knacken
 function applyTrackFx(t){
   if(!ctx||!t.tone)return;const f=t.fx,n=ctx.currentTime;
   t.drv.curve=f.drive>.01?satCurve(f.drive*.6):null;
@@ -1419,7 +1419,7 @@ function disableMic(){micUserOff=true; // Mikro ganz freigeben: das Handy zeigt 
 $('#mic').onclick=()=>{micOn?disableMic():enableMic()};$('#micTop').onclick=disableMic;
 $('#vol').oninput=e=>{const t=tracks[S.sel];t.vol=+e.target.value;if(ctx)setGain(t);trkEls[S.sel].querySelector('.vol i').style.height=t.vol*100+'%';save()};
 ['tone','drive','echo','rev','lo','mid','hi','sca'].forEach(k=>$('#tfx-'+k).oninput=e=>{const t=tracks[S.sel];t.fx[k]=+e.target.value;ensureAudio();applyTrackFx(t);save()});
-$('#tfx-sc').onchange=e=>{const t=tracks[S.sel];t.fx.sc=e.target.value;if(t.scg&&t.fx.sc==='off'){t.scg.gain.cancelScheduledValues(0);t.scg.gain.setValueAtTime(1,ctx.currentTime)}save();
+$('#tfx-sc').onchange=e=>{const t=tracks[S.sel];t.fx.sc=e.target.value;if(t.scg&&t.fx.sc==='off'){t.scg.gain.cancelScheduledValues(ctx.currentTime);t.scg.gain.setTargetAtTime(1,ctx.currentTime,.02)}save();
   if(t.fx.sc==='kick'&&!tracks.some(x=>x.kind==='drums'&&x.ev.some(v=>v.pad===0)))toast('Noch keine Kick im Projekt. Nimm einen Drum-Loop mit Kick auf, dann pumpt die Spur dazu.')};
 $('#overdub').onclick=()=>{const t=tracks[S.sel];t.overdub=!t.overdub;renderTracks();if(t.overdub)toast('Alles, was du jetzt mit '+KIND[t.kind]+' spielst, landet in Spur '+(S.sel+1)+'.')};
 $('#follow').onclick=()=>{const t=tracks[S.sel];t.follow=!t.follow;updateShift(t);resync(t);renderTracks()};
