@@ -25,6 +25,10 @@ Live: https://jonizibl.github.io/loopjam/ (GitHub Pages, Branch `main`, dieser O
 - **Speichern:** `save()` → localStorage `loopjam.v1`. Jams/Export (WAV, ZIP, MIDI) unter 💾.
 - **Piano Roll:** `openRoll`/`renderRoll`. Note antippen = auswählen, nochmal = löschen.
 
+## Regel: Samples mit Tonhöhe
+- Alles, was einen Ton hat (808/Kicks, Toms, tonale Effekte, eigene Samples), wird **in C** erzeugt bzw. in C erwartet und beim Abspielen an die Tonart oben angepasst (`kr()`/`keyShift()`, Verschiebung −5 bis +6 Halbtöne). Neue Sounds immer so bauen, sonst klingt es in anderen Tonarten unrein.
+- Drum-Sammlung `DLIB` (im Browser erzeugt, `dGen`), Kits `GKITS`, Pad-Wahl `S.padOv`; Song-Effekte `SFX`/`fxGen` (Faktor `R`).
+
 ## Offene Punkte
 - **APK:** noch offen, ob in einem neuen Repo oder in diesem gebaut wird (Idee: Capacitor oder TWA).
 - **Splice-Samples dürfen nicht in die öffentliche App** (Splice-Bedingungen verbieten das Weitergeben als Samples). Erlaubt: Jonny lädt sie nur für sich als EIGENE SOUNDS. Alternative: frei lizenzierte Bibliotheken (CC0/MIT), Lizenz vorher prüfen.
