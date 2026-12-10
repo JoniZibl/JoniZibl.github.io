@@ -528,7 +528,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 </div>
 <div id="jampanel" hidden>
   <div class="box jbox" role="dialog" aria-label="Gespeicherte Jams">
-    <div class="row"><h3 style="margin:0;font-size:18px">DEINE JAMS</h3><span class="sp"></span><button class="btn big-btn" id="fsbtn">VOLLBILD</button><button class="btn big-btn" id="jamclose">ZURÜCK</button></div>
+    <div class="row"><h3 style="margin:0;font-size:18px">DEINE JAMS</h3><span class="sp"></span><a class="btn big-btn" id="apkbtn" href="https://github.com/JoniZibl/JoniZibl.github.io/releases/download/loopjam-latest/LoopJam.apk" target="_blank" rel="noopener" style="text-decoration:none;background:var(--pink);color:var(--paper)">📲 ANDROID-APP</a><button class="btn big-btn" id="fsbtn">VOLLBILD</button><button class="btn big-btn" id="jamclose">ZURÜCK</button></div>
     <div class="row"><input type="text" id="jamname" class="btn" placeholder="Name für diesen Jam" maxlength="40" autocomplete="off"><button class="btn big-btn" id="jamsave">JETZT SPEICHERN</button></div>
     <div id="jamlist"></div>
     <div id="exp">
@@ -538,7 +538,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei. Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-11 g</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-11 i</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -2758,6 +2758,8 @@ renderPads();
   if(tab==='drums'){const t=tracks[S.sel];if(t&&t.kind==='drums'&&t.state!=='empty'&&t.kit!==v){t.kit=v;if(!quiet)toast('Spur '+(S.sel+1)+' spielt jetzt mit '+KITS[v]+'.',1800)}save();renderPads()}return r}}
 // alle Drum-Sounds gleich am Anfang vorbereiten, damit beim Umschalten sofort der richtige Klang kommt
 setTimeout(()=>{for(let i=0;i<8;i++)for(let j=0;j<DLIB[padCat(i)].length;j++)dBuf(i,j)},600);
+
+if(window.Capacitor){const a=$('#apkbtn');if(a)a.remove()}
 </script>
 </body>
 </html>
