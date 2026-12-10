@@ -1,0 +1,32 @@
+# LoopJam – Übergabe für Claude Code
+
+LoopJam ist Jonnys Looper-Musik-App: eine Website für Handys im Querformat, die später eine Handy-App (APK) werden soll.
+Live: https://jonizibl.github.io/loopjam/ (GitHub Pages, Branch `main`, dieser Ordner).
+
+## Arbeitsweise (bitte einhalten)
+- **Jede Änderung direkt veröffentlichen:** committen und auf `main` pushen. GitHub Pages baut dann automatisch, das dauert 1 bis 10 Minuten.
+- **Versionslabel hochzählen** in `index.html` (Suche nach `Version 2026-`), damit Jonny am Handy sieht, ob die neue Version da ist. Das Label steht unter 💾 SPEICHERN.
+- Antworten an Jonny auf Deutsch, kurz und ohne Fachjargon. Er testet am Handy.
+- Vor dem Push testen, zum Beispiel mit Playwright in einem Handy-Viewport (667×375, `is_mobile`, `has_touch`). Touch-Gesten per CDP `Input.dispatchTouchEvent`. JS-Syntax mit `node --check` prüfen.
+
+## Aufbau
+- `index.html`: die ganze App in einer Datei (HTML, CSS und JS, rund 265 KB). Kein Build-Schritt.
+- `samples/`: Instrument-Samples (mp3) aus tonejs-instruments (MIT). Dazu `samples/drums/<kit>/`: Drum-Kits aus Chris Wilsons web-audio-samples (über Tonejs/audio). Die Samples werden bei Bedarf nachgeladen.
+- Design: Schrift Bungee, Palette `#FEF3E2` (paper), `#F4AE52` (bg/orange), `#D4621A` (pink/akzent), `#2A1A0E` (ink). Dicke Konturen, große Tasten, Querformat.
+
+## Wichtige Systeme (Funktionsnamen zum Suchen)
+- **Audio und Timing:** `ensureAudio`, Lookahead-Scheduler `tick()` (25 ms, 0,2 s Vorlauf), `timeOf`/`beatAt`. `outLat()` und `tapLat()` gleichen die Lautsprecher-Latenz bei Live-Noten aus. `swingOf`.
+- **Spuren:** `tracks[]` (`mkTrack`, `wipe`). Arten: voice (Audio-Buffer), synth (Noten-Events `{t,dur,d,o,v}`, Stufen der Tonleiter), drums (`{t,pad,v}`). Signalweg pro Spur: gain → drv → tone → EQ → `buildFx2`-Kette → scg (Sidechain) → pan → master.
+- **Synth-Engine:** `synthOn` mit den Typen smp/syn/fm/org/ks. `PRESETS`, `PGROUPS`, `BASS_SND`, eigene Synths in `S.mySyn`, `glideTo`/Slides.
+- **Effekte pro Spur** (MIXER → FX, `openFxp`): Profi-EQ (`buildPeq`/`peqDraw`, 7 Bänder), Klang/Raum/Pumpen (Sidechain `duck`, Standard: Kick, Stärke 0,55), Retro-Farbe (`buildRetro`/`updRetro`, 7 Module wie RC-20 nachgebaut, 94 Vorlagen `RPRE`), weitere Effekte (`FXK`: Filter-Welle, Gate, Breite, Phaser, Punch, Lo-Fi).
+- **Akkorde:** bekannte Folgen `PL`, Stimmführung `voiceChord`, Farben (7/add9/sus), Grooves inkl. Arpeggios `chArp`, Bass `bassEvents`. ZUFALL würfelt nur Akkorde und Längen, Groove und Bass nur, wenn sie auf ZUFALL stehen.
+- **Spielen:** eine Reihe Kategorie-Knöpfe (`srcList`/`applyVal`): tippen = nächster Sound, hoch/runter wischen = blättern, **ohne Vorhören**. Slide-Modi AUS/AN/IMMER mit Gleitzeit (`SLT`), Live-Arpeggiator (`arpTick`), BEAT-Generator (`BEATS`), MELODIE-Generator (`melEvents`).
+- **SONG-Ansicht** (wie die FL-Studio-Playlist): `S.arr.clips` `{l,s,n,v}`, `renderSong`. Im Song-Modus lässt `tick` nur Noten innerhalb von Bausteinen durch (`sgClipAt`).
+- **Speichern:** `save()` → localStorage `loopjam.v1`. Jams/Export (WAV, ZIP, MIDI) unter 💾.
+- **Piano Roll:** `openRoll`/`renderRoll`. Note antippen = auswählen, nochmal = löschen.
+
+## Offene Punkte
+- **APK:** noch offen, ob in einem neuen Repo oder in diesem gebaut wird (Idee: Capacitor oder TWA).
+- **Splice-Samples dürfen nicht in die öffentliche App** (Splice-Bedingungen verbieten das Weitergeben als Samples). Erlaubt: Jonny lädt sie nur für sich als EIGENE SOUNDS. Alternative: frei lizenzierte Bibliotheken (CC0/MIT), Lizenz vorher prüfen.
+- Bei Retro-Farbe fehlen im Vergleich zu RC-20 v2 noch: Grains/Pitch beim Echo, Varispeed, verschiebbare Module, und Raum/Digital/Verlust laufen noch nicht im Echo mit.
+- Bei verschobenen Slide-Noten in der Piano Roll wandern die Gleit-Ziele nicht mit.
