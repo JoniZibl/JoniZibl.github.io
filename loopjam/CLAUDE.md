@@ -30,7 +30,7 @@ Live: https://jonizibl.github.io/loopjam/ (GitHub Pages, Branch `main`, dieser O
 - Drum-Sammlung `DLIB` (im Browser erzeugt, `dGen`), Kits `GKITS`, Pad-Wahl `S.padOv`; Song-Effekte `SFX`/`fxGen` (Faktor `R`).
 
 ## Offene Punkte
-- **APK:** noch offen, ob in einem neuen Repo oder in diesem gebaut wird (Idee: Capacitor oder TWA).
+- **APK:** wird bei jedem Push auf `main` von GitHub Actions gebaut (`.github/workflows/loopjam-apk.yml`, Capacitor 7, Debug-signiert mit `loopjam/android/loopjam-debug.keystore`, damit Updates über die alte Version installiert werden können). Download: Release `loopjam-latest` → https://github.com/JoniZibl/JoniZibl.github.io/releases/download/loopjam-latest/LoopJam.apk. Icon: `loopjam/android/icon.svg`/`icon.png`. In der App funktioniert Herunterladen (Export) über `<a download>` noch nicht.
 - **Splice-Samples dürfen nicht in die öffentliche App** (Splice-Bedingungen verbieten das Weitergeben als Samples). Erlaubt: Jonny lädt sie nur für sich als EIGENE SOUNDS. Alternative: frei lizenzierte Bibliotheken (CC0/MIT), Lizenz vorher prüfen.
 - Bei Retro-Farbe fehlen im Vergleich zu RC-20 v2 noch: Grains/Pitch beim Echo, Varispeed, verschiebbare Module, und Raum/Digital/Verlust laufen noch nicht im Echo mit.
 - Bei verschobenen Slide-Noten in der Piano Roll wandern die Gleit-Ziele nicht mit.

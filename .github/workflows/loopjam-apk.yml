@@ -42,6 +42,12 @@ jobs:
           npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           npx cap init LoopJam de.jonizibl.loopjam --web-dir www
           npx cap add android
+          mkdir -p assets
+          cp ../loopjam/android/icon.png assets/icon-only.png
+          cp ../loopjam/android/icon.png assets/icon-foreground.png
+          cp ../loopjam/android/icon.png assets/splash.png
+          cp ../loopjam/android/icon.png assets/splash-dark.png
+          npx --yes @capacitor/assets@3 generate --android --iconBackgroundColor '#F4AE52' --splashBackgroundColor '#F4AE52' || echo "Icon-Erzeugung fehlgeschlagen, baue mit Standard-Icon"
 
       - name: Android-Einstellungen (Querformat, Mikrofon, Version)
         run: |
