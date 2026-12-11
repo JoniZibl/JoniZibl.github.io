@@ -246,7 +246,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 /* Kurze Handy-Bildschirme: alles ohne Scrollen sichtbar */
 @media (max-height:400px){.trk{height:50px;padding:3px 6px 9px}.trk .n{font-size:15px}.app{gap:4px}
  .pads{min-height:0;gap:6px}.keys{min-height:0}.pad{font-size:20px;border-radius:12px;box-shadow:0 3px 0 var(--ink)}
- #bassctl{width:104px;grid-template-columns:1fr;gap:4px;align-content:stretch}#bassctl .btn small{font-size:9px}#bassctl .btn{padding:5px 3px;font-size:11px;min-height:0}
+ #bassctl{width:104px;grid-template-columns:1fr;gap:4px;align-content:start}#bassctl .btn small{font-size:9px}#bassctl .btn{padding:5px 3px;font-size:11px;min-height:0}
  #src .srcb{padding:3px 8px!important}.srcb small{font-size:8px}.srcb b,.srcb.on b{font-size:12px}#src .sq{width:34px;height:34px}
  #v-chord{gap:5px}.chslots .btn{font-size:16px;padding:3px 2px}.chpick .btn{height:32px}
  #v-chord select.btn,#v-chord .swsel,#v-chord .row.wrap .btn{padding:6px 5px}#v-chord .row.wrap .big-btn{padding:6px 10px;font-size:12px}#chlenbox .sq{width:30px;height:30px}#chcol{padding:6px 8px}}
@@ -371,6 +371,9 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 #bigpick .bpbox{background:var(--paper);border:3px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 var(--ink);width:min(900px,100%);max-height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;padding:10px}
 #bigpick .bpl{overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;align-content:start}
 #bigpick .bpl .btn{font-size:12px;padding:10px 6px;min-height:42px}#bigpick .bpl .btn.on{background:var(--pink);color:var(--paper)}#bigpick h4{grid-column:1/-1;margin:6px 0 0;font-family:var(--disp);font-size:12px;opacity:.7}
+#bassctl{align-content:start!important;grid-auto-rows:max-content}#bassctl>.btn{max-height:64px;min-height:46px}
+@media (max-height:400px){#bassctl>.btn{min-height:38px}#src .srcb{max-width:84px}#src .srcb.on{max-width:118px}}
+#octrow{position:sticky;right:0;z-index:2;background:var(--paper);padding-left:6px;box-shadow:-8px 0 8px -4px var(--paper)}
 #fxpRnd,.rndo{background:var(--pink)!important;color:var(--paper)!important}
 #fxrail{position:fixed;right:max(2px,env(safe-area-inset-right));top:50px;bottom:8px;width:26px;z-index:8;border-radius:13px;background:rgba(0,0,0,.08);touch-action:none}
 #fxrail i{position:absolute;left:2px;right:2px;min-height:44px;border-radius:11px;background:var(--ink);opacity:.75}
@@ -557,7 +560,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei. Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-11 p · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-11 q · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -2824,7 +2827,7 @@ document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hid
  K.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;const st=Math.trunc((d.x-e.clientX)/d.w);if(!st)return;const nk=Math.max(-14,Math.min(14,(S.kOff||0)+st));if(nk!==(S.kOff||0)){S.kOff=nk;renderKeys()}d.x-=st*d.w});
  const up=()=>{if(d){d=null;save()}};K.addEventListener('pointerup',up);K.addEventListener('pointercancel',up)}
 /* TASTEN/PADS-Knopf rechts oben über dem Klavier */
-{const b=$('#bassView'),o=$('#octrow');o.parentNode.insertBefore(b,o);b.classList.add('kvb');}
+{const b=$('#bassView'),o=$('#octrow');o.prepend(b);b.classList.add('kvb');}
 
 /* Lange auf INSTRUMENT/SYNTH/BASS/DRUMS/STIMME drücken: große Auswahl mit allen Sounds */
 {const bp=el('div');bp.id='bigpick';bp.hidden=true;bp.innerHTML='<div class="bpbox"><div class="row"><b class="ovT" id="bpT"></b><span class="sp"></span><button class="btn big-btn" id="bpX">FERTIG</button></div><div class="bpl" id="bpL"></div></div>';document.body.append(bp);
