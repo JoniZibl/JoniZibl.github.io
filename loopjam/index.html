@@ -553,7 +553,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei. Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-11 j · Instrumente teils aus FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-11 k · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -570,18 +570,18 @@ const NOTES=['C','C#','D','D#','E','F','F#','G','G#','A','B','H']; // deutsche S
 const SCALES={dur:[0,2,4,5,7,9,11],moll:[0,2,3,5,7,8,10]};
 // Klangfarben. type smp = echte Aufnahmen (layers legt weitere Aufnahmen dazu), syn = Synth-Engine, rv = Raumanteil
 const PRESETS={
-  PIANO:{v:2,type:'smp',set:'piano',cut:9000,atk:.002,rel:.3,oct:0,rv:.25,fb:{wave:'sawtooth',cut:1500,fenv:4,ftc:.25,dec:1.6,sus:.04,fat:3}},
+  PIANO:{v:3,type:'smp',set:'grand',cut:14000,atk:.001,rel:.9,oct:0,rv:.25,fb:{wave:'sawtooth',cut:1500,fenv:4,ftc:.25,dec:1.6,sus:.04,fat:3}},
   'E-PIANO':{v:3,type:'smp',set:'epiano',cut:9000,atk:.002,rel:.35,oct:0,rv:.3},
   'E-PIANO FM':{v:2,type:'fm',ratio:1,idx:1.6,mdec:.35,wave:'sine',cut:6000,atk:.003,dec:1.8,sus:.08,rel:.35,fat:0,oct:0,rv:.25},
   GITARRE:{v:2,type:'smp',set:'guitar',cut:9000,atk:.002,rel:.3,oct:-1,rv:.2,fb:{type:'ks',cut:4500}},
   GEIGE:{v:2,type:'smp',set:'violin',sust:1,cut:10000,atk:.04,rel:.35,oct:0,rv:.45},
-  CELLO:{v:2,type:'smp',set:'cello',sust:1,cut:9000,atk:.04,rel:.4,oct:-1,rv:.4},
-  STREICHER:{v:2,type:'smp',set:'violin',sust:1,layers:[{set:'violin',det:-9,g:.55,pan:-.6},{set:'cello',tr:-12,g:.6,pan:.5}],cut:9000,atk:.09,rel:.6,oct:0,rv:.6},
-  'FLÖTE':{v:2,type:'smp',set:'flute',sust:1,cut:10000,atk:.03,rel:.3,oct:0,rv:.4},
-  HORN:{v:2,type:'smp',set:'horn',sust:1,cut:8000,atk:.04,rel:.4,oct:-1,rv:.5},
-  TROMPETE:{v:2,type:'smp',set:'trumpet',sust:1,cut:10000,atk:.01,rel:.25,oct:0,rv:.35},
+  CELLO:{v:3,type:'smp',set:'vcs',sust:1,cut:12000,atk:.05,rel:.5,oct:-1,rv:.4},
+  STREICHER:{v:3,type:'smp',set:'vlns',sust:1,layers:[{set:'vla',g:.6,pan:-.5},{set:'vcs',tr:-12,g:.65,pan:.5}],cut:12000,atk:.1,rel:.7,oct:0,rv:.6},
+  'FLÖTE':{v:3,type:'smp',set:'flt',sust:1,cut:10000,atk:.03,rel:.3,oct:0,rv:.4},
+  HORN:{v:3,type:'smp',set:'fhorn',sust:1,cut:8000,atk:.04,rel:.4,oct:-1,rv:.5},
+  TROMPETE:{v:3,type:'smp',set:'trp',sust:1,cut:10000,atk:.01,rel:.25,oct:0,rv:.35},
   SAXOPHON:{v:2,type:'smp',set:'sax',sust:1,cut:10000,atk:.01,rel:.25,oct:0,rv:.3},
-  HARFE:{v:2,type:'smp',set:'harp',cut:10000,atk:.002,rel:.5,oct:0,rv:.5},
+  HARFE:{v:3,type:'smp',set:'harp2',cut:12000,atk:.001,rel:1.2,oct:0,rv:.5},
   ORGEL:{v:3,type:'smp',set:'organ',sust:1,cut:8000,atk:.01,rel:.15,oct:0,rv:.3},
   'ORGEL SYNTH':{v:2,type:'org',wave:'sine',cut:6000,atk:.01,rel:.06,fat:0,oct:0,rv:.3},
   EPISCH:{v:2,type:'smp',set:'violin',sust:1,layers:[{set:'cello',tr:-12,g:.85,pan:-.4},{set:'horn',tr:-12,g:.55,pan:.4},{set:'violin',det:8,g:.45,pan:.7}],cut:8000,atk:.12,rel:.9,oct:0,rv:.8},
@@ -597,15 +597,23 @@ const PRESETS={
   ACID:{v:2,type:'syn',w1:'saw',w2:'sq',semi:0,mix:0,uni:1,det:0,wid:0,sub:0,noi:0,ft:'lowpass',cut:380,res:14,fenv:.9,fdec:.2,atk:.003,dec:.3,sus:.6,rel:.12,lt:'filter',lr:.1,ld:0,drv:.6,rv:.15,oct:-1},
   GLOCKE:{v:2,type:'fm',ratio:3.5,idx:3,mdec:.5,wave:'sine',cut:8000,atk:.002,dec:1.4,sus:0,rel:.9,fat:0,oct:1,rv:.55},
   'SYNTH-BASS':{v:2,type:'syn',w1:'saw',w2:'sq',semi:-12,mix:.3,uni:2,det:6,wid:0,sub:.6,noi:0,ft:'lowpass',cut:520,res:3,fenv:.5,fdec:.2,atk:.004,dec:.3,sus:.7,rel:.12,lt:'pitch',lr:5,ld:0,drv:.25,rv:.05,oct:-2},
+  KLAVIER:{v:3,type:'smp',set:'uprt',cut:12000,atk:.001,rel:.8,oct:0,rv:.3},
+  VIOLINEN:{v:3,type:'smp',set:'vlns',sust:1,cut:12000,atk:.06,rel:.5,oct:0,rv:.45},
+  BRATSCHE:{v:3,type:'smp',set:'vla',sust:1,cut:12000,atk:.05,rel:.5,oct:0,rv:.4},
+  PIZZICATO:{v:3,type:'smp',set:'vlnpz',cut:12000,atk:.001,rel:.5,oct:0,rv:.4},
+  KONTRABASS:{v:3,type:'smp',set:'cbpz',cut:9000,atk:.001,rel:.6,oct:-2,rv:.25},
+  KLARINETTE:{v:3,type:'smp',set:'clar',sust:1,cut:12000,atk:.03,rel:.3,oct:0,rv:.35},
+  OBOE:{v:3,type:'smp',set:'oboe',sust:1,cut:12000,atk:.03,rel:.3,oct:0,rv:.35},
+  POSAUNE:{v:3,type:'smp',set:'trb',sust:1,cut:10000,atk:.04,rel:.4,oct:-1,rv:.45},
   VIBES:{v:3,type:'smp',set:'vibes',cut:10000,atk:.002,rel:.8,oct:0,rv:.4},
-  MARIMBA:{v:3,type:'smp',set:'marimba',cut:10000,atk:.002,rel:.4,oct:0,rv:.3},
+  MARIMBA:{v:4,type:'smp',set:'mrmb',cut:12000,atk:.001,rel:.8,oct:0,rv:.3},
   'NYLON-GITARRE':{v:3,type:'smp',set:'nylon',cut:9000,atk:.002,rel:.4,oct:-1,rv:.3},
   SPIELUHR:{v:3,type:'smp',set:'musicbox',cut:11000,atk:.002,rel:.9,oct:1,rv:.5},
   'STREICHER WARM':{v:3,type:'smp',set:'strings',sust:1,cut:9000,atk:.15,rel:.7,oct:0,rv:.55},
   KEYS:{wave:'triangle',cut:5000,atk:.005,rel:.5,fat:4,oct:0}};
-const PGROUPS=[['ECHT',['PIANO','E-PIANO','GITARRE','GEIGE','CELLO','STREICHER','FLÖTE','HORN','TROMPETE','SAXOPHON','HARFE','ORGEL','VIBES','MARIMBA','NYLON-GITARRE','SPIELUHR','STREICHER WARM']],
+const PGROUPS=[['ECHT',['PIANO','KLAVIER','E-PIANO','GITARRE','NYLON-GITARRE','STREICHER','VIOLINEN','GEIGE','BRATSCHE','CELLO','KONTRABASS','PIZZICATO','HARFE','FLÖTE','KLARINETTE','OBOE','HORN','TROMPETE','POSAUNE','SAXOPHON','ORGEL','VIBES','MARIMBA','SPIELUHR','STREICHER WARM']],
   ['EPISCH',['EPISCH','BLECH','CHOR','SYNTH-CHOR','EPIC PAD','WARM PAD','DARK PAD']],['SYNTH',['SUPERSAW','LEAD','PLUCK','ACID','GLOCKE','SYNTH-BASS','E-PIANO FM','ORGEL SYNTH']]];
-const SMAN={"epiano":[36,40,44,48,52,56,60,64,68,72,76,80,84],"vibes":[36,40,44,48,52,56,60,64,68,72,76,80,84],"marimba":[36,40,44,48,52,56,60,64,68,72,76,80,84],"strings":[36,40,44,48,52,56,60,64,68,72,76,80,84],"choir":[36,40,44,48,52,56,60,64,68,72,76,80,84],"organ":[36,40,44,48,52,56,60,64,68,72,76,80,84],"nylon":[36,40,44,48,52,56,60,64,68,72,76,80,84],"musicbox":[36,40,44,48,52,56,60,64,68,72,76,80,84],"violin":[55,57,60,64,67,69,72,76,79,81,84,88,91,93,96],"cello":[36,40,43,48,52,55,60,64,67,72],"flute":[60,64,69,72,76,81,84,88,93,96],"horn":[33,36,39,43,50,53,57,60,74,77],"trumpet":[48,53,57,58,63,65,67,74,77,81,84],"harp":[28,31,38,45,48,52,55,59,62,65,69,72,76,79,83,86,89],"sax":[49,52,55,58,61,64,67,70,73,76,79],"piano":[36,40,44,48,52,56,60,64,68,72,76,80,84],"guitar":[40,44,48,52,56,60,64,68,72],"bass":[28,31,34,37,40,43,46,49,52]};
+const SMAN={"cbpz":[34, 36, 38, 40, 42, 44, 49, 52, 56, 59],"clar":[50, 53, 58, 62, 65, 70, 74, 77, 82, 86, 90],"fhorn":[46, 50, 53, 57, 60, 74, 77],"flt":[60, 64, 69, 72, 76, 81, 84, 88, 93, 96],"mrmb":[48, 55, 59, 65, 72, 79, 83, 89, 96],"oboe":[58, 62, 65, 70, 74, 77, 82, 86, 89],"trb":[46, 50, 53, 60, 63, 65],"trp":[53, 57, 60, 63, 65, 67, 70, 74, 77, 81, 84],"vcs":[47, 50, 53, 57, 60, 64, 67, 71, 74, 77],"vla":[48, 50, 52, 55, 59, 62, 65, 69, 72, 76, 79, 83, 86],"vlnpz":[55, 57, 59, 62, 66, 69, 72, 76, 79, 83, 86],"vlns":[55, 57, 59, 62, 66, 69, 72, 76, 79, 83, 86],"harp2":[35, 38, 41, 45, 48, 52, 55, 59, 62, 65, 69, 72, 76, 79, 83, 86, 89, 93, 95],"uprt":[33, 37, 41, 45, 49, 53, 57, 61, 65, 69, 73, 77, 81, 85, 89, 93],"grand":[33, 36, 39, 42, 45, 48, 51, 54, 57, 60, 63, 66, 69, 72, 75, 78, 81, 84, 87, 90, 93, 96],"epiano":[36,40,44,48,52,56,60,64,68,72,76,80,84],"vibes":[36,40,44,48,52,56,60,64,68,72,76,80,84],"marimba":[36,40,44,48,52,56,60,64,68,72,76,80,84],"strings":[36,40,44,48,52,56,60,64,68,72,76,80,84],"choir":[36,40,44,48,52,56,60,64,68,72,76,80,84],"organ":[36,40,44,48,52,56,60,64,68,72,76,80,84],"nylon":[36,40,44,48,52,56,60,64,68,72,76,80,84],"musicbox":[36,40,44,48,52,56,60,64,68,72,76,80,84],"violin":[55,57,60,64,67,69,72,76,79,81,84,88,91,93,96],"cello":[36,40,43,48,52,55,60,64,67,72],"flute":[60,64,69,72,76,81,84,88,93,96],"horn":[33,36,39,43,50,53,57,60,74,77],"trumpet":[48,53,57,58,63,65,67,74,77,81,84],"harp":[28,31,38,45,48,52,55,59,62,65,69,72,76,79,83,86,89],"sax":[49,52,55,58,61,64,67,70,73,76,79],"piano":[36,40,44,48,52,56,60,64,68,72,76,80,84],"guitar":[40,44,48,52,56,60,64,68,72],"bass":[28,31,34,37,40,43,46,49,52]};
 const KITS={synth:'KLASSIK',akustik:'AKUSTIK',hiphop:'HIP-HOP','80er':'80ER',vintage:'VINTAGE',techno:'TECHNO',elektro:'ELEKTRO',lofi:'LO-FI'};
 const BASS_SND={
   'E-BASS':{type:'smp',set:'bass',wave:'sine',cut:6000,atk:.002,rel:.2,fat:0,oct:0,fb:{type:'ks',cut:2500}},
