@@ -242,6 +242,16 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 .tsl{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
 .tsl .sl{grid-template-columns:50px 1fr}
 .tsl select.btn,.tsl .swsel{font-size:11px;padding:9px 4px;min-width:0}
+
+/* Kurze Handy-Bildschirme: alles ohne Scrollen sichtbar */
+@media (max-height:400px){.trk{height:50px;padding:3px 6px 9px}.trk .n{font-size:15px}.app{gap:4px}
+ .pads{min-height:0;gap:6px}.keys{min-height:0}.pad{font-size:20px;border-radius:12px;box-shadow:0 3px 0 var(--ink)}
+ #bassctl{width:104px;grid-template-columns:1fr;gap:4px;align-content:stretch}#bassctl .btn small{font-size:9px}#bassctl .btn{padding:5px 3px;font-size:11px;min-height:0}
+ #src .srcb{padding:3px 8px!important}.srcb small{font-size:8px}.srcb b,.srcb.on b{font-size:12px}#src .sq{width:34px;height:34px}
+ #v-chord{gap:5px}.chslots .btn{font-size:16px;padding:3px 2px}.chpick .btn{height:32px}
+ #v-chord select.btn,#v-chord .swsel,#v-chord .row.wrap .btn{padding:6px 5px}#v-chord .row.wrap .big-btn{padding:6px 10px;font-size:12px}#chlenbox .sq{width:30px;height:30px}#chcol{padding:6px 8px}}
+@media (max-height:400px){#addtrk{height:50px;align-self:start}}
+@media (max-height:340px){#addtrk{height:42px}#v-chord .row.wrap{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#v-chord .row.wrap>*{flex:none}.trk{height:42px}.trk small,.trk .s{display:none}.chslots .btn small{display:none}}
 </style>
 <main class="work">
   <nav class="rail" id="tabs" aria-label="Bereiche"><button class="btn on" data-v="play">SPIELEN</button><button class="btn" data-v="chord">AKKORDE</button><button class="btn" data-v="track">SPUR</button><button class="btn" data-v="mix">MIXER</button><button class="btn" data-v="song">SONG</button></nav>
@@ -356,6 +366,11 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 </div>
 
 <style>
+#src .kvb{flex:none;font-size:11px;padding:6px 8px;margin-right:4px}
+#fxpRnd,.rndo{background:var(--pink)!important;color:var(--paper)!important}
+#fxrail{position:fixed;right:max(2px,env(safe-area-inset-right));top:50px;bottom:8px;width:26px;z-index:8;border-radius:13px;background:rgba(0,0,0,.08);touch-action:none}
+#fxrail i{position:absolute;left:2px;right:2px;min-height:44px;border-radius:11px;background:var(--ink);opacity:.75}
+#fxp.hasrail{padding-right:max(34px,env(safe-area-inset-right))}
 #fxp{position:fixed;inset:0;z-index:7;background:var(--paper);display:grid;align-content:start;overflow-y:auto;gap:7px;padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
 #fxp[hidden]{display:none}
 #intro{position:fixed;inset:0;z-index:9;background:rgba(42,26,14,.55);display:grid;place-items:center;padding:12px}#intro[hidden]{display:none}
@@ -538,7 +553,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei. Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-11 i</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-11 j · Instrumente teils aus FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -554,7 +569,8 @@ const SCALES={dur:[0,2,4,5,7,9,11],moll:[0,2,3,5,7,8,10]};
 // Klangfarben. type smp = echte Aufnahmen (layers legt weitere Aufnahmen dazu), syn = Synth-Engine, rv = Raumanteil
 const PRESETS={
   PIANO:{v:2,type:'smp',set:'piano',cut:9000,atk:.002,rel:.3,oct:0,rv:.25,fb:{wave:'sawtooth',cut:1500,fenv:4,ftc:.25,dec:1.6,sus:.04,fat:3}},
-  'E-PIANO':{v:2,type:'fm',ratio:1,idx:1.6,mdec:.35,wave:'sine',cut:6000,atk:.003,dec:1.8,sus:.08,rel:.35,fat:0,oct:0,rv:.25},
+  'E-PIANO':{v:3,type:'smp',set:'epiano',cut:9000,atk:.002,rel:.35,oct:0,rv:.3},
+  'E-PIANO FM':{v:2,type:'fm',ratio:1,idx:1.6,mdec:.35,wave:'sine',cut:6000,atk:.003,dec:1.8,sus:.08,rel:.35,fat:0,oct:0,rv:.25},
   GITARRE:{v:2,type:'smp',set:'guitar',cut:9000,atk:.002,rel:.3,oct:-1,rv:.2,fb:{type:'ks',cut:4500}},
   GEIGE:{v:2,type:'smp',set:'violin',sust:1,cut:10000,atk:.04,rel:.35,oct:0,rv:.45},
   CELLO:{v:2,type:'smp',set:'cello',sust:1,cut:9000,atk:.04,rel:.4,oct:-1,rv:.4},
@@ -564,10 +580,12 @@ const PRESETS={
   TROMPETE:{v:2,type:'smp',set:'trumpet',sust:1,cut:10000,atk:.01,rel:.25,oct:0,rv:.35},
   SAXOPHON:{v:2,type:'smp',set:'sax',sust:1,cut:10000,atk:.01,rel:.25,oct:0,rv:.3},
   HARFE:{v:2,type:'smp',set:'harp',cut:10000,atk:.002,rel:.5,oct:0,rv:.5},
-  ORGEL:{v:2,type:'org',wave:'sine',cut:6000,atk:.01,rel:.06,fat:0,oct:0,rv:.3},
+  ORGEL:{v:3,type:'smp',set:'organ',sust:1,cut:8000,atk:.01,rel:.15,oct:0,rv:.3},
+  'ORGEL SYNTH':{v:2,type:'org',wave:'sine',cut:6000,atk:.01,rel:.06,fat:0,oct:0,rv:.3},
   EPISCH:{v:2,type:'smp',set:'violin',sust:1,layers:[{set:'cello',tr:-12,g:.85,pan:-.4},{set:'horn',tr:-12,g:.55,pan:.4},{set:'violin',det:8,g:.45,pan:.7}],cut:8000,atk:.12,rel:.9,oct:0,rv:.8},
   BLECH:{v:2,type:'smp',set:'horn',sust:1,layers:[{set:'horn',tr:-12,g:.7,pan:-.5},{set:'trumpet',g:.4,pan:.5}],cut:7000,atk:.03,rel:.5,oct:0,rv:.65},
-  CHOR:{v:2,type:'syn',w1:'saw',w2:'saw',semi:0,mix:.5,uni:5,det:14,wid:.9,sub:0,noi:.04,ft:'lowpass',cut:5000,res:.7,fenv:0,fdec:.5,atk:.45,dec:1,sus:.9,rel:1.2,lt:'pitch',lr:5,ld:.12,drv:0,vow:1,rv:.75,oct:0},
+  CHOR:{v:3,type:'smp',set:'choir',sust:1,cut:9000,atk:.12,rel:.8,oct:0,rv:.6},
+  'SYNTH-CHOR':{v:2,type:'syn',w1:'saw',w2:'saw',semi:0,mix:.5,uni:5,det:14,wid:.9,sub:0,noi:.04,ft:'lowpass',cut:5000,res:.7,fenv:0,fdec:.5,atk:.45,dec:1,sus:.9,rel:1.2,lt:'pitch',lr:5,ld:.12,drv:0,vow:1,rv:.75,oct:0},
   'EPIC PAD':{v:2,type:'syn',w1:'saw',w2:'saw',semi:7,mix:.3,uni:7,det:22,wid:1,sub:.2,noi:0,ft:'lowpass',cut:1400,res:2,fenv:.35,fdec:2.5,atk:1.2,dec:2,sus:.9,rel:2.5,lt:'filter',lr:.2,ld:.35,drv:0,rv:.85,oct:0},
   'WARM PAD':{v:2,type:'syn',w1:'tri',w2:'saw',semi:-12,mix:.35,uni:4,det:10,wid:.7,sub:.3,noi:0,ft:'lowpass',cut:1800,res:.7,fenv:0,fdec:1,atk:.7,dec:1,sus:1,rel:1.8,lt:'amp',lr:.3,ld:.1,drv:0,rv:.65,oct:0},
   'DARK PAD':{v:2,type:'syn',w1:'sq',w2:'saw',semi:-12,mix:.5,uni:5,det:15,wid:.9,sub:.25,noi:.03,ft:'lowpass',cut:650,res:4,fenv:.2,fdec:3,atk:1.5,dec:2,sus:.9,rel:3,lt:'filter',lr:.15,ld:.5,drv:.15,rv:.8,oct:-1},
@@ -577,10 +595,15 @@ const PRESETS={
   ACID:{v:2,type:'syn',w1:'saw',w2:'sq',semi:0,mix:0,uni:1,det:0,wid:0,sub:0,noi:0,ft:'lowpass',cut:380,res:14,fenv:.9,fdec:.2,atk:.003,dec:.3,sus:.6,rel:.12,lt:'filter',lr:.1,ld:0,drv:.6,rv:.15,oct:-1},
   GLOCKE:{v:2,type:'fm',ratio:3.5,idx:3,mdec:.5,wave:'sine',cut:8000,atk:.002,dec:1.4,sus:0,rel:.9,fat:0,oct:1,rv:.55},
   'SYNTH-BASS':{v:2,type:'syn',w1:'saw',w2:'sq',semi:-12,mix:.3,uni:2,det:6,wid:0,sub:.6,noi:0,ft:'lowpass',cut:520,res:3,fenv:.5,fdec:.2,atk:.004,dec:.3,sus:.7,rel:.12,lt:'pitch',lr:5,ld:0,drv:.25,rv:.05,oct:-2},
+  VIBES:{v:3,type:'smp',set:'vibes',cut:10000,atk:.002,rel:.8,oct:0,rv:.4},
+  MARIMBA:{v:3,type:'smp',set:'marimba',cut:10000,atk:.002,rel:.4,oct:0,rv:.3},
+  'NYLON-GITARRE':{v:3,type:'smp',set:'nylon',cut:9000,atk:.002,rel:.4,oct:-1,rv:.3},
+  SPIELUHR:{v:3,type:'smp',set:'musicbox',cut:11000,atk:.002,rel:.9,oct:1,rv:.5},
+  'STREICHER WARM':{v:3,type:'smp',set:'strings',sust:1,cut:9000,atk:.15,rel:.7,oct:0,rv:.55},
   KEYS:{wave:'triangle',cut:5000,atk:.005,rel:.5,fat:4,oct:0}};
-const PGROUPS=[['ECHT',['PIANO','E-PIANO','GITARRE','GEIGE','CELLO','STREICHER','FLÖTE','HORN','TROMPETE','SAXOPHON','HARFE','ORGEL']],
-  ['EPISCH',['EPISCH','BLECH','CHOR','EPIC PAD','WARM PAD','DARK PAD']],['SYNTH',['SUPERSAW','LEAD','PLUCK','ACID','GLOCKE','SYNTH-BASS']]];
-const SMAN={"violin":[55,57,60,64,67,69,72,76,79,81,84,88,91,93,96],"cello":[36,40,43,48,52,55,60,64,67,72],"flute":[60,64,69,72,76,81,84,88,93,96],"horn":[33,36,39,43,50,53,57,60,74,77],"trumpet":[48,53,57,58,63,65,67,74,77,81,84],"harp":[28,31,38,45,48,52,55,59,62,65,69,72,76,79,83,86,89],"sax":[49,52,55,58,61,64,67,70,73,76,79],"piano":[36,40,44,48,52,56,60,64,68,72,76,80,84],"guitar":[40,44,48,52,56,60,64,68,72],"bass":[28,31,34,37,40,43,46,49,52]};
+const PGROUPS=[['ECHT',['PIANO','E-PIANO','GITARRE','GEIGE','CELLO','STREICHER','FLÖTE','HORN','TROMPETE','SAXOPHON','HARFE','ORGEL','VIBES','MARIMBA','NYLON-GITARRE','SPIELUHR','STREICHER WARM']],
+  ['EPISCH',['EPISCH','BLECH','CHOR','SYNTH-CHOR','EPIC PAD','WARM PAD','DARK PAD']],['SYNTH',['SUPERSAW','LEAD','PLUCK','ACID','GLOCKE','SYNTH-BASS','E-PIANO FM','ORGEL SYNTH']]];
+const SMAN={"epiano":[36,40,44,48,52,56,60,64,68,72,76,80,84],"vibes":[36,40,44,48,52,56,60,64,68,72,76,80,84],"marimba":[36,40,44,48,52,56,60,64,68,72,76,80,84],"strings":[36,40,44,48,52,56,60,64,68,72,76,80,84],"choir":[36,40,44,48,52,56,60,64,68,72,76,80,84],"organ":[36,40,44,48,52,56,60,64,68,72,76,80,84],"nylon":[36,40,44,48,52,56,60,64,68,72,76,80,84],"musicbox":[36,40,44,48,52,56,60,64,68,72,76,80,84],"violin":[55,57,60,64,67,69,72,76,79,81,84,88,91,93,96],"cello":[36,40,43,48,52,55,60,64,67,72],"flute":[60,64,69,72,76,81,84,88,93,96],"horn":[33,36,39,43,50,53,57,60,74,77],"trumpet":[48,53,57,58,63,65,67,74,77,81,84],"harp":[28,31,38,45,48,52,55,59,62,65,69,72,76,79,83,86,89],"sax":[49,52,55,58,61,64,67,70,73,76,79],"piano":[36,40,44,48,52,56,60,64,68,72,76,80,84],"guitar":[40,44,48,52,56,60,64,68,72],"bass":[28,31,34,37,40,43,46,49,52]};
 const KITS={synth:'KLASSIK',akustik:'AKUSTIK',hiphop:'HIP-HOP','80er':'80ER',vintage:'VINTAGE',techno:'TECHNO',elektro:'ELEKTRO',lofi:'LO-FI'};
 const BASS_SND={
   'E-BASS':{type:'smp',set:'bass',wave:'sine',cut:6000,atk:.002,rel:.2,fat:0,oct:0,fb:{type:'ks',cut:2500}},
@@ -621,7 +644,7 @@ const VPRE={'TROCKEN':{},'NATUR':{comp:{amt:.35},rev:{mix:.12,size:.3}},
   'TELEFON':{tele:{amt:1},sat:{amt:.4},comp:{amt:.6}},
   'TIEFE STIMME':{oct:{mix:.7,div:.5},comp:{amt:.5},sat:{amt:.2},rev:{mix:.1,size:.3}}};
 
-const S={bpm:100,root:0,scale:'dur',bars:2,click:true,quant:true,source:'synth',synCat:'inst',mySyn:[],catSnd:{inst:'PIANO',syn:'SUPERSAW',vs:'SUPERSAW'},vmode:'voice',oct:4,sel:0,passes:1,fxPre:null,bass:{snd:'E-BASS',view:'str',oct:1},synView:'pads',slide:false,kit:'akustik',monitor:true,aec:true,swing:0,tapMs:0,audio:'fast',np:1,part:0,song:[],songOn:false,playMode:'loop',arr:{clips:[],loop:true},latMs:0,latAuto:null,ch:{prog:[0,4,5,3],x:[9,0,7,9],name:'Pop-Hymne',song:'Let It Be · With or Without You',inst:'PIANO',pat:'rnd',sel:0,bass:'off',bl:[],rl:[],len:null},
+const S={bpm:100,root:0,scale:'dur',bars:2,click:true,quant:true,source:'synth',synView:'keys',kOff:0,synCat:'inst',mySyn:[],catSnd:{inst:'PIANO',syn:'SUPERSAW',vs:'SUPERSAW'},vmode:'voice',oct:4,sel:0,passes:1,fxPre:null,bass:{snd:'E-BASS',view:'str',oct:1},synView:'keys',slide:false,kit:'akustik',monitor:true,aec:true,swing:0,tapMs:0,audio:'fast',np:1,part:0,song:[],songOn:false,playMode:'loop',arr:{clips:[],loop:true},latMs:0,latAuto:null,ch:{prog:[0,4,5,3],x:[9,0,7,9],name:'Pop-Hymne',song:'Let It Be · With or Without You',inst:'PIANO',pat:'rnd',sel:0,bass:'off',bl:[],rl:[],len:null},
   synth:{...PRESETS.PIANO,name:'PIANO'},
   fx:{tune:{on:false,amt:.7},eq:{on:false,lo:0,mid:0,hi:0},comp:{on:false,amt:.5},sat:{on:false,amt:.3},echo:{on:false,mix:.3,fb:.4,div:.75},rev:{on:true,mix:.25,size:.5},dbl:{on:false,mix:.5},enh:{on:false,amt:.5},oct:{on:false,mix:.5,div:.5},tele:{on:false,amt:1}}};
 const PN='ABCD';let partQ=null,partTo=null;
@@ -1250,8 +1273,9 @@ function renderKeys(){
   const mk=(m,cls)=>{const pc=((m-S.root)%12+12)%12,d=sc.indexOf(pc),b=el('button',cls+(d<0?' off':d===0?' root':''));b.textContent=NOTES[m%12];b.setAttribute('aria-label',NOTES[m%12]+(d<0?', nicht in der Tonart':''));
     if(d>=0)playable(b,'key'+m,{d,o:Math.floor((m-S.root)/12)-1});
     b.addEventListener('contextmenu',e=>e.preventDefault());return b};
-  for(let i=0;i<n;i++){const m=base+12*Math.floor(i/7)+W[i%7];K.append(mk(m,'wk'))}
-  for(let i=0;i<n-1;i++){if([0,1,3,4,5].includes(i%7)){const m=base+12*Math.floor(i/7)+W[i%7]+1,b=mk(m,'bk'),bw=62/n;b.style.width=bw+'%';b.style.left=((i+1)*100/n-bw/2)+'%';K.append(b)}}
+  const ko=S.kOff||0,g7=i=>((i+ko)%7+7)%7,go=i=>Math.floor((i+ko)/7);
+  for(let i=0;i<n;i++){const m=base+12*go(i)+W[g7(i)];K.append(mk(m,'wk'))}
+  for(let i=0;i<n-1;i++){if([0,1,3,4,5].includes(g7(i))){const m=base+12*go(i)+W[g7(i)]+1,b=mk(m,'bk'),bw=62/n;b.style.width=bw+'%';b.style.left=((i+1)*100/n-bw/2)+'%';K.append(b)}}
 }
 function renderFret(){ // Bassgitarre: vier Saiten G D A E, leere Saite plus sieben Bünde; nur Töne der Tonart sind spielbar
   const F=$('#fb'),sc=SCALES[S.scale];F.innerHTML='';
@@ -1318,7 +1342,7 @@ function renderPlay(){
   $('#fb').hidden=!(bs&&!bk);if(bs&&!bk)renderFret();const dr=S.source==='drums';$('#bassctl').hidden=!(bs||sy||dr||S.source==='piano');{const k=$('#kitSel-sw'),g=$('#beatSel-sw');if(k)k.hidden=!dr;if(g)g.hidden=!dr;$('#beatBtn').hidden=!dr}$('#kitSel').value=S.kit;$('#slideBtn').hidden=dr;$('#bassSnd').value=S.bass.snd;$('#synSnd').value=PRESETS[S.synth.name]?S.synth.name:'EIGENER';
   {const a=$('#bassSnd-sw'),c=$('#synSnd-sw');if(a)a.hidden=!bs;if(c)c.hidden=!sy;$('#melBtn').hidden=!sy;$('#arpBtn').hidden=dr}
   {const b=$('#arpBtn'),m=S.arp||0,rl=(ARPR.find(x=>x[0]===S.arpR)||ARPR[1])[1];b.innerHTML='ARP '+ARPM[m]+(m?'<small>'+rl+' ↔</small>':'');b.classList.toggle('on',!!m);b.setAttribute('aria-label','Arpeggiator '+ARPM[m]+(m?', '+rl+'. Gedrückt halten und seitlich wischen ändert den Notenwert':''))}
-  $('#bassView').hidden=S.source==='piano'||dr;$('#bassView').textContent=bs?(bk?'SAITEN ZEIGEN':'TASTEN ZEIGEN'):(sk?'PADS ZEIGEN':'TASTEN ZEIGEN');
+  $('#bassView').hidden=S.source==='piano'||dr;$('#bassView').textContent=bs?(bk?'SAITEN':'TASTEN'):(sk?'PADS':'TASTEN');
   {const b=$('#slideBtn'),m=+S.slide||0,tl=(SLT.find(x=>x[0]===(S.slideT||0))||SLT[0])[1];b.innerHTML='SLIDE '+['AUS','AN','IMMER'][m]+(m?'<small>'+tl+' ↔</small>':'');b.classList.toggle('on',!!m);b.setAttribute('aria-label','Slide '+['aus','an','immer'][m]+(m?', Gleitzeit '+tl+'. Gedrückt halten und seitlich wischen ändert die Gleitzeit':''))}
   $('#voicev').hidden=!v;$('#octrow').style.visibility=S.source==='drums'||S.source==='voice'||(bs&&!bk)?'hidden':'visible';
   $('#monitor').classList.toggle('on',S.monitor);{const a=$('#aecBtn');a.classList.toggle('on',S.aec);a.setAttribute('aria-pressed',S.aec);a.textContent='ECHO-SCHUTZ '+(S.aec?'AN':'AUS')}$('#monitor').textContent='MICH HÖREN: '+(S.monitor?'AN':'AUS');$('#monitor').hidden=S.source==='vnote';$('#lat').value=S.latMs;$('#latv').textContent=latLabel();
@@ -2204,7 +2228,7 @@ function renderRetro(t){const rt=t.fx.rt||{},on=!!rt.on,box=$('#rtbox');box.inne
   // Vorlagen: erst Kategorie, dann Vorlage
   const cats=el('div','rtp');RCATS.forEach(c=>{const b=el('button','btn rtc'+(c===rtCat?' on':''),c);b.onclick=()=>{rtCat=c;renderFxp()};cats.append(b)});
   const pr=el('div','rtp');RPRE.filter(p=>p[0]===rtCat).forEach(([,n,o])=>{const b=el('button','btn'+(rt.pre===n&&on?' on':''),n);b.onclick=()=>{pushUndo(fxpI,'Effekt');rtPreset(t,o,n);go()};pr.append(b)});
-  const rb=el('button','btn','🎲 WÜRFELN');rb.onclick=()=>{pushUndo(fxpI,'Effekt');const z={};RTK.forEach(k=>z[k]=Math.random()<.45?+(0.2+Math.random()*.6).toFixed(2):0);if(!RTK.some(k=>z[k]>0))z.wo=.5;
+  const rb=el('button','btn rndo','ZUFALL');rb.onclick=()=>{pushUndo(fxpI,'Effekt');const z={};RTK.forEach(k=>z[k]=Math.random()<.45?+(0.2+Math.random()*.6).toFixed(2):0);if(!RTK.some(k=>z[k]>0))z.wo=.5;
     RMOD.forEach(m=>{m[3].forEach(p=>z[p[0]]=p[1]==='c'?Math.floor(Math.random()*p[3].length):+(Math.random()*.9+.05).toFixed(2));z[m[0]+'Fx']=Math.random()<.3?+(Math.random()*.6).toFixed(2):0});
     z.noPos=0;z.diLo=0;z.diHi=1;z.dgLo=0;z.dgHi=1;rtPreset(t,z,'');go()};pr.prepend(rb);
   const mini=(lab,key,o)=>{const w=el('label','rtsub');w.append(el('span',null,lab));const s=el('input');s.type='range';s.min=o&&o.min!=null?o.min:0;s.max=1;s.step=.01;s.value=rv(t.fx.rt||{},key);s.setAttribute('aria-label',lab);
@@ -2760,6 +2784,28 @@ renderPads();
 setTimeout(()=>{for(let i=0;i<8;i++)for(let j=0;j<DLIB[padCat(i)].length;j++)dBuf(i,j)},600);
 
 if(window.Capacitor){const a=$('#apkbtn');if(a)a.remove()}
+
+/* Retro-Rauschen nur hörbar, wenn die Spur wirklich läuft */
+setInterval(()=>{if(!ctx)return;tracks.forEach(t=>{const P=t._fx2&&t._fx2.P;if(P&&P.nPlay){const w=T.playing&&t.state!=='empty'&&effVol(t)>0?1:0;if(P._np!==w){P._np=w;P.nPlay.gain.setTargetAtTime(w,ctx.currentTime,.03)}}})},80);
+/* App-Wechsel: Takt wieder sauber aufnehmen statt nachzuholen */
+function lagFix(){if(!T.playing||!ctx)return;const nb=beatAt(ctx.currentTime+.05);if(T.sched<nb-.25){T.sched=nb;T.fxFrom=null;tracks.forEach(t=>{if(t.buf)resync(t)})}}
+{const tk=tick;tick=function(){lagFix();return tk.apply(this,arguments)}}
+document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)return;const go=()=>{lagFix()};if(ctx.state!=='running')ctx.resume().then(go,go);else go()});
+/* FX-Fenster: Scroll-Griff am Rand */
+{const fp=$('#fxp'),r=el('div');r.id='fxrail';const th=el('i');r.append(th);fp.append(r);
+ const upd=()=>{const H=fp.scrollHeight,h=fp.clientHeight,on=H>h+4&&!fp.hidden;r.hidden=!on;fp.classList.toggle('hasrail',on);if(!on)return;const rh=r.clientHeight,tl=Math.max(44,rh*h/H);th.style.height=tl+'px';th.style.top=((rh-tl)*fp.scrollTop/(H-h))+'px'};
+ fp.addEventListener('scroll',upd,{passive:true});new ResizeObserver(upd).observe(fp);new MutationObserver(()=>requestAnimationFrame(upd)).observe(fp,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+ let dn=null;r.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();r.setPointerCapture(e.pointerId);dn=1;mv(e)});
+ const mv=e=>{if(!dn)return;const b=r.getBoundingClientRect(),tl=th.offsetHeight,f=Math.max(0,Math.min(1,(e.clientY-b.top-tl/2)/(b.height-tl)));fp.scrollTop=f*(fp.scrollHeight-fp.clientHeight)};
+ r.addEventListener('pointermove',mv);r.addEventListener('pointerup',()=>dn=null);r.addEventListener('pointercancel',()=>dn=null);upd()}
+
+/* Klavier seitlich schieben: auf graue Tasten drücken und wischen */
+{const K=$('#keys');let d=null;
+ K.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&!b.classList.contains('off'))return;e.preventDefault();d={x:e.clientX,id:e.pointerId,w:(K.querySelector('.wk')||K).offsetWidth||50};try{K.setPointerCapture(e.pointerId)}catch(_){}});
+ K.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;const st=Math.trunc((d.x-e.clientX)/d.w);if(!st)return;const nk=Math.max(-14,Math.min(14,(S.kOff||0)+st));if(nk!==(S.kOff||0)){S.kOff=nk;renderKeys()}d.x-=st*d.w});
+ const up=()=>{if(d){d=null;save()}};K.addEventListener('pointerup',up);K.addEventListener('pointercancel',up)}
+/* TASTEN/PADS-Knopf rechts oben über dem Klavier */
+{const b=$('#bassView'),o=$('#octrow');o.parentNode.insertBefore(b,o);b.classList.add('kvb');}
 </script>
 </body>
 </html>

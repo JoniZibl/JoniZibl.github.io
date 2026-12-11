@@ -11,7 +11,7 @@ Live: https://jonizibl.github.io/loopjam/ (GitHub Pages, Branch `main`, dieser O
 
 ## Aufbau
 - `index.html`: die ganze App in einer Datei (HTML, CSS und JS, rund 265 KB). Kein Build-Schritt.
-- `samples/`: Instrument-Samples (mp3) aus tonejs-instruments (MIT). Dazu `samples/drums/<kit>/`: Drum-Kits aus Chris Wilsons web-audio-samples (über Tonejs/audio). Die Samples werden bei Bedarf nachgeladen.
+- `samples/`: Instrument-Samples (mp3) aus tonejs-instruments (MIT). Neu: epiano, vibes, marimba, strings, choir, organ, nylon, musicbox aus FluidR3_GM (gleitz/midi-js-soundfonts, CC BY 3.0, Namensnennung steht in der App unter der Version). Dazu `samples/drums/<kit>/`: Drum-Kits aus Chris Wilsons web-audio-samples (über Tonejs/audio). Die Samples werden bei Bedarf nachgeladen.
 - Design: Schrift Bungee, Palette `#FEF3E2` (paper), `#F4AE52` (bg/orange), `#D4621A` (pink/akzent), `#2A1A0E` (ink). Dicke Konturen, große Tasten, Querformat.
 
 ## Wichtige Systeme (Funktionsnamen zum Suchen)

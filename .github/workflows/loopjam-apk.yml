@@ -4,8 +4,6 @@ on:
   push:
     branches: [main]
     paths:
-      - 'loopjam/index.html'
-      - 'loopjam/samples/**'
       - 'loopjam/android/**'
       - '.github/workflows/loopjam-apk.yml'
   workflow_dispatch:
