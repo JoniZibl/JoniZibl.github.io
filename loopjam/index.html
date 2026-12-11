@@ -557,7 +557,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei. Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-11 m · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-11 n · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -900,9 +900,12 @@ function ksBuf(m){ // gezupfte Saite (Karplus-Strong), einmal pro Ton berechnet
 const percussive=p=>p.type==='ks'||(p.type==='smp'&&!p.sust)||(p.sus!=null&&p.sus<.5);
 const SMP={},smpLoad={},KB={},kbLoad={};let decCtx;
 const dec=()=>decCtx||(decCtx=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,44100));
+// Lautstärke-Ausgleich: jedes Instrument auf ungefähr gleiche Lautheit bringen (Mittelwert über die Aufnahmen)
+function smpNorm(a){const r=a.map(x=>{const d=x.b.getChannelData(0),n=Math.min(d.length,Math.floor(x.b.sampleRate*1.2));let q=0;for(let i=0;i<n;i++)q+=d[i]*d[i];return Math.sqrt(q/Math.max(1,n))}).sort((p,q)=>p-q),med=r[r.length>>1]||.1,f=Math.max(.3,Math.min(25,.15/med));
+  if(Math.abs(f-1)<.05)return;a.forEach(x=>{for(let c=0;c<x.b.numberOfChannels;c++){const d=x.b.getChannelData(c);for(let i=0;i<d.length;i++)d[i]*=f}})}
 function needSet(set){if(!set||SMP[set]||smpLoad[set]||!SMAN[set])return;
   smpLoad[set]=Promise.all(SMAN[set].map(async m=>{const r=await fetch('samples/'+set+'/'+m+'.mp3');if(!r.ok)throw new Error('HTTP '+r.status);const b=await dec().decodeAudioData(await r.arrayBuffer()),d=b.getChannelData(0);
-    let k=0;while(k<d.length&&Math.abs(d[k])<.004)k++;return {m,b,lead:Math.max(0,k-40)/b.sampleRate}})).then(a=>{SMP[set]=a}).catch(e=>{delete smpLoad[set];SMP.err=String(e&&e.message||e);if(!window._smpWarn){window._smpWarn=1;toast('Die echten Instrument-Aufnahmen konnten hier nicht geladen werden. Du hörst gerade nur einen Ersatz-Synth. Bitte auf der Website jonizibl.github.io/loopjam testen.')}})}
+    let k=0;while(k<d.length&&Math.abs(d[k])<.004)k++;return {m,b,lead:Math.max(0,k-40)/b.sampleRate}})).then(a=>{smpNorm(a);SMP[set]=a}).catch(e=>{delete smpLoad[set];SMP.err=String(e&&e.message||e);if(!window._smpWarn){window._smpWarn=1;toast('Die echten Instrument-Aufnahmen konnten hier nicht geladen werden. Du hörst gerade nur einen Ersatz-Synth. Bitte auf der Website jonizibl.github.io/loopjam testen.')}})}
 function needPatch(p){if(!p)return;if(p.set)needSet(p.set);(p.layers||[]).forEach(l=>needSet(l.set))}
 function needKit(k){if(!k||k==='synth'||KB[k]||kbLoad[k])return;
   kbLoad[k]=Promise.all(['kick','snare','hihat','tom1','tom2','tom3'].map(async s=>{const r=await fetch('samples/drums/'+k+'/'+s+'.mp3');if(!r.ok)throw new Error('HTTP '+r.status);return [s,await dec().decodeAudioData(await r.arrayBuffer())]}))
