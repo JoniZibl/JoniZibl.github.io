@@ -367,6 +367,10 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 
 <style>
 #src .kvb{flex:none;font-size:11px;padding:6px 8px;margin-right:4px}
+#bigpick{position:fixed;inset:0;z-index:70;background:rgba(42,26,14,.45);display:grid;place-items:center;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}#bigpick[hidden]{display:none}
+#bigpick .bpbox{background:var(--paper);border:3px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 var(--ink);width:min(900px,100%);max-height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;padding:10px}
+#bigpick .bpl{overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;align-content:start}
+#bigpick .bpl .btn{font-size:12px;padding:10px 6px;min-height:42px}#bigpick .bpl .btn.on{background:var(--pink);color:var(--paper)}#bigpick h4{grid-column:1/-1;margin:6px 0 0;font-family:var(--disp);font-size:12px;opacity:.7}
 #fxpRnd,.rndo{background:var(--pink)!important;color:var(--paper)!important}
 #fxrail{position:fixed;right:max(2px,env(safe-area-inset-right));top:50px;bottom:8px;width:26px;z-index:8;border-radius:13px;background:rgba(0,0,0,.08);touch-action:none}
 #fxrail i{position:absolute;left:2px;right:2px;min-height:44px;border-radius:11px;background:var(--ink);opacity:.75}
@@ -553,7 +557,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei. Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-11 k · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-11 l · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -2816,6 +2820,21 @@ document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hid
  const up=()=>{if(d){d=null;save()}};K.addEventListener('pointerup',up);K.addEventListener('pointercancel',up)}
 /* TASTEN/PADS-Knopf rechts oben über dem Klavier */
 {const b=$('#bassView'),o=$('#octrow');o.parentNode.insertBefore(b,o);b.classList.add('kvb');}
+
+/* Lange auf INSTRUMENT/SYNTH/BASS/DRUMS/STIMME drücken: große Auswahl mit allen Sounds */
+{const bp=el('div');bp.id='bigpick';bp.hidden=true;bp.innerHTML='<div class="bpbox"><div class="row"><b class="ovT" id="bpT"></b><span class="sp"></span><button class="btn big-btn" id="bpX">FERTIG</button></div><div class="bpl" id="bpL"></div></div>';document.body.append(bp);
+ const close=()=>{bp.hidden=true};bp.addEventListener('click',e=>{if(e.target===bp)close()});$('#bpX').onclick=close;
+ const open=(tab,b)=>{if(tab!==tabOf())activate(tab);const L=srcList(tab),c=srcCur(tab),box=$('#bpL');box.innerHTML='';$('#bpT').textContent=(SRC_LAB[tab]||'')+' WÄHLEN';
+   const grp=tab==='inst'||tab==='synth'?PGROUPS.map(g=>[g[0],g[1]]):null,done=new Set();
+   const add=([v,l])=>{if(done.has(v))return;done.add(v);const x=el('button','btn'+(v===c?' on':''));x.textContent=l;x.onclick=()=>{applyVal(tab,v,true);box.querySelectorAll('.on').forEach(o=>o.classList.remove('on'));x.classList.add('on')};box.append(x)};
+   if(grp)grp.forEach(([gn,ns])=>{const its=L.filter(x=>ns.includes(x[0]));if(!its.length)return;const h=el('h4');h.textContent=gn;box.append(h);its.forEach(add)});
+   const rest=L.filter(x=>!done.has(x[0]));if(grp&&rest.length){const h=el('h4');h.textContent='WEITERE';box.append(h)}rest.forEach(add);
+   bp.hidden=false;const on=box.querySelector('.on');if(on)on.scrollIntoView({block:'center'})};
+ document.querySelectorAll('#src .srcb').forEach(b=>{let tm=null,fired=false,x0=0,y0=0;
+   b.addEventListener('pointerdown',e=>{fired=false;x0=e.clientX;y0=e.clientY;clearTimeout(tm);tm=setTimeout(()=>{fired=true;try{hidePop(0)}catch(_){}open(b.dataset.s,b)},550)});
+   b.addEventListener('pointermove',e=>{if(Math.abs(e.clientX-x0)>9||Math.abs(e.clientY-y0)>9)clearTimeout(tm)});
+   const st=e=>{clearTimeout(tm);if(fired){e.stopImmediatePropagation();fired=false}};
+   b.addEventListener('pointerup',st,{capture:true});b.addEventListener('pointercancel',()=>clearTimeout(tm),{capture:true})})}
 </script>
 </body>
 </html>
