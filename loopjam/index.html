@@ -237,6 +237,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 #v-chord .big-btn{padding:10px 9px;font-size:13px}
 #v-chord .row.wrap{gap:6px}
 #chrand{background:var(--pink);color:var(--paper)}
+#updBtn{position:fixed;left:50%;transform:translateX(-50%);top:8px;z-index:120;background:var(--pink);color:var(--paper);font-size:13px;padding:10px 16px}#updBtn[hidden]{display:none}
 /* Akkord-Reiter fürs Handy: vier Seiten statt vieler kleiner Zeilen */
 .chpg[hidden]{display:none!important}
 #v-chord .chbar{gap:6px;flex-wrap:wrap;align-items:center}
@@ -345,7 +346,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
     <div class="chpg chgrid" data-pg="s">
       <select class="btn" id="chpat" aria-label="Spielweise"><option value="rnd">GROOVE-ZUFALL</option><option value="rhy">RHYTHMUS</option><option value="hold">GEHALTEN</option><option value="h_13">STOSS 1 + 3</option><option value="h_14">STOSS 1 + 4</option><option value="h_push">PUSH</option><option value="h_332">3-3-2</option><option value="h_syn">SYNKOPE</option><option value="h_gal">GALOPP</option><option value="arp">ZERLEGT</option><option value="a_up8">ARP HOCH 1/8</option><option value="a_up16">ARP HOCH 1/16</option><option value="a_dn16">ARP RUNTER 1/16</option><option value="a_ud16">ARP HOCH-RUNTER 1/16</option><option value="a_rnd16">ARP ZUFALL 1/16</option><option value="a_oct16">ARP OKTAVEN 1/16</option><option value="a_tri">ARP TRIOLEN</option><option value="a_alb">ALBERTI 1/8</option><option value="a_pul">PULS 1/8</option><option value="a_brk">GEBROCHEN</option></select>
       <select class="btn" id="chroll" aria-label="Akkord rollen: Töne nacheinander anschlagen"><option value="0">ROLLEN: AUS</option><option value="s">ROLLEN: LEICHT</option><option value="h">ROLLEN: HARFE</option><option value="d">ROLLEN: RUNTER</option></select>
-      <select class="btn" id="chtop" aria-label="Oberstimme: kleine Melodie über den Akkorden"><option value="0">OBERSTIMME: AUS</option><option value="1">OBERSTIMME: RUHIG</option><option value="2">OBERSTIMME: BEWEGT</option></select>
+      <select class="btn" id="chtop" aria-label="Oberstimme: kleine Melodie über den Akkorden"><option value="0">OBERSTIMME: AUS</option><option value="1">OBERSTIMME: RUHIG</option><option value="2">OBERSTIMME: BEWEGT</option><option value="3">OBERSTIMME: OKTAVEN</option></select>
       <select class="btn" id="chorn" aria-label="Verzierung"><option value="0">VERZIERUNG: AUS</option><option value="sus">VERZIERUNG: AUFLÖSEN</option><option value="run">VERZIERUNG: LAUF</option><option value="both">VERZIERUNG: BEIDES</option></select>
       <select class="btn" id="chfeel" aria-label="Gefühl: Betonung und kleine Unregelmäßigkeiten"><option value="0">GEFÜHL: AUS</option><option value="1">GEFÜHL: LEICHT</option><option value="2">GEFÜHL: STARK</option></select>
     </div>
@@ -596,12 +597,13 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei. Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-13 e · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-13 f · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
 <div id="swpop" aria-hidden="true"><span></span><b></b><span></span></div>
 <div id="toast" role="status"></div>
+<button class="btn" id="updBtn" hidden>NEUE VERSION LADEN</button>
 <div id="turn">DREH DEIN HANDY QUER</div>
 
 <script>
@@ -1281,7 +1283,7 @@ function chGrip(vs,r,x,base){const vo=S.ch.vo||'wide',n=vs.length,top=vs[n-1];
   if(vo==='big'){const t=w[w.length-1];return [vs[0]-7].concat(w,[t+7])}
   return w}
 function chRng(seed){let a=(seed|0)||1;return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const TOPR={1:[[[0,2],[2,2]],[[0,3],[3,1]],[[1,1],[2,2]],[[0,1.5],[1.5,2.5]],[[0,2],[2,1],[3,1]]],2:[[[0,1],[1,.5],[1.5,1.5],[3,1]],[[0,.5],[.5,.5],[1,1],[2,1],[3,.5],[3.5,.5]],[[0,1.5],[1.5,.5],[2,1],[3,.5],[3.5,.5]],[[.5,.5],[1,1],[2,.5],[2.5,.5],[3,1]],[[0,1],[1,1],[2,.5],[2.5,.5],[3,1]]]};
+const TOPR={1:[[[2,1],[3,1]],[[2,2]],[[1,1],[3,1]],[[2,1],[3,.5],[3.5,.5]],[[1,.5],[1.5,1.5],[3,1]]],2:[[[.5,.25],[.75,.25],[1,1],[2,.5],[2.5,1],[3.5,.5]],[[1,.5],[1.5,1.25],[2.75,.5],[3.25,.25],[3.5,.5]],[[.5,.5],[1,1.5],[2.5,1],[3.5,.5]],[[1,.5],[1.5,.25],[1.75,.5],[2.25,.5],[2.75,.25],[3,1]],[[0,1],[1,1],[2,.5],[2.5,.5],[3,.5],[3.5,.5]]]};TOPR[3]=TOPR[1];
 function chordEvents(){
   const c=S.ch,p=chSyn(),base=4-(p.oct||0),cb=base+(+c.reg||0),ev=[],strum=p.set==='guitar'?.03:.008,sc=SCALES[S.scale],n=c.prog.length;let t0=0;
   const roll=c.roll||'s',feel=c.feel==null?1:+c.feel,orn=c.orn||'0',topM=+c.top||0,rnd=chRng(c.seed||7);
@@ -1289,7 +1291,7 @@ function chordEvents(){
   const V0=[],VS=[];let prev=null;c.prog.forEach((r,i)=>{const v0=voiceChord(r,chX(i),cb,prev);prev=v0;V0.push(v0);VS.push(chGrip(v0,r,chX(i),cb))});
   const T=s=>({d:((s%7)+7)%7,o:Math.floor(s/7)}),mx=a=>Math.max(...a);
   // Oberstimme: ein Motiv (Rhythmus + Richtung) für die ganze Folge, damit es wie eine Melodie klingt
-  const mR=topM?[TOPR[topM][Math.floor(rnd()*5)],TOPR[topM][Math.floor(rnd()*5)]]:null,mC=topM?Array.from({length:8},()=>[1,-1,1,-1,2,-2,0,1][Math.floor(rnd()*8)]):null;let mCur=null;
+  const mR=topM?[TOPR[topM][Math.floor(rnd()*5)],TOPR[topM][Math.floor(rnd()*5)]]:null,mC=topM?Array.from({length:8},()=>[2,-2,0,1,-1,2,-2,0][Math.floor(rnd()*8)]):null;let mCur=null;
   c.prog.forEach((r,i)=>{const L=c.len[i],x=chX(i),lo=r>=3?-1:0,vs=VS[i],nv=Math.sqrt(3/Math.max(3,vs.length)),tones=vs.map(T),bass={d:r,o:base-1+lo},nt=tones.length,dyn=.9+.2*(n>1?i/(n-1):0);
     const add=(tn,t,dur,k,v)=>ev.push({t:t0+t+(k||0)*strum,dur,d:tn.d,o:tn.o,v:(v||1)*nv*hum()});add(bass,0,L-.1,0,.9/nv);
     // Verzierung AUFLÖSEN: Quarte statt Terz, löst sich in der Mitte des Akkords auf
@@ -1310,7 +1312,7 @@ function chordEvents(){
     const cls=chTones(r,x).map(k=>(r+k)%7),snap=q=>{for(const d of [0,1,-1,2,-2])if(cls.includes((((q+d)%7)+7)%7))return q+d;return q},t0c=mx(V0[i]);
     // Oberstimme über dem Akkord
     if(topM){const lo2=t0c+1,hi2=t0c+9;if(mCur===null)mCur=snap(t0c+3);let j=0;
-      for(let b=0;b*4<L;b++)mR[(i+b)%4===3?1:0].forEach(([t,d])=>{const tt=t+b*4;if(tt>=L-.2)return;let q=mCur+mC[(j++)%8];const strong=d>=1||tt%2===0;if(strong)q=snap(q);while(q<lo2)q+=2;while(q>hi2)q-=2;if(strong)q=snap(q);mCur=q;const m=T(q);ev.push({t:t0+tt,dur:Math.min(d,L-tt)*.95,d:m.d,o:m.o,v:(feel>1?dyn:1)*.92*hum()})})}
+      for(let b=0;b*4<L;b++)mR[(i+b)%4===3?1:0].forEach(([t,d])=>{if(L<=2){t/=2;d/=2}const tt=t+b*4;if(tt>=L-.2)return;let q=mCur+mC[(j++)%8];const strong=d>=1||tt%2===0;if(strong)q=snap(q);while(q<lo2)q+=2;while(q>hi2)q-=2;if(strong)q=snap(q);mCur=q;const m=T(q);ev.push({t:t0+tt,dur:Math.min(d,L-tt)*.95,d:m.d,o:m.o,v:(feel>1?dyn:1)*.92*hum()});if(topM===3)ev.push({t:t0+tt,dur:Math.min(d,L-tt)*.95,d:m.d,o:m.o+1,v:(feel>1?dyn:1)*.6*hum()})})}
     // Verzierung LAUF: zwei Achtel, die zum nächsten Akkord hinführen
     else if((orn==='run'||orn==='both')&&L>=2&&n>1){const ct=mx(vs),tg=mx(VS[(i+1)%n]),dir=tg>=ct?1:-1;[[L-1,tg-2*dir],[L-.5,tg-dir]].forEach(([t,q])=>{const m=T(q);ev.push({t:t0+t,dur:.45,d:m.d,o:m.o,v:.72*hum()})})}
     t0+=L});
@@ -1662,7 +1664,7 @@ function chPage(p){document.querySelectorAll('#v-chord .chpg').forEach(e=>e.hidd
 document.querySelectorAll('#chseg .btn').forEach(b=>b.onclick=()=>chPage(b.dataset.pg));chPage('a');
 $('#chvo').onchange=e=>{S.ch.vo=e.target.value;fitProg();writeChords(false);save()};
 [['chroll','roll'],['chtop','top'],['chorn','orn'],['chreg','reg'],['chfeel','feel']].forEach(([id,k])=>{$('#'+id).onchange=e=>{const c=S.ch;c[k]=k==='reg'||k==='feel'?+e.target.value:e.target.value;if(k==='top'||k==='orn')c.seed=(Math.random()*1e9)|0;fitProg();writeChords(false);save()}});
-$('#chmagic').onclick=()=>{const c=S.ch;c.vo=pk(['wide','wide','top','big','pow','wide','top']);c.roll=pk(['s','s','h','h','d']);c.top=pk(['0','1','1','2']);c.orn=pk(['0','sus','run','both','sus']);c.feel=pk([1,2,2]);c.reg=pk([0,0,0,0,1,-1]);if(c.reg<0&&c.vo==='big')c.vo='wide';if(c.reg>0&&c.vo==='top')c.vo='wide';c.seed=(Math.random()*1e9)|0;fitProg();const ok=writeChords(false);renderChords();save();toast(ok?'✨ Neu gemischt: Griff, Rollen, Oberstimme, Verzierung und Gefühl.':'✨ Neu gemischt. Tippe auf ZUFALL oder AUF SPUR, dann hörst du es.')};
+$('#chmagic').onclick=()=>{const c=S.ch;c.vo=pk(['wide','wide','top','big','pow','wide','top']);c.roll=pk(['s','s','h','h','d']);c.top=pk(['0','1','1','2','3']);c.orn=pk(['0','sus','run','both','sus']);c.feel=pk([1,2,2]);c.reg=pk([0,0,0,0,1,-1]);if(c.reg<0&&c.vo==='big')c.vo='wide';if(c.reg>0&&c.vo==='top')c.vo='wide';c.seed=(Math.random()*1e9)|0;fitProg();const ok=writeChords(false);renderChords();save();toast(ok?'✨ Neu gemischt: Griff, Rollen, Oberstimme, Verzierung und Gefühl.':'✨ Neu gemischt. Tippe auf ZUFALL oder AUF SPUR, dann hörst du es.')};
 $('#chpat').onchange=e=>{S.ch.pat=e.target.value;if(S.ch.pat==='rnd'){fitProg();genRhy()}writeChords(false);save()};
 $('#chshort').onclick=()=>chLen(-.5);$('#chlong').onclick=()=>chLen(.5);
 $('#chbars').onchange=e=>{S.bars=+e.target.value;renderTop();writeChords(false);renderChords();save()};
@@ -2470,6 +2472,17 @@ $('#fxpOff').onclick=()=>{const t=tracks[fxpI];pushUndo(fxpI,'Effekt');Object.as
 $('#fxpRnd').onclick=()=>{const t=tracks[fxpI],pool=FXK.slice().sort(()=>Math.random()-.5).slice(0,2+Math.floor(Math.random()*2)),o={pre:''};
   pool.forEach(k=>{o[k]=+(0.35+Math.random()*.5).toFixed(2);const D=FXD[k];if(D.r)o[D.r]=pk(D.rs)[0]});pushUndo(fxpI,'Effekt');setFx(t,o);renderFxp();if(!T.playing&&t.state!=='empty')play()};
 
+/* ---------- Selbst-Update: prüft beim Start und beim Zurückkommen, ob online eine neuere Version liegt ---------- */
+const APPV=(document.body.textContent.match(/Version (\d{4}-\d\d-\d\d [a-z]+)/)||[])[1]||'',APK=!!window.Capacitor;let updAt=0;
+async function checkUpd(){if(!APPV||Date.now()-updAt<120000)return;updAt=Date.now();
+  try{const r=await fetch((APK?'https://jonizibl.github.io/loopjam/index.html':location.pathname)+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const m=(await r.text()).match(/Version (\d{4}-\d\d-\d\d [a-z]+)/);if(!m||m[1]<=APPV)return;
+    const b=$('#updBtn');b.textContent=APK?'NEUE APP-VERSION HERUNTERLADEN':'NEUE VERSION LADEN';b.hidden=false}catch(e){}}
+$('#updBtn').onclick=async()=>{try{save()}catch(e){}
+  if(APK){window.open('https://github.com/JoniZibl/JoniZibl.github.io/releases/download/loopjam-latest/LoopJam.apk','_system');return}
+  $('#updBtn').textContent='LÄDT …';try{await fetch(location.pathname,{cache:'reload'})}catch(e){}location.reload()};
+setTimeout(checkUpd,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()});
+
 /* ---------- Einführung beim ersten Start (später über SPEICHERN → EINFÜHRUNG) ---------- */
 const INTRO=[
   ['🎛','Willkommen bei LoopJam','Hier baust du Songs aus Loops. Oben stellst du Tempo und Tonart ein. Alles, was du spielst, passt automatisch zur Tonart.'],
@@ -2487,18 +2500,40 @@ try{if(!localStorage.getItem('loopjam.intro')&&!tracks.some(t=>t.state!=='empty'
 /* ---------- Melodie-Generator: erfindet eine Hook passend zu den Akkorden ----------
    Regeln wie beim Songwriting: kurzes Rhythmus-Motiv, das sich wiederholt (Frage/Antwort),
    betonte Noten sind Akkordtöne, dazwischen meist Schritte, nach einem Sprung geht es zurück, Ende auf dem Grundton. */
+/* Rhythmen aus Jonnys Melodie-Beispielen: [voller Takt, Antwort-Takt] */
+const MQA=[[[.5,.75,1,2,2.5,3.5],[3]],[[.5,.75,1,2,2.5,3,3.5],[3,3.5]],[[1,1.5,2.75,3.25,3.5],[3,3.5]],[[1,1.5,3],[2]],[[2,3],[2,3,3.5]],[[2,3,3.5],[0,1,1.5]],[[0,.25,1,2,2.75,3.5],[0,.25,1,2,2.75,3.5]],[[.5,1,2.5,3.5],[.5,1,2.5,3.5]],[[1,1.5,1.75,2.25,2.75,3],[1,1.5,1.75,2.25,2.75,3,3.5]],[[0,1,2,2.5,3,3.5],[0,1]]];
+const MPED=[0,2,3,4,6,7,8,10,11,12,14];let melStyle='';
 const MRHY=[[0,1,1.5,2,3],[0,.5,1,2,2.5],[0,.75,1.5,2,3],[.5,1,1.5,2.5,3],[0,1,2,2.5,3,3.5],[0,.5,1.5,2,3],[0,1.5,2,3],[.5,1.5,2,2.5,3.5],[0,.75,1,2,2.75,3]];
 function melEvents(){fitProg();const c=S.ch,sc=SCALES[S.scale],p=S.synth||PRESETS.PIANO,base=5-(p.oct||0),tot=S.bars*4,ev=[];
   const chAt=b=>{let t=0;for(let i=0;i<c.prog.length;i++){if(b<t+c.len[i])return i;t+=c.len[i]}return c.prog.length-1};
   const ctones=i=>{const r=c.prog[i],x=chX(i);return chTones(r,x===9||x===2||x===4?0:x).map(k=>(r+k)%7)};
   const nearest=(s,set,dir)=>{let best=s,bd=99;for(let d=-4;d<=4;d++){const q=s+d;if(set.includes(((q%7)+7)%7)){const sc2=Math.abs(d)+(dir&&Math.sign(d)!==dir&&d?0.6:0);if(sc2<bd){bd=sc2;best=q}}}return best};
   const lo=base*7-2,hi=base*7+9;let s=base*7+pk([0,2,4]);
+  const bnd=c.len.reduce((a,L)=>{a.push(a[a.length-1]+L);return a},[0]),bars=S.bars,cl=q=>{while(q>hi)q-=2;while(q<lo)q+=2;return q};
+  const st=pk(bars<2?['frei','frei','ped']:['qa','qa','qa','qa','ped','ped','frei','frei']),oct=Math.random()<(st==='qa'?.5:st==='frei'?.25:0);
+  if(st==='qa'){
+    /* Frage und Antwort, wie in Jonnys Beispielen: Einsatz nach der Eins, ein voller Takt, dann eine kurze Antwort.
+       Das Motiv kehrt wieder und wandert dabei mit den Akkorden. */
+    const P=pk(MQA),A=P[0],B=P[1],same=A.join()===B.join(),con=A.map((_,j)=>j?pk([0,0,2,-2,1,-1,2,-2,-1,1]):0),drift=pk([-1,1,-2,0]),a0=s,nt=[];let last=s;
+    for(let bar=0;bar<bars;bar++){const call=same||bar%2===0,r=call?A:B,ph=same?bar:bar>>1,fin=bar===bars-1;
+      if(call){let q=cl(a0+(ph%2?drift:0)+(ph>=2?(ph%2?-drift:pk([0,1,2])):0));
+        r.forEach((t,j)=>{const tt=bar*4+t;if(tt>=tot)return;q=cl(q+con[j]);if(j===0||t%1===0)q=nearest(q,ctones(chAt(tt)),0);nt.push([tt,q,j===0?1:t%1===0?.9:.78]);last=q})}
+      else r.forEach((t,j)=>{const tt=bar*4+t;if(tt>=tot)return;last=nearest(cl(last+pk([-1,1,-2,2,0])),ctones(chAt(tt)),0);nt.push([tt,last,.88])});
+      if(fin&&nt.length){const e=nt[nt.length-1];e[1]=nearest(e[1],[c.prog[chAt(e[0])]],-1)}}
+    nt.forEach(([t,q,v],j)=>{const nx=j<nt.length-1?nt[j+1][0]:tot,dur=Math.max(.2,Math.min(j===nt.length-1?Math.min(4,tot-t):nx-t>1.5?2:1.5,(nx-t)*.92));ev.push({t,dur,d:((q%7)+7)%7,o:Math.floor(q/7),v:v*hum()})})}
+  else if(st==='ped'){
+    /* Pendel: ein fester Ton kehrt immer wieder, dazwischen bewegt sich die Melodie (wie in MELODIE 1 und 2) */
+    const g=S.bpm>=112?.5:.25,ped=base*7+pk([4,4,0,2])-(Math.random()<.5?7:0),mv=MPED.filter(x=>x%4!==2).map(()=>pk([1,-1,2,-2,1,0,2])),top=ped+8;let q=ped+pk([2,3,4]),m=0;
+    for(let t0=0;t0<tot;t0+=16*g){m=0;const var2=(t0/(16*g))%2===1;MPED.forEach(x=>{const tt=t0+x*g;if(tt>=tot)return;
+      if(x%4===2){ev.push({t:tt,dur:g*.9,d:((ped%7)+7)%7,o:Math.floor(ped/7),v:.66*hum()});return}
+      q+=mv[m++%mv.length]*(var2&&m>4?-1:1);while(q>top)q-=2;while(q<=ped)q+=2;if(x%4===0)q=nearest(q,ctones(chAt(tt)),0);if(q<=ped)q+=2;
+      ev.push({t:tt,dur:g*(x%4===0?1.6:.9),d:((q%7)+7)%7,o:Math.floor(q/7),v:(x%4===0?.95:.8)*hum()})})}}
+  else{
   // Motiv: zwei Takte. Takt 2 variiert, der letzte Takt endet mit einer langen Note
-  const A=pk(MRHY),B=Math.random()<.5?A:pk(MRHY),bars=S.bars;const rh=[];
+  const A=pk(MRHY),B=Math.random()<.5?A:pk(MRHY);const rh=[];
   for(let bar=0;bar<bars;bar++){const last=bar===bars-1,src=bars===1?A:(bar%2===0?A:B);let r=src.slice();
     if(last&&bars>1)r=r.filter(t=>t<=2);r.forEach(t=>rh.push(bar*4+t))}
   const peak=Math.floor(rh.length*.6);let dir=1;
-  const bnd=c.len.reduce((a,L)=>{a.push(a[a.length-1]+L);return a},[0]);
   rh.forEach((t,j)=>{const i=chAt(t),strong=t%1===0&&(t%2===0||bnd.some(x=>Math.abs(x-t)<.01)),set=ctones(i);
     dir=j<peak?1:-1;if(Math.random()<.25)dir=-dir;
     if(j>0){const step=Math.random()<.75?1:pk([2,3]);s+=dir*step;}
@@ -2507,13 +2542,16 @@ function melEvents(){fitProg();const c=S.ch,sc=SCALES[S.scale],p=S.synth||PRESET
     if(j===rh.length-1)s=nearest(s,[c.prog[i]],-1);
     const nx=j<rh.length-1?rh[j+1]:tot,dur=Math.max(.2,Math.min(j===rh.length-1?tot-t:1.5,(nx-t)*.9));
     ev.push({t,dur,d:((s%7)+7)%7,o:Math.floor(s/7),v:(t%1===0?.95:.78)*hum()})});
+  }
+  if(oct)ev.slice().forEach(e=>ev.push({...e,o:e.o+1,v:e.v*.62}));
+  melStyle=(st==='qa'?'Frage und Antwort':st==='ped'?'Pendel':'frei')+(oct?', in Oktaven':'');
   return ev}
 function makeMelody(){ensureAudio();let i=tracks[S.sel]&&(tracks[S.sel].state==='empty'||tracks[S.sel].mel)?S.sel:tracks.findIndex(t=>t.mel);if(i<0)i=tracks.findIndex(t=>t.state==='empty');
   if(i<0){toast('Keine Spur frei. Lösch eine Spur oder tippe auf +.');return}
   const t=tracks[i];pushUndo(i,'Melodie');const len=S.bars*4;stopSrcs(t);const sy={...(S.synth||PRESETS.PIANO)};needPatch(sy);
   Object.assign(t,{kind:'synth',bars:S.bars,state:'play',ev:melEvents(),synth:sy,mel:true,beat:null,chord:false,chordBass:false,buf:null,muted:false,overdub:false,recEnd:0,start:0,off:T.playing?Math.floor(beatAt(ctx.currentTime)/len)*len:0});
   setGain(t);applyTrackFx(t);S.sel=i;if(!T.playing)play();renderTracks();renderPlay();save();
-  const hasCh=tracks.some(x=>x.chord&&x.state!=='empty');toast('🎵 Melodie auf Spur '+(i+1)+(hasCh?' passt zu deinen Akkorden.':' passt zur Akkordfolge unter AKKORDE.')+' Nochmal = neue Idee.',4000)}
+  const hasCh=tracks.some(x=>x.chord&&x.state!=='empty');toast('🎵 Melodie auf Spur '+(i+1)+(hasCh?' passt zu deinen Akkorden.':' passt zur Akkordfolge unter AKKORDE.')+' Art: '+melStyle+'. Nochmal = neue Idee.',4500)}
 $('#melBtn').onclick=makeMelody;
 /* ---------- SONG: Spuren wie Bausteine auf einer Zeitleiste anordnen (wie die Playlist in FL Studio) ---------- */
 const SG={bw:46,rh:46,top:24,sel:null,drag:null,upAt:0};

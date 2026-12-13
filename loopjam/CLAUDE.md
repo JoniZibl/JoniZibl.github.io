@@ -51,3 +51,9 @@ Zeile `.chrow3` unter AKKORDE, alles in `chordEvents()`:
 
 ## Akkord-Reiter fürs Handy (2026-12-13 e)
 `#v-chord`: oben die Akkordfelder, darunter `.chbar` mit den vier Seiten `#chseg` (AKKORD, KLANG, SPIELART, BASS) und rechts ZAUBER, ZUFALL, AUF SPUR. Die Einstellungen liegen in `.chpg[data-pg]`, umgeschaltet mit `chPage()`. Neue Akkord-Einstellungen bitte in die passende Seite legen, nicht als weitere Zeile.
+
+## Selbst-Update und Melodien nach Jonnys Beispielen (2026-12-13 f)
+- `checkUpd()`: lädt beim Start und beim Zurückkommen die Seite ohne Zwischenspeicher, vergleicht „Version …“ mit `APPV` und zeigt `#updBtn`. Im Web: Cache auffrischen und neu laden. In der APK (`window.Capacitor`): Link zur neuen APK. Deshalb bei JEDER Änderung das Versions-Label hochzählen, sonst merkt die App nichts.
+- `melEvents()` hat drei Arten (`melStyle`): `qa` Frage und Antwort (Rhythmen `MQA` aus den Beispielen, Einsatz nach der Eins, Motiv wandert mit den Akkorden), `ped` Pendel (`MPED`, fester Ton kehrt wieder), `frei` (alter Generator). Dazu zufällig Oktav-Dopplung.
+- OBERSTIMME: Rhythmen `TOPR` aus den Beispielen, neue Stufe 3 = OKTAVEN.
+- Die APK wird nur bei Änderungen unter `loopjam/android/` automatisch gebaut; sonst `gh workflow run loopjam-apk.yml` von Hand.
