@@ -60,3 +60,11 @@ Zeile `.chrow3` unter AKKORDE, alles in `chordEvents()`:
 
 ## SONG BAUEN (2026-12-13 g)
 `#sgBuild` → `sgBuild()`: ersetzt Bausteine, Song-Effekte und Automation durch einen fertigen Aufbau (Vorlagen in `SGT`: KLASSISCH, AUFBAU, DROP; jeder Tipp nimmt die nächste). Rollen über `sgRole()` (c/m/v/b/d). Abschnittslänge = kleinstes gemeinsames Vielfaches aus 4 und allen Spurlängen. Abschnittsnamen stehen in `S.arr.mk=[{s,n}]` und werden im Lineal gezeigt; sie sind nur Beschriftung. Das Song-Rückgängig (`sgSnap`) sichert `mk` mit.
+
+## Retro-Farbe sparsamer (2026-12-13 h)
+Gemessen per Offline-Rendern (Skripte lagen in /tmp, Methode: `buildRetro` in einem OfflineAudioContext, Renderzeit / Audiolänge):
+- Die Ausgangsstufe lief immer komplett mit (6 Filter, Breite, Kompressor, Clip) = etwa so teuer wie ein ganzes Modul. Jetzt entsteht nur, was von der Grundstellung abweicht (`rtOut()`, steckt in `retroSig`, also Neuaufbau beim Überschreiten der Grundstellung).
+- Teuerster Baustein ist der Faltungshall (RAUM), vor allem lange Typen (4, 7). `RLITE` (Geräte mit Touch-Bedienung): eine Mono-Faltung (`impulseM`) plus künstliche Verbreiterung (Verzögerung + Allpässe) statt zwei Faltungen; Verzerrung ohne Oversampling mit +1,6 dB Ausgleich. Am Rechner bleibt der Klang wie vorher.
+- `updRetro` setzt Kennlinien und Worklet-Nachrichten nur noch bei Änderung (`once()`), wichtig bei Automation (alle 33 ms).
+- ALTER FEHLER, bewusst unverändert gelassen: Das Fokus-Band von VERZERRUNG hat den Hochpass fest bei 350 Hz, das von DIGITAL den Tiefpass fest bei 350 Hz (Namenskollision `diHp`/`dgLp` mit den Filtern im Kern). DIGITAL wirkt dadurch nur auf die Tiefen. Beheben würde den Klang aller Vorlagen mit DIGITAL deutlich ändern → erst mit Jonny klären.
+- Nächster großer Hebel wäre ein gemeinsamer Hall für alle Spuren mit gleichem Raumtyp (Send-Bus); das ändert aber den Signalweg (Hallfahne ginge an Band/Echo/Ausgang/Sidechain/Pan der Spur vorbei) und betrifft den Stems-Export.
