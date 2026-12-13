@@ -386,6 +386,10 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 .wgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 10px}.wcv{width:100%;height:100px;border-radius:8px;display:block}.wsl span{font-size:10px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wsel{font-size:12px!important;padding:7px 8px!important;min-width:0;max-width:100%;text-align:left!important}.wtog{font-size:12px;padding:7px 9px}.wtog.on{background:var(--ink);color:var(--paper)}
 .wkeys{display:flex;gap:6px}.wkeys .btn{flex:1;padding:9px 0;font-size:13px;touch-action:none}.wkeys .btn.on{background:var(--pink);color:var(--paper)}
+#wtp{background:#17120d!important;color:var(--paper)}#wtp .wcard{background:#241b13;border-color:#4a3828;box-shadow:none}#wtp .wcard.on{background:#33251a;border-color:var(--bg);box-shadow:0 0 0 1px rgba(244,174,82,.35),0 0 18px rgba(244,174,82,.12)}
+#wtp .wsl span,#wtp .rtl,#wtp small,#wtp .hint,#wtp .wamt,#wtp .warr{color:var(--paper);opacity:.9}#wtp .wcv{background:#0d0a07;border:1px solid #4a3828;box-shadow:inset 0 0 22px rgba(244,174,82,.08)}
+#wtp .btn{box-shadow:0 3px 0 #000;color:var(--ink)}#wtp .wtog.on,#wtTabs .btn.on{background:var(--bg)!important;color:var(--ink)!important}#wtp .wkeys .btn.on{background:var(--pink)!important;color:var(--paper)!important}
+#wtp input[type=range]::-webkit-slider-runnable-track{background:#4a3828}#wtp input[type=range]::-moz-range-track{background:#4a3828}
 .wmat{display:flex!important;gap:6px;align-items:center}.wmat input{flex:1.2;min-width:70px}.wmat .wsel{flex:1}.wamt{font-family:var(--disp);font-size:13px;width:34px;text-align:right}.warr{font-family:var(--disp)}.wname{flex:1;text-align:left;font-family:var(--disp);font-size:15px}
 #fxp{position:fixed;inset:0;z-index:7;background:var(--paper);display:grid;align-content:start;overflow-y:auto;gap:7px;padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
 #fxp[hidden]{display:none}
@@ -569,7 +573,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei. Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-13 a · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-13 b · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -2770,12 +2774,27 @@ function wtFltCv(){return wcv((g,W,H)=>{const F=S.synth.flt,n=Math.max(64,W|0),f
   else{const T=[['lowpass',1],['lowpass',2],['highpass',1],['highpass',2],['bandpass',1],['bandpass',2],['notch',1],['peaking',1],['allpass',2]][ty];for(let i=0;i<T[1];i++)add(T[0],fc,T[1]>1&&!i?.6+Q*.15:Q,T[0]==='peaking'?12:0)}
   const Y=d=>H*.45-d/30*(H*.45);g.strokeStyle='rgba(255,255,255,.15)';g.beginPath();g.moveTo(0,Y(0));g.lineTo(W,Y(0));g.stroke();g.beginPath();g.moveTo(0,H);for(let i=0;i<n;i++)g.lineTo(i/(n-1)*W,Math.max(2,Math.min(H,Y(tot[i]))));g.lineTo(W,H);g.closePath();g.fillStyle='rgba(244,174,82,.25)';g.fill();
   g.beginPath();for(let i=0;i<n;i++){const y=Math.max(2,Math.min(H,Y(tot[i])));i?g.lineTo(i/(n-1)*W,y):g.moveTo(0,y)}g.strokeStyle=F.on!==0?'#fff':'rgba(255,255,255,.4)';g.lineWidth=2.5;g.stroke()},90)}
-function wtList(){return WTPRE.map(p=>p[1]).concat(S.mySyn.filter(m=>m.type==='wt').map(m=>m.name))}
-function wtLoad(n){const x=synByName(n);if(!x)return;pickSyn(x,true);renderWt()}
-function openWt(){ensureAudio();if(!S.synth||S.synth.type!=='wt'){const x=synByName(WTPRE[0][1]);pickSyn(x,true)}$('#wtp').hidden=false;renderWt()}
+const wtOld=()=>PGROUPS[2][1].filter(n=>PRESETS[n]&&PRESETS[n].type==='syn');
+function wtList(){return wtOld().concat(WTPRE.map(p=>p[1]),S.mySyn.filter(m=>m.type==='wt'||m.type==='syn').map(m=>m.name))}
+function wtLoad(n){const x=synByName(n);if(!x)return;pickSyn(x,true);if(S.synth.type==='syn')S.synth=wtFromSyn(S.synth);renderWt()}
+// alte Synths (Typ syn) für den Wellen-Synth übersetzen, damit alle Synths im selben Editor bearbeitet werden
+function wtFromSyn(s){const P={sin:0,tri:.25,saw:.5,sq:.75},p=WTINIT(),mix=s.mix||0,hz=x=>wclamp(Math.log(Math.max(20,x)/20)/Math.log(1000)),sm=s.semi||0,o2=Math.round(sm/12),u={uni:s.uni||1,det:Math.min(1,(s.det||0)/50),wid:s.wid||0},mod=[];
+  if(s.fenv)mod.push(['e2','cut',Math.min(1,Math.log2(1+s.fenv*10)*1200/7200)]);
+  if(s.ld>0)mod.push(s.lt==='filter'?['l1','cut',s.ld/3]:s.lt==='amp'?['l1','amp',s.ld*.5]:['l1','pit',Math.sqrt(s.ld*60/4800)]);
+  wtMerge(p,{oct:s.oct||0,vol:1,A:{pos:P[s.w1]==null?.5:P[s.w1],lv:Math.sqrt(1-mix)*.85,...u},B:{on:mix>.001?1:0,pos:P[s.w2]==null?.5:P[s.w2],oct:o2,semi:sm-o2*12,lv:Math.sqrt(mix)*.85,...u},
+    sub:{on:s.sub>0?1:0,lv:Math.min(1,Math.sqrt((s.sub||0)*.8)),dir:0},noi:{on:s.noi>0?1:0,lv:Math.min(1,Math.sqrt((s.noi||0)*.7)),col:.5},
+    flt:{ty:s.vow?9:s.ft==='highpass'?2:s.ft==='bandpass'?4:0,cut:s.vow?.1:hz(s.cut||2400),res:wclamp(Math.sqrt(Math.max(0,(s.res||.7)-.5)/22))},
+    env:{0:{a:s.atk||.005,d:s.dec||.5,s:s.sus==null?1:s.sus,r:s.rel||.3},1:{a:.002,d:s.fdec||.3,s:0,r:s.fdec||.3}},lfo:{0:{sync:0,hz:wclamp(Math.log((s.lr||4)/.05)/Math.log(600))}},mod,
+    fx:{dist:{on:s.drv>0?1:0,amt:(s.drv||0)*.5,mix:.7},rev:{on:s.rv>0?1:0,size:.45,mix:Math.min(.6,(s.rv||0)*.6)}}});
+  p.name=s.name;if(s.my)p.my=true;return p}
+function openWt(){ensureAudio();if(S.synth&&S.synth.type==='syn'){S.synth=wtFromSyn(S.synth);if(S.synth.my){const i=S.mySyn.findIndex(m=>m.name===S.synth.name);if(i>=0)S.mySyn[i]=S.synth}}
+  else if(!S.synth||S.synth.type!=='wt'){const x=synByName(WTPRE[0][1]);pickSyn(x,true)}$('#wtp').hidden=false;renderWt()}
+function wtNew(){ensureAudio();const p=WTINIT();S.source=S.source==='vnote'?'vnote':'synth';wtCommit(p);openOv(null);$('#wtp').hidden=false;renderWt();renderPlay();save()}
+$('#labNew').onclick=wtNew;
+$('#srcGear').onclick=()=>{const t=tabOf();if(t==='drums')openSlots();else if(t==='voice'&&S.source==='voice')openVoiceFx();else if(S.synth&&(S.synth.type==='wt'||S.synth.type==='syn'))openWt();else openLab()};
 function renderWt(){const p=S.synth;if(!p||p.type!=='wt')return;$('#wtT').textContent=p.name;
   const ps=$('#wtPre');ps.innerHTML='';const og=(lab,ns)=>{if(!ns.length)return;const g=el('optgroup');g.label=lab;ns.forEach(n=>{const o=el('option');o.value=n;o.textContent=n;g.append(o)});ps.append(g)};
-  og('EIGENE',S.mySyn.filter(m=>m.type==='wt').map(m=>m.name));WTCATS.forEach(c=>og(c,WTPRE.filter(x=>x[0]===c).map(x=>x[1])));ps.value=p.name;
+  og('EIGENE',S.mySyn.filter(m=>m.type==='wt'||m.type==='syn').map(m=>m.name));og('KLASSISCH',wtOld());WTCATS.forEach(c=>og(c,WTPRE.filter(x=>x[0]===c).map(x=>x[1])));ps.value=p.name;if(ps.value!==p.name){og('AKTUELL',[p.name]);ps.value=p.name}
   document.querySelectorAll('#wtTabs .btn').forEach(b=>b.classList.toggle('on',b.dataset.t===wtTab));
   const B=$('#wtBody');B.innerHTML='';const card=(on,...kids)=>{const c=el('div','fxt wcard'+(on?' on':''));c.append(...kids);return c},grid=(...k)=>{const g=el('div','wgrid');g.append(...k);return g},row=(...k)=>{const r=el('div','row wrow');r.append(...k);return r},h=t=>el('b','rtl',t),int=v=>v;
   if(wtTab==='osz'){['A','B'].forEach(k=>{const o=p[k];B.append(card(o.on,row(wtog('OSZ. '+k,k+'.on'),wch('WELLENTABELLE',k+'.tb',Object.keys(WTT).map(n=>[n,n]))),wtWaveCv(k),
@@ -2813,7 +2832,7 @@ function wtRandom(){const r=(a,b)=>a+Math.random()*(b-a),pk=a=>a[Math.floor(Math
   $('#wtX').onclick=()=>{d.hidden=true;save();renderSrc();renderPlay()};
   $('#wtPre').onchange=e=>wtLoad(e.target.value);
   const step=s=>{const L=wtList(),i=L.indexOf(S.synth.name);wtLoad(L[((i<0?0:i)+s+L.length)%L.length])};$('#wtPrev').onclick=()=>step(-1);$('#wtNext').onclick=()=>step(1);
-  $('#wtInit').onclick=()=>{const p=WTINIT();wtCommit(p);renderWt();save()};$('#wtRnd').onclick=wtRandom;
+  $('#wtInit').onclick=wtNew;$('#wtRnd').onclick=wtRandom;
   $('#wtTabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;wtTab=b.dataset.t;renderWt();$('#wtBody').scrollTop=0};
   $('#wtSpur').onclick=()=>{const t=tracks[S.sel];if(!t||t.state==='empty'||t.kind!=='synth'){toast('Wähle erst oben eine Spur mit Noten aus (Instrument, Synth, Akkorde oder Bass).');return}pushUndo(S.sel,'Sound');t.synth=JSON.parse(JSON.stringify(S.synth));applyTrackFx(t);renderTracks();save();toast('Spur '+(S.sel+1)+' spielt jetzt '+S.synth.name+'.')};
   const K=$('#wtKeys');[[-12,'TIEF'],[0,'C'],[4,'E'],[7,'G'],[12,'HOCH']].forEach(([st,lab])=>{const b=el('button','btn',lab);let hd=null;
