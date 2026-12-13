@@ -42,3 +42,9 @@ Aus Jonnys 172 MIDI-Beispielen abgeleitet (breite Lagen, gedoppelte Oberstimme, 
 - `HITS`: Anschlagmuster h_13, h_14, h_push, h_332, h_syn, h_gal (in `#chpat`); GROOVE-ZUFALL nimmt zur Hälfte eines davon.
 - Bass `flow` (BASS: FLIESSEND): Notenart 6 in `bassEvents`, nimmt Grundton/Terz/Quinte mit dem kleinsten Schritt.
 - Neue Folgen in `PL` mit s:'nach deinen Beispielen'.
+
+## Akkorde: Feinschliff-Zeile (2026-12-13 d)
+Zeile `.chrow3` unter AKKORDE, alles in `chordEvents()`:
+- `S.ch.roll` 0/s/h/d (Rollen), `S.ch.top` 0/1/2 (Oberstimme, Motive in `TOPR`), `S.ch.orn` 0/sus/run/both (Auflösen sus4→Terz, Lauf zum nächsten Akkord), `S.ch.reg` -1/0/1 (Lage), `S.ch.feel` 0/1/2 (Oberstimme betont, leichte Zeitstreuung, Steigerung).
+- `S.ch.seed` + `chRng()`: Oberstimme/Verzierung bleiben gleich, bis ZUFALL, ZAUBER oder die Einstellung selbst neu würfelt.
+- `#chmagic` (ZAUBER) mischt nur Griff, Rollen, Oberstimme, Verzierung, Lage, Gefühl. Akkorde, Groove und Bass bleiben.
