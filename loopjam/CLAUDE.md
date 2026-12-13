@@ -57,3 +57,6 @@ Zeile `.chrow3` unter AKKORDE, alles in `chordEvents()`:
 - `melEvents()` hat drei Arten (`melStyle`): `qa` Frage und Antwort (Rhythmen `MQA` aus den Beispielen, Einsatz nach der Eins, Motiv wandert mit den Akkorden), `ped` Pendel (`MPED`, fester Ton kehrt wieder), `frei` (alter Generator). Dazu zufällig Oktav-Dopplung.
 - OBERSTIMME: Rhythmen `TOPR` aus den Beispielen, neue Stufe 3 = OKTAVEN.
 - Die APK wird nur bei Änderungen unter `loopjam/android/` automatisch gebaut; sonst `gh workflow run loopjam-apk.yml` von Hand.
+
+## SONG BAUEN (2026-12-13 g)
+`#sgBuild` → `sgBuild()`: ersetzt Bausteine, Song-Effekte und Automation durch einen fertigen Aufbau (Vorlagen in `SGT`: KLASSISCH, AUFBAU, DROP; jeder Tipp nimmt die nächste). Rollen über `sgRole()` (c/m/v/b/d). Abschnittslänge = kleinstes gemeinsames Vielfaches aus 4 und allen Spurlängen. Abschnittsnamen stehen in `S.arr.mk=[{s,n}]` und werden im Lineal gezeigt; sie sind nur Beschriftung. Das Song-Rückgängig (`sgSnap`) sichert `mk` mit.

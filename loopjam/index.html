@@ -318,7 +318,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
   <div class="pprow songrow" id="songrow"></div>
   <p class="hint" id="parthint">Jeder Teil merkt sich, welche Spuren laufen. Spur antippen schaltet sie nur in diesem Teil an oder aus. Gewechselt wird sauber am Ende des Loops. SONG: Reihenfolge bauen (Feld antippen = anderer Teil), dann läuft der Song von allein und wird so auch exportiert.</p></div>
   <div class="view" id="v-song">
-    <div class="row songtop"><button class="btn" id="sgBack" aria-label="Zurück zu den anderen Bereichen">‹ ZURÜCK</button><button class="btn" id="sgMode">MODUS: LOOP</button><button class="btn" id="sgLoop">WIEDERHOLEN: AN</button><button class="btn sq" id="sgUndo" disabled aria-label="Rückgängig im Song">↶</button><button class="btn sq" id="sgRedo" disabled aria-label="Wiederherstellen im Song">↷</button>
+    <div class="row songtop"><button class="btn" id="sgBack" aria-label="Zurück zu den anderen Bereichen">‹ ZURÜCK</button><button class="btn" id="sgMode">MODUS: LOOP</button><button class="btn" id="sgLoop">WIEDERHOLEN: AN</button><button class="btn" id="sgBuild" aria-label="Song bauen: legt aus deinen Spuren Intro, Strophe, Refrain, Break und Outro an">✨ SONG BAUEN</button><button class="btn sq" id="sgUndo" disabled aria-label="Rückgängig im Song">↶</button><button class="btn sq" id="sgRedo" disabled aria-label="Wiederherstellen im Song">↷</button>
       <span id="sgFade" class="row" hidden><select class="btn" id="sgFi" aria-label="Einblenden"></select><select class="btn" id="sgFo" aria-label="Ausblenden"></select></span>
       <span id="sgSelBox" class="row" hidden><span class="lab">BAUSTEIN</span><input type="range" id="sgVol" min="0" max="1" step="0.01" aria-label="Lautstärke des Bausteins"><button class="btn" id="sgDup">DOPPELN</button><button class="btn" id="sgDel">WEG</button></span>
       <span id="sgFxBox" class="row" hidden><span class="lab">EFFEKT</span><input type="range" id="sgFxVol" min="0" max="1" step="0.01" aria-label="Lautstärke des Effekts"><button class="btn sq" id="sgFxPlay" aria-label="Effekt anhören">▶</button><button class="btn" id="sgFxKey" hidden>TONART: FOLGT</button><button class="btn" id="sgFxDel">WEG</button></span>
@@ -508,7 +508,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 .fdi,.fdo{position:absolute;top:0;bottom:0;pointer-events:none}.fdi{left:0;background:linear-gradient(to top left,transparent 50%,rgba(42,26,14,.5) 50%)}.fdo{right:0;background:linear-gradient(to top right,transparent 50%,rgba(42,26,14,.5) 50%)}#sgFade select{font-size:12px;padding:6px 4px}
 .wav{position:absolute;left:0;top:2px;pointer-events:none}.sgc span,.sgf span{position:relative;z-index:1}.sgc.k-voice .wav,.sgc.k-drums .wav{filter:invert(1)}
 .fxadd{font-size:11px!important;padding:6px 8px!important;background:var(--pink);color:var(--paper)}
-#sgRuler{cursor:pointer}#sgJumpMk{position:absolute;top:0;bottom:0;width:0;border-left:3px dashed var(--pink);pointer-events:none;display:none;z-index:3}
+#sgRuler{cursor:pointer}#sgRuler span.mk{background:var(--pink);color:var(--paper);width:auto!important;padding:0 7px 0 5px;z-index:2;white-space:nowrap;border-radius:0 7px 7px 0}#sgBuild{background:var(--pink);color:var(--paper)}#sgJumpMk{position:absolute;top:0;bottom:0;width:0;border-left:3px dashed var(--pink);pointer-events:none;display:none;z-index:3}
 .aulane{position:absolute;left:0;background:rgba(212,98,26,.06);border-bottom:1px solid rgba(42,26,14,.15);touch-action:none}.aulane svg{display:block}.auf{fill:rgba(212,98,26,.18)}.aup{fill:none;stroke:#D4621A;stroke-width:3;stroke-linejoin:round}.auk{fill:#FEF3E2;stroke:#2A1A0E;stroke-width:3}.auk.sel{fill:#D4621A}.sgl.aul{font-size:11px!important;color:var(--pink);background:rgba(212,98,26,.08)}
 #aupop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:80;background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:10px;width:min(560px,94vw);box-shadow:6px 6px 0 var(--ink)}#aupop[hidden]{display:none}#aulist{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}#aulist .btn{font-size:12px;padding:10px 6px}
 #fxpAuto.on{background:var(--pink);color:var(--paper)}#aubar[hidden]{display:none}#aubar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;background:#fde3cc;border:2px dashed var(--pink);border-radius:10px;padding:6px;margin-bottom:6px;gap:6px}
@@ -597,7 +597,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei. Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-13 f · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-13 g · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -2571,7 +2571,7 @@ function sgVoice(t,i,b,len){const SB=songBeats();if(!SB)return;let bb=b,base=0;i
 const sgFree=(l,s,n,skip)=>S.arr.clips.every(c=>c===skip||c.l!==l||c.s+c.n<=s||c.s>=s+n);
 function sgAutoFill(){tracks.forEach((t,i)=>{if(t.state!=='empty'&&!t.muted&&!S.arr.clips.some(c=>c.l===i)){const n=Math.max(t.bars,4);S.arr.clips.push({l:i,s:0,n:Math.ceil(n/t.bars)*t.bars,v:1})}})}
 function renderSong(){if(curView!=='song')return;sgLay();const bars=Math.max(16,songBars()+8),W=bars*SG.bw,H=SG.top+tracks.length*SG.rh,C=$('#sgCanvas');C.style.width=W+'px';C.style.height=H+'px';
-  const R=$('#sgRuler');R.innerHTML='';for(let b=0;b<bars;b++){const s=el('span',b%4===0?'q':null,String(b+1));s.style.left=b*SG.bw+'px';s.style.width=SG.bw+'px';R.append(s)}
+  const R=$('#sgRuler');R.innerHTML='';const MK=(S.arr.mk||[]);for(let b=0;b<bars;b++){const mk=MK.find(m=>m.s===b),s=el('span',mk?'q mk':b%4===0?'q':null,mk?mk.n:String(b+1));s.style.left=b*SG.bw+'px';s.style.width=SG.bw+'px';R.append(s)}
   const rows=$('#sgRows');rows.innerHTML='';const L=$('#sgLanesIn');L.innerHTML='';L.style.height=H+'px';
   tracks.forEach((t,i)=>{const r=el('div',t.state==='empty'?'off':null);r.style.top=sgTY(i)+'px';r.style.height=SG.rh+'px';rows.append(r);
     const lab=el('div','sgl'+(t.state==='empty'?' off':''));lab.style.top=sgTY(i)+'px';lab.style.height=SG.rh+'px';
@@ -2613,7 +2613,7 @@ $('#sgDup').onclick=()=>{const c=SG.sel;if(!c)return;let s=c.s+c.n;while(!sgFree
 $('#sgDel').onclick=()=>{const c=SG.sel;if(!c)return;hist2();S.arr.clips.splice(S.arr.clips.indexOf(c),1);SG.sel=null;save();renderSong()};
 $('#sgZo').onclick=()=>{SG.bw=Math.max(16,SG.bw-8);renderSong()};$('#sgZi').onclick=()=>{SG.bw=Math.min(80,SG.bw+8);renderSong()};
 // eigenes Rückgängig für die Song-Ansicht
-const sgHist=[],sgFut=[],sgSnap=()=>JSON.stringify({c:S.arr.clips,f:S.arr.fx||[],a:S.arr.au||[]});function sgApply(s){const o=JSON.parse(s);if(Array.isArray(o)){S.arr.clips=o}else{S.arr.clips=o.c;S.arr.fx=o.f;S.arr.au=o.a||[]}SG.sel=null;if(typeof fxSelC!=='undefined')fxSelC=null;save();renderSong()}
+const sgHist=[],sgFut=[],sgSnap=()=>JSON.stringify({c:S.arr.clips,f:S.arr.fx||[],a:S.arr.au||[],m:S.arr.mk||[]});function sgApply(s){const o=JSON.parse(s);if(Array.isArray(o)){S.arr.clips=o}else{S.arr.clips=o.c;S.arr.fx=o.f;S.arr.au=o.a||[];S.arr.mk=o.m||[]}SG.sel=null;if(typeof fxSelC!=='undefined')fxSelC=null;save();renderSong()}
 function sgBtns(){$('#sgUndo').disabled=!sgHist.length;$('#sgRedo').disabled=!sgFut.length}
 function hist2(){sgFut.length=0;sgHist.push(sgSnap());if(sgHist.length>40)sgHist.shift();sgBtns()}
 $('#sgUndo').onclick=()=>{const s=sgHist.pop();if(s){sgFut.push(sgSnap());sgApply(s)}sgBtns()};
@@ -2971,6 +2971,37 @@ renderTop();renderTracks();renderPlay();renderFx();renderSound();loadSamples(); 
 // Eingebaute Effekte werden im Browser selbst erzeugt (keine fremden Samples) und passen sich dem Tempo an.
 const SFX=[['rise2','RISER 2 TAKTE',2],['rise4','RISER 4 TAKTE',4],['rise8','RISER 8 TAKTE',8],['swup','WHOOSH',1],['revc','BECKEN RÜCKWÄRTS',1],['roll','SNARE-WIRBEL',2],['imp','IMPACT',1],['crash','CRASH',1],['sub','SUB-DROP',1],['down','ABFALL',2],['upl','UPLIFTER',1],['horn','AIRHORN',1],['siren','SIRENE',2],['laser','LASER',1],['tstop','TAPE-STOPP',1],['scratch','SCRATCH',1],['glitch','GLITCH',1],['boom','KINO-BOOM',2],['bell','GLOCKE',1],['wind','WIND',2],['zap','ZAP',1],['vox','HEY!',1]];
 const SFXC={},USND={},fxLive=new Set();let fxBus=null,fxSelC=null;
+/* ---------- SONG BAUEN: legt aus den vorhandenen Spuren einen ganzen Song an ----------
+   Rollen: c Akkorde/Flächen, m Melodie/Synth, v Stimme, b Bass, d Drums. Jeder Tipp nimmt den nächsten Aufbau.
+   Dazu Riser vor dem Refrain, Crash auf die Eins, Filterfahrt im Intro und Ausblenden am Ende. ↶ holt den alten Stand zurück. */
+const SGT=[
+  ['KLASSISCH',[['INTRO',1,'c'],['STROPHE',2,'cbdv'],['REFRAIN',2,'*'],['BREAK',1,'cmv'],['REFRAIN',2,'*'],['OUTRO',1,'c']]],
+  ['AUFBAU',[['INTRO',1,'c'],['+ BASS',1,'cb'],['+ DRUMS',1,'cbdv'],['REFRAIN',2,'*'],['BREAK',1,'mv'],['REFRAIN',2,'*'],['OUTRO',1,'c']]],
+  ['DROP',[['INTRO',1,'mv'],['AUFBAU',1,'cmv'],['DROP',2,'*'],['BREAK',1,'cv'],['AUFBAU',1,'cmv'],['DROP',2,'*'],['OUTRO',1,'c']]]];
+let sgTi=-1;
+function sgRole(t){return t.kind==='drums'?'d':t.kind==='voice'?'v':t.chord?'c':t.chordBass||/BASS/i.test(mixName(t)||'')?'b':'m'}
+function sgBuild(){const idx=[];tracks.forEach((t,i)=>{if(t.state!=='empty'&&!t.muted)idx.push(i)});
+  if(!idx.length){toast('Nimm erst ein paar Spuren auf, dann baue ich daraus einen Song.',4000);return}
+  const gcd=(a,b)=>b?gcd(b,a%b):a,u=idx.reduce((a,i)=>{const n=Math.max(1,tracks[i].bars|0);return a*n/gcd(a,n)},4),role={};idx.forEach(i=>role[i]=sgRole(tracks[i]));
+  if(!idx.some(i=>role[i]==='c')){const k=idx.find(i=>role[i]==='m')??idx.find(i=>role[i]==='v')??idx[0];role[k]='c'}
+  sgTi=(sgTi+1)%SGT.length;const [name,secs]=SGT[sgTi],was=T.playing;if(was)stop();hist2();
+  const on={},mk=[],fx=[],au=[];idx.forEach(i=>on[i]=[]);let bar=0,first=true;const full=q=>q==='*';
+  secs.forEach(([nm,k,q],si)=>{const n=k*u;let act=idx.filter(i=>full(q)||q.includes(role[i]));if(!act.length)act=[idx.find(i=>role[i]==='c')];
+    if(!full(q)&&act.length===idx.length&&idx.length>1)act=act.filter(i=>role[i]!=='d'||idx.every(j=>role[j]==='d'));
+    act.forEach(i=>on[i].push([bar,n,si===0?'in':si===secs.length-1?'out':'']));mk.push({s:bar,n:nm});
+    const hi=full(q),prev=si>0?secs[si-1]:null;
+    if(hi&&bar>=2){const rb=prev&&prev[1]*u>=8&&first?4:2;fx.push({k:rb===4?'rise4':'rise2',s:bar-rb,v:.8,r:0});fx.push({k:'crash',s:bar,v:.8,r:0});
+      if(name==='DROP'){fx.push({k:'roll',s:bar-2,v:.7,r:1});fx.push({k:'imp',s:bar,v:.8,r:1})}first=false}
+    if(nm==='BREAK')fx.push({k:'down',s:bar,v:.6,r:1});
+    if(nm==='AUFBAU'&&name==='DROP')act.filter(i=>role[i]==='c').forEach(i=>au.push([i,'hp',[[bar*4,0],[(bar+n)*4-.05,.55],[(bar+n)*4,0]]]));
+    if(si===0)act.forEach(i=>{if(role[i]!=='d')au.push([i,'lp',[[0,.5],[n*4,1]]])});
+    bar+=n});
+  const clips=[];idx.forEach(i=>{let cur=null;on[i].forEach(([s,n,tag])=>{if(cur&&cur.s+cur.n===s){cur.n+=n;if(tag==='out')cur.fo=Math.min(n*4,16)}else{cur={l:i,s,n,v:1};if(tag==='in'&&role[i]!=='d')cur.fi=Math.min(n*2,8);if(tag==='out')cur.fo=Math.min(n*4,16);clips.push(cur)}})});
+  const A=[];au.forEach(([l,p,pts])=>{let a=A.find(x=>x.l===l&&x.p===p);if(!a){a={l,p,pts:[]};A.push(a)}a.pts.push(...pts);a.pts.sort((x,y)=>x[0]-y[0])});
+  S.arr.clips=clips;S.arr.fx=fx.filter(c=>c.s>=0);S.arr.fxn=Math.max(2,S.arr.fxn||1);S.arr.au=A;S.arr.mk=mk;S.playMode='song';SG.sel=null;if(typeof fxSelC!=='undefined')fxSelC=null;
+  T.from=0;T.fxFrom=0;save();renderSong();if(was)play();
+  toast('✨ Song gebaut: '+name+', '+bar+' Takte ('+Math.round(bar*4*60/S.bpm)+' s). Nochmal tippen = anderer Aufbau, ↶ holt den alten zurück.',6000)}
+$('#sgBuild').onclick=()=>{ensureAudio();sgBuild()};
 const fxl=()=>Array.isArray(S.arr.fx)?S.arr.fx:(S.arr.fx=[]);
 function fxName(k){if(k.startsWith('u:')){const u=USND[k.slice(2)];return u?u.name:'FEHLT'}const d=SFX.find(x=>x[0]===k);return d?d[1]:k}
 function fxBars(k){const d=SFX.find(x=>x[0]===k);if(d)return d[2];const u=USND[k.slice(2)];return u?Math.max(1,Math.ceil(u.buf.duration*S.bpm/240-.05)):1}
