@@ -35,3 +35,10 @@ Live: https://jonizibl.github.io/loopjam/ (GitHub Pages, Branch `main`, dieser O
 - **Splice-Samples dürfen nicht in die öffentliche App** (Splice-Bedingungen verbieten das Weitergeben als Samples). Erlaubt: Jonny lädt sie nur für sich als EIGENE SOUNDS. Alternative: frei lizenzierte Bibliotheken (CC0/MIT), Lizenz vorher prüfen.
 - Bei Retro-Farbe fehlen im Vergleich zu RC-20 v2 noch: Grains/Pitch beim Echo, Varispeed, verschiebbare Module, und Raum/Digital/Verlust laufen noch nicht im Echo mit.
 - Bei verschobenen Slide-Noten in der Piano Roll wandern die Gleit-Ziele nicht mit.
+
+## Akkorde: Griffe und Anschläge (2026-12-13 c)
+Aus Jonnys 172 MIDI-Beispielen abgeleitet (breite Lagen, gedoppelte Oberstimme, offene Quinten, Slash-Bässe, wenige Septimen, add9/sus2).
+- `S.ch.vo` (Select `#chvo`): n/wide/top/pow/big, Standard `wide`. Umsetzung in `chGrip()`; Lautstärke wird über `nv` an die Tonzahl angepasst.
+- `HITS`: Anschlagmuster h_13, h_14, h_push, h_332, h_syn, h_gal (in `#chpat`); GROOVE-ZUFALL nimmt zur Hälfte eines davon.
+- Bass `flow` (BASS: FLIESSEND): Notenart 6 in `bassEvents`, nimmt Grundton/Terz/Quinte mit dem kleinsten Schritt.
+- Neue Folgen in `PL` mit s:'nach deinen Beispielen'.

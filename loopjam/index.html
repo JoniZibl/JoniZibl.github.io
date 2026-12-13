@@ -321,10 +321,11 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
     <div class="row wrap">
       <select class="btn" id="chinst" aria-label="Instrument für die Akkorde"></select>
       <select class="btn" id="chbars" aria-label="Länge in Takten"><option value="1">1 TAKT</option><option value="2">2 TAKTE</option><option value="4">4 TAKTE</option><option value="8">8 TAKTE</option></select>
-      <select class="btn" id="chpat" aria-label="Spielweise"><option value="rnd">GROOVE-ZUFALL</option><option value="rhy">RHYTHMUS</option><option value="hold">GEHALTEN</option><option value="arp">ZERLEGT</option><option value="a_up8">ARP HOCH 1/8</option><option value="a_up16">ARP HOCH 1/16</option><option value="a_dn16">ARP RUNTER 1/16</option><option value="a_ud16">ARP HOCH-RUNTER 1/16</option><option value="a_rnd16">ARP ZUFALL 1/16</option><option value="a_oct16">ARP OKTAVEN 1/16</option><option value="a_tri">ARP TRIOLEN</option><option value="a_alb">ALBERTI 1/8</option><option value="a_pul">PULS 1/8</option><option value="a_brk">GEBROCHEN</option></select>
+      <select class="btn" id="chvo" aria-label="Griff: wie breit der Akkord gespielt wird"><option value="n">GRIFF: ENG</option><option value="wide">GRIFF: BREIT</option><option value="top">GRIFF: GLANZ</option><option value="pow">GRIFF: OFFEN</option><option value="big">GRIFF: RIESIG</option></select>
+      <select class="btn" id="chpat" aria-label="Spielweise"><option value="rnd">GROOVE-ZUFALL</option><option value="rhy">RHYTHMUS</option><option value="hold">GEHALTEN</option><option value="h_13">STOSS 1 + 3</option><option value="h_14">STOSS 1 + 4</option><option value="h_push">PUSH</option><option value="h_332">3-3-2</option><option value="h_syn">SYNKOPE</option><option value="h_gal">GALOPP</option><option value="arp">ZERLEGT</option><option value="a_up8">ARP HOCH 1/8</option><option value="a_up16">ARP HOCH 1/16</option><option value="a_dn16">ARP RUNTER 1/16</option><option value="a_ud16">ARP HOCH-RUNTER 1/16</option><option value="a_rnd16">ARP ZUFALL 1/16</option><option value="a_oct16">ARP OKTAVEN 1/16</option><option value="a_tri">ARP TRIOLEN</option><option value="a_alb">ALBERTI 1/8</option><option value="a_pul">PULS 1/8</option><option value="a_brk">GEBROCHEN</option></select>
     </div>
     <div class="row wrap chrow2">
-      <select class="btn" id="chbass" aria-label="Bass zu den Akkorden"><option value="off">OHNE BASS</option><option value="root">BASS: GRUNDTON</option><option value="eight">BASS: ACHTEL</option><option value="groove">BASS: GROOVE</option><option value="rnd">BASS: ZUFALL</option></select>
+      <select class="btn" id="chbass" aria-label="Bass zu den Akkorden"><option value="off">OHNE BASS</option><option value="root">BASS: GRUNDTON</option><option value="flow">BASS: FLIESSEND</option><option value="eight">BASS: ACHTEL</option><option value="groove">BASS: GROOVE</option><option value="rnd">BASS: ZUFALL</option></select>
       <select class="btn" id="chbsnd" aria-label="Bass-Sound für die Akkorde"></select>
       <span class="sp"></span><span id="chname" hidden></span>
       <button class="btn big-btn" id="chrand">ZUFALL</button>
@@ -573,7 +574,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei. Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-13 b · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-13 c · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -1172,6 +1173,12 @@ let curView='play';
 // Bekannte Akkordfolgen, die immer funktionieren. Stufen: 0 = erste Stufe der Tonart.
 // x = Farbe pro Akkord: 0 Dreiklang, 7 Septime, 9 add9, 2 sus2, 4 sus4 (alles leitereigen, klingt also immer passend)
 const PL={dur:[
+  {n:'Offene Weite',s:'nach deinen Beispielen',p:[5,3,0,2],x:[0,9,0,0]},
+  {n:'Schwebend',s:'nach deinen Beispielen',p:[3,5,4,2],x:[9,0,2,0]},
+  {n:'Heimweg',s:'nach deinen Beispielen',p:[0,3,0,4],x:[9,0,0,4]},
+  {n:'Abendrot',s:'nach deinen Beispielen',p:[5,4,0,1],x:[0,0,9,7]},
+  {n:'Lange Reise',s:'nach deinen Beispielen',p:[5,3,0,5,4,3,0,0],x:[0,9,0,0,2,0,9,2]},
+  {n:'Rundlauf',s:'nach deinen Beispielen',p:[0,3,0,5,4,0,3,4],x:[0,9,0,0,2,0,0,4]},
   {n:'Pop-Hymne',s:'Let It Be · With or Without You',p:[0,4,5,3],x:[9,0,7,9]},
   {n:'Gefühlvoller Pop',s:'Numb · Love the Way You Lie',p:[5,3,0,4],x:[7,9,9,4]},
   {n:'50er Doo-Wop',s:'Stand By Me · Earth Angel',p:[0,5,3,4],x:[0,7,0,7]},
@@ -1187,6 +1194,10 @@ const PL={dur:[
   {n:'Let-It-Be lang',s:'Strophe und Refrain',p:[0,4,5,3,0,4,3,0],x:[9,0,7,9,9,4,7,9]},
   {n:'Pop-Punk',s:'Vier-Akkord-Klassiker',p:[0,4,5,3,5,3,0,4],x:[0,0,0,0,7,9,9,4]}],
  moll:[
+  {n:'Hochebene',s:'nach deinen Beispielen',p:[2,5,6,5],x:[0,9,0,0]},
+  {n:'Nachtfahrt',s:'nach deinen Beispielen',p:[3,5,0,6],x:[0,0,9,0]},
+  {n:'Pendel',s:'nach deinen Beispielen',p:[3,0,6,0],x:[7,0,0,2]},
+  {n:'Dämmerung',s:'nach deinen Beispielen',p:[5,2,3,2],x:[9,0,0,0]},
   {n:'Episch',s:'Name of Love · Zombie',p:[0,5,2,6],x:[7,7,9,0]},
   {n:'Hello-Folge',s:'Hello (Adele)',p:[0,2,6,5],x:[7,9,0,7]},
   {n:'Unsterblich',s:'My Immortal',p:[0,5,6,4],x:[0,7,0,7]},
@@ -1232,17 +1243,28 @@ function randLens(){const n=chSlots(),tot=S.bars*4,L=tot/n,eq=Array(n).fill(L);i
   const bd=[0];for(let k=1;k<n;k++)bd.push(k*L+pk(L>=4?[-1,1,-1,1,-2,2,-2,2,-.5,0]:[-1,1,-1,1,-.5,.5,0]));bd.push(tot);
   const out=bd.slice(1).map((x,i)=>x-bd[i]);return out.every(x=>x>=1)?out:eq}
 // zufälliger Anschlag-Rhythmus pro Akkord auf dem Achtel-Raster, mit Betonungen
-function genRhy(){S.ch.rl=S.ch.len.map(L=>{const o=[[0,1]];for(let t=.5;t<L;t+=.5){const on=t%1===0;if(Math.random()<(on?.45:.32))o.push([t,on?.85:.68])}
+function genRhy(){if(Math.random()<.5){const P=pk(Object.values(HITS));S.ch.rl=S.ch.len.map(L=>{const h=[];for(let k=0;k*4<L;k++)P.forEach(t=>{if(t+k*4<L-.2)h.push(t+k*4)});return h.map((t,j)=>[t,((j<h.length-1?h[j+1]:L)-t)*.95,j?(t%1?.75:.86):1])});return}
+  S.ch.rl=S.ch.len.map(L=>{const o=[[0,1]];for(let t=.5;t<L;t+=.5){const on=t%1===0;if(Math.random()<(on?.45:.32))o.push([t,on?.85:.68])}
   if(o.length<2&&L>=2)o.push([L>=3?1.5:1,.75]);return o.map(([t,v],i)=>[t,Math.min(1.6,((i<o.length-1?o[i+1][0]:L)-t)*.88),v])})}
 function fitProg(){const n=chSlots(),c=S.ch,tot=S.bars*4;if(!c.x||c.x.length!==c.prog.length)c.x=c.prog.map((_,i)=>(c.x&&c.x[i])||0);if(c.prog.length!==n){const q=[],qx=[];for(let i=0;i<n;i++){q.push(c.prog[i%c.prog.length]);qx.push(c.x[i%c.x.length])}c.prog=q;c.x=qx}
   if(!c.len||c.len.length!==n||Math.abs(c.len.reduce((x,y)=>x+y,0)-tot)>.01){c.len=Array(n).fill(tot/n);c.rl=[];c.bl=[]}
   if(c.sel>=n)c.sel=0}
+/* Griffe und Anschläge nach Jonnys Akkord-Beispielen: breite Lagen, gedoppelte Oberstimme, offene Quinten, Stöße auf 1+3, 1+4, Push, 3-3-2 */
+const HITS={h_13:[0,2],h_14:[0,3],h_push:[0,2,3.5],h_332:[0,1.5,3],h_syn:[0,1,2,2.5,3.5],h_gal:[0,.75,1.5,3]};
+function chGrip(vs,r,x,base){const vo=S.ch.vo||'wide',n=vs.length,top=vs[n-1];
+  if(vo==='n')return vs;
+  if(vo==='top')return vs.concat([top+7,top+14]);
+  if(vo==='pow'){let b=base*7+r;if(r>=4)b-=7;const o=[b,b+4,b+7,b+11];if(x===9)o.push(b+15);if(x===2)o.push(b+8);if(x===4)o.push(b+10);return o}
+  const w=[vs[0]].concat(vs.slice(2),[vs[1]+7]).sort((a,b)=>a-b);
+  if(vo==='big'){const t=w[w.length-1];return [vs[0]-7].concat(w,[t+7])}
+  return w}
 function chordEvents(){
   const c=S.ch,p=chSyn(),base=4-(p.oct||0),ev=[],strum=p.set==='guitar'?.03:.008;let t0=0;
   if(c.pat==='rnd'&&(!c.rl||c.rl.length!==c.len.length))genRhy();
-  let prev=null;c.prog.forEach((r,i)=>{const L=c.len[i],lo=r>=3?-1:0,vs=voiceChord(r,chX(i),base,prev);prev=vs;const tones=vs.map(s=>({d:((s%7)+7)%7,o:Math.floor(s/7)})),bass={d:r,o:base-1+lo};
-    const add=(tn,t,dur,k,v)=>ev.push({t:t0+t+(k||0)*strum,dur,d:tn.d,o:tn.o,v:(v||1)*hum()});add(bass,0,L-.1,0,.9);
+  let prev=null;c.prog.forEach((r,i)=>{const L=c.len[i],lo=r>=3?-1:0,vs0=voiceChord(r,chX(i),base,prev),vs=chGrip(vs0,r,chX(i),base),nv=Math.sqrt(3/Math.max(3,vs.length));prev=vs0;const tones=vs.map(s=>({d:((s%7)+7)%7,o:Math.floor(s/7)})),bass={d:r,o:base-1+lo};
+    const add=(tn,t,dur,k,v)=>ev.push({t:t0+t+(k||0)*strum,dur,d:tn.d,o:tn.o,v:(v||1)*nv*hum()});add(bass,0,L-.1,0,.9/nv);
     if(c.pat==='hold')tones.forEach((tn,k)=>add(tn,0,L-.1,k));
+    else if(HITS[c.pat]){const h=[];for(let k=0;k*4<L;k++)HITS[c.pat].forEach(t=>{if(t+k*4<L-.2)h.push(t+k*4)});h.forEach((t,j)=>tones.forEach((tn,k)=>add(tn,t,((j<h.length-1?h[j+1]:L)-t)*.95,k,j?(t%1?.78:.88):1)))}
     else if(c.pat==='rhy')[[0,1.4,1],[1.5,.9,.75],[2.5,.9,.85],[3.5,.45,.7],[4,1.4,.95],[5.5,.9,.75],[6.5,.9,.8]].filter(x=>x[0]<L).forEach(([t,d,v])=>tones.forEach((tn,k)=>add(tn,t,Math.min(d,L-t),k,v)));
     else if(c.pat==='rnd')c.rl[i].filter(x=>x[0]<L).forEach(([t,d,v])=>tones.forEach((tn,k)=>add(tn,t,Math.min(d,L-t),k,v)));
     else if(c.pat.startsWith('a_'))chArp(c.pat,tones,L,add);
@@ -1269,13 +1291,13 @@ const BRHY=[[0,1.5,2,3],[0,1.5,2.5,3.5],[0,.5,1.5,2,3,3.5],[0,2,2.5,3.5],[0,1,2,
 function genBassRnd(){S.ch.bl=S.ch.len.map(L=>{const on=[];for(let k=0;k*4<L;k++)pk(BRHY).forEach(t=>{if(t+k*4<L)on.push(t+k*4)});
   return on.map((t,i)=>{const last=i===on.length-1,nx=last?L:on[i+1];return [t,Math.min(1.4,(nx-t)*.9),i===0?0:(last&&Math.random()<.4?pk([4,5]):pk([0,0,0,0,2,2,3,1]))]})})}
 function bassLine(i,L){const b=S.ch.bass;
-  if(b==='root')return [[0,L-.1,0]];
+  if(b==='root')return [[0,L-.1,0]];if(b==='flow')return [[0,L-.1,6]];
   if(b==='eight')return Array.from({length:Math.round(L*2)},(_,s)=>[s*.5,.42,0]);
   if(b==='groove'){const o=[];for(let k=0;k*4<L;k++)[[0,1.4,0],[1.5,.4,0],[2,.9,2],[3,.4,3],[3.5,.4,0]].forEach(x=>{const tt=x[0]+k*4;if(tt<L)o.push([tt,Math.min(x[1],L-tt),x[2]])});return o}
   if(!S.ch.bl||S.ch.bl.length!==S.ch.len.length)genBassRnd();return S.ch.bl[i].filter(x=>x[0]<L)}
-function bassEvents(){const c=S.ch,n=c.prog.length,sc=SCALES[S.scale],ev=[];let t0=0;
+function bassEvents(){const c=S.ch,n=c.prog.length,sc=SCALES[S.scale],ev=[];let t0=0,pD=null;
   c.prog.forEach((r,i)=>{const L=c.len[i],nr=c.prog[(i+1)%n],bo=24+S.root+sc[r]<28?2:1;
-    bassLine(i,L).forEach(([tt,dur,k],j)=>{const D=k===4?nr-1+(nr>r?0:nr<r-3?7:0):k===5?nr+1+(nr<r-3?7:0):r+[0,2,4,7][k];ev.push({t:t0+tt,dur,d:((D%7)+7)%7,o:bo+Math.floor(D/7),v:(j?(tt%1?.78:.88):1)*hum()})});t0+=L});
+    bassLine(i,L).forEach(([tt,dur,k],j)=>{let D6=r;if(k===6){const bm=q=>24+S.root+12*Math.floor(q/7)+sc[((q%7)+7)%7];if(pD===null){if(bm(D6)<28)D6+=7}else{let bd=99;[r,r+2,r+4,r-7,r-5,r-3,r+7,r+9].forEach(q=>{const m=bm(q),dd=Math.abs(q-pD)+((q-r)%7===0?-.4:0)+(m<28||m>45?9:0);if(dd<bd){bd=dd;D6=q}})}pD=D6}const D=k===6?D6:k===4?nr-1+(nr>r?0:nr<r-3?7:0):k===5?nr+1+(nr<r-3?7:0):r+[0,2,4,7][k];ev.push({t:t0+tt,dur,d:((D%7)+7)%7,o:(k===6?1:bo)+Math.floor(D/7),v:(j?(tt%1?.78:.88):1)*hum()})});t0+=L});
   return ev}
 function writeBass(ct){
   let t=tracks.find(x=>x.chordBass);
@@ -1295,7 +1317,7 @@ function renderChords(){
       ensureAudio();if(!tracks[S.sel].chord)chPreview(k,0)};$('#chpick').append(b)}
   $('#chlenv').textContent=fmtLen(c.len[c.sel]);$('#chcol').textContent='FARBE: '+({0:'PUR',7:'7',9:'ADD9',2:'SUS2',4:'SUS4'})[chX(c.sel)];
   $('#chname').textContent=c.name?c.name+' · '+c.song:'';
-  chInstOpts();$('#chinst').value=c.inst;$('#chbars').value=S.bars;$('#chpat').value=c.pat;
+  chInstOpts();$('#chinst').value=c.inst;$('#chbars').value=S.bars;$('#chpat').value=c.pat;$('#chvo').value=c.vo||'wide';
   $('#chbass').value=c.bass;$('#chbsnd').value=S.bass.snd;{const w=$('#chbsnd-sw');if(w)w.hidden=c.bass==='off'&&c.inst!=='NUR BASS'}$('#chput').textContent=t.chord?'LÄUFT':'AUF SPUR '+(S.sel+1);
 }
 function setKey(){if(curView==='chord')renderChords();if(ctx){tracks.forEach(t=>{if(t.buf){updateShift(t);resync(t)}});applyFx()}renderPlay();renderTracks();save()}
@@ -1592,6 +1614,7 @@ function chSyn(){const m=(S.mySyn||[]).find(x=>x.name===S.ch.inst);return m?{...
 function chInstOpts(){const s=$('#chinst'),want=PGROUPS.flatMap(g=>g[1]).concat((S.mySyn||[]).map(m=>m.name),['NUR BASS']);if(s.options.length===want.length&&[...s.options].every((o,i)=>o.value===want[i]))return;s.innerHTML='';want.forEach(n=>{const o=el('option');o.value=n;o.textContent=n;s.append(o)})}
 chInstOpts();
 $('#chinst').onchange=e=>{S.ch.inst=e.target.value;if(S.ch.inst!=='NUR BASS')needPatch(chSyn());writeChords(false);renderChords();renderTracks();save()};
+$('#chvo').onchange=e=>{S.ch.vo=e.target.value;fitProg();writeChords(false);save()};
 $('#chpat').onchange=e=>{S.ch.pat=e.target.value;if(S.ch.pat==='rnd'){fitProg();genRhy()}writeChords(false);save()};
 $('#chshort').onclick=()=>chLen(-.5);$('#chlong').onclick=()=>chLen(.5);
 $('#chbars').onchange=e=>{S.bars=+e.target.value;renderTop();writeChords(false);renderChords();save()};
