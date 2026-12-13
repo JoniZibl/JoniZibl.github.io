@@ -48,3 +48,6 @@ Zeile `.chrow3` unter AKKORDE, alles in `chordEvents()`:
 - `S.ch.roll` 0/s/h/d (Rollen), `S.ch.top` 0/1/2 (Oberstimme, Motive in `TOPR`), `S.ch.orn` 0/sus/run/both (Auflösen sus4→Terz, Lauf zum nächsten Akkord), `S.ch.reg` -1/0/1 (Lage), `S.ch.feel` 0/1/2 (Oberstimme betont, leichte Zeitstreuung, Steigerung).
 - `S.ch.seed` + `chRng()`: Oberstimme/Verzierung bleiben gleich, bis ZUFALL, ZAUBER oder die Einstellung selbst neu würfelt.
 - `#chmagic` (ZAUBER) mischt nur Griff, Rollen, Oberstimme, Verzierung, Lage, Gefühl. Akkorde, Groove und Bass bleiben.
+
+## Akkord-Reiter fürs Handy (2026-12-13 e)
+`#v-chord`: oben die Akkordfelder, darunter `.chbar` mit den vier Seiten `#chseg` (AKKORD, KLANG, SPIELART, BASS) und rechts ZAUBER, ZUFALL, AUF SPUR. Die Einstellungen liegen in `.chpg[data-pg]`, umgeschaltet mit `chPage()`. Neue Akkord-Einstellungen bitte in die passende Seite legen, nicht als weitere Zeile.

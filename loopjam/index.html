@@ -237,6 +237,16 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 #v-chord .big-btn{padding:10px 9px;font-size:13px}
 #v-chord .row.wrap{gap:6px}
 #chrand{background:var(--pink);color:var(--paper)}
+/* Akkord-Reiter fürs Handy: vier Seiten statt vieler kleiner Zeilen */
+.chpg[hidden]{display:none!important}
+#v-chord .chbar{gap:6px;flex-wrap:wrap;align-items:center}
+#chseg{display:flex;gap:0;border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--paper)}
+#chseg .btn{border:0;border-radius:0;box-shadow:none;font-size:11px;padding:10px 11px;margin:0;transform:none}
+#chseg .btn+.btn{border-left:2px solid var(--ink)}
+#chseg .btn.on{background:var(--ink);color:var(--paper)}
+#v-chord .chgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:8px;align-content:start}
+#v-chord .chgrid select.btn,#v-chord .chgrid .swsel{font-size:12px;padding:14px 8px;width:100%;min-width:0}
+@media (max-height:400px){#v-chord .chgrid select.btn,#v-chord .chgrid .swsel{padding:11px 8px}#chseg .btn{padding:7px 10px}}
 #v-chord .row.wrap.chrow3{gap:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#v-chord .row.wrap.chrow3>*{flex:none}#v-chord .row.wrap.chrow3 .btn,#v-chord .row.wrap.chrow3 .swsel{font-size:9.5px;padding-left:4px;padding-right:3px}#chmagic{background:var(--ink);color:var(--paper)}
 #v-track{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-content:start}#v-track #bars .btn,#v-track #passes .btn{min-width:0}
 #v-track .col{display:grid;gap:7px;align-content:start}#v-track .tsl{display:block;width:100%}#v-track .sl{display:flex;gap:10px;align-items:center;width:100%}#v-track .sl input{flex:1;min-width:0;width:auto}
@@ -318,27 +328,30 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
   <div class="view" id="v-mix"><div class="mix" id="mix"></div></div>
   <div class="view" id="v-chord">
     <div class="chslots" id="chslots"></div>
-    <div class="row"><div class="chpick sp" id="chpick"></div><button class="btn" id="chcol" aria-label="Farbe des gewählten Akkords">FARBE: PUR</button><div class="grp box" id="chlenbox"><button class="btn sq" id="chshort" aria-label="Gewählten Akkord einen halben Schlag kürzer">−</button><span id="chlenv">4 Schläge</span><button class="btn sq" id="chlong" aria-label="Gewählten Akkord einen halben Schlag länger">+</button></div></div>
-    <div class="row wrap">
-      <select class="btn" id="chinst" aria-label="Instrument für die Akkorde"></select>
-      <select class="btn" id="chbars" aria-label="Länge in Takten"><option value="1">1 TAKT</option><option value="2">2 TAKTE</option><option value="4">4 TAKTE</option><option value="8">8 TAKTE</option></select>
-      <select class="btn" id="chvo" aria-label="Griff: wie breit der Akkord gespielt wird"><option value="n">GRIFF: ENG</option><option value="wide">GRIFF: BREIT</option><option value="top">GRIFF: GLANZ</option><option value="pow">GRIFF: OFFEN</option><option value="big">GRIFF: RIESIG</option></select>
-      <select class="btn" id="chpat" aria-label="Spielweise"><option value="rnd">GROOVE-ZUFALL</option><option value="rhy">RHYTHMUS</option><option value="hold">GEHALTEN</option><option value="h_13">STOSS 1 + 3</option><option value="h_14">STOSS 1 + 4</option><option value="h_push">PUSH</option><option value="h_332">3-3-2</option><option value="h_syn">SYNKOPE</option><option value="h_gal">GALOPP</option><option value="arp">ZERLEGT</option><option value="a_up8">ARP HOCH 1/8</option><option value="a_up16">ARP HOCH 1/16</option><option value="a_dn16">ARP RUNTER 1/16</option><option value="a_ud16">ARP HOCH-RUNTER 1/16</option><option value="a_rnd16">ARP ZUFALL 1/16</option><option value="a_oct16">ARP OKTAVEN 1/16</option><option value="a_tri">ARP TRIOLEN</option><option value="a_alb">ALBERTI 1/8</option><option value="a_pul">PULS 1/8</option><option value="a_brk">GEBROCHEN</option></select>
-    </div>
-    <div class="row wrap chrow3">
-      <select class="btn" id="chroll" aria-label="Akkord rollen: Töne nacheinander anschlagen"><option value="0">ROLLEN: AUS</option><option value="s">ROLLEN: LEICHT</option><option value="h">ROLLEN: HARFE</option><option value="d">ROLLEN: RUNTER</option></select>
-      <select class="btn" id="chtop" aria-label="Oberstimme: kleine Melodie über den Akkorden"><option value="0">OBERSTIMME: AUS</option><option value="1">OBERSTIMME: RUHIG</option><option value="2">OBERSTIMME: BEWEGT</option></select>
-      <select class="btn" id="chorn" aria-label="Verzierung"><option value="0">VERZIERUNG: AUS</option><option value="sus">VERZIERUNG: AUFLÖSEN</option><option value="run">VERZIERUNG: LAUF</option><option value="both">VERZIERUNG: BEIDES</option></select>
-      <select class="btn" id="chreg" aria-label="Lage der Akkorde"><option value="-1">LAGE: TIEF</option><option value="0">LAGE: MITTE</option><option value="1">LAGE: HOCH</option></select>
-      <select class="btn" id="chfeel" aria-label="Gefühl: Betonung und kleine Unregelmäßigkeiten"><option value="0">GEFÜHL: AUS</option><option value="1">GEFÜHL: LEICHT</option><option value="2">GEFÜHL: STARK</option></select>
-    </div>
-    <div class="row wrap chrow2">
-      <select class="btn" id="chbass" aria-label="Bass zu den Akkorden"><option value="off">OHNE BASS</option><option value="root">BASS: GRUNDTON</option><option value="flow">BASS: FLIESSEND</option><option value="eight">BASS: ACHTEL</option><option value="groove">BASS: GROOVE</option><option value="rnd">BASS: ZUFALL</option></select>
-      <select class="btn" id="chbsnd" aria-label="Bass-Sound für die Akkorde"></select>
+    <div class="row chbar">
+      <div class="chseg" id="chseg" role="tablist" aria-label="Einstellungen für die Akkorde"><button class="btn" data-pg="a">AKKORD</button><button class="btn" data-pg="k">KLANG</button><button class="btn" data-pg="s">SPIELART</button><button class="btn" data-pg="b">BASS</button></div>
       <span class="sp"></span><span id="chname" hidden></span>
       <button class="btn big-btn" id="chmagic" aria-label="Zauber: stellt Griff, Rollen, Oberstimme, Verzierung und Gefühl neu zusammen">✨ ZAUBER</button>
       <button class="btn big-btn" id="chrand">ZUFALL</button>
       <button class="btn big-btn" id="chput">AUF SPUR 1 LEGEN</button>
+    </div>
+    <div class="row chpg" data-pg="a"><div class="chpick sp" id="chpick"></div><button class="btn" id="chcol" aria-label="Farbe des gewählten Akkords">FARBE: PUR</button><div class="grp box" id="chlenbox"><button class="btn sq" id="chshort" aria-label="Gewählten Akkord einen halben Schlag kürzer">−</button><span id="chlenv">4 Schläge</span><button class="btn sq" id="chlong" aria-label="Gewählten Akkord einen halben Schlag länger">+</button></div></div>
+    <div class="chpg chgrid" data-pg="k">
+      <select class="btn" id="chinst" aria-label="Instrument für die Akkorde"></select>
+      <select class="btn" id="chbars" aria-label="Länge in Takten"><option value="1">1 TAKT</option><option value="2">2 TAKTE</option><option value="4">4 TAKTE</option><option value="8">8 TAKTE</option></select>
+      <select class="btn" id="chvo" aria-label="Griff: wie breit der Akkord gespielt wird"><option value="n">GRIFF: ENG</option><option value="wide">GRIFF: BREIT</option><option value="top">GRIFF: GLANZ</option><option value="pow">GRIFF: OFFEN</option><option value="big">GRIFF: RIESIG</option></select>
+      <select class="btn" id="chreg" aria-label="Lage der Akkorde"><option value="-1">LAGE: TIEF</option><option value="0">LAGE: MITTE</option><option value="1">LAGE: HOCH</option></select>
+    </div>
+    <div class="chpg chgrid" data-pg="s">
+      <select class="btn" id="chpat" aria-label="Spielweise"><option value="rnd">GROOVE-ZUFALL</option><option value="rhy">RHYTHMUS</option><option value="hold">GEHALTEN</option><option value="h_13">STOSS 1 + 3</option><option value="h_14">STOSS 1 + 4</option><option value="h_push">PUSH</option><option value="h_332">3-3-2</option><option value="h_syn">SYNKOPE</option><option value="h_gal">GALOPP</option><option value="arp">ZERLEGT</option><option value="a_up8">ARP HOCH 1/8</option><option value="a_up16">ARP HOCH 1/16</option><option value="a_dn16">ARP RUNTER 1/16</option><option value="a_ud16">ARP HOCH-RUNTER 1/16</option><option value="a_rnd16">ARP ZUFALL 1/16</option><option value="a_oct16">ARP OKTAVEN 1/16</option><option value="a_tri">ARP TRIOLEN</option><option value="a_alb">ALBERTI 1/8</option><option value="a_pul">PULS 1/8</option><option value="a_brk">GEBROCHEN</option></select>
+      <select class="btn" id="chroll" aria-label="Akkord rollen: Töne nacheinander anschlagen"><option value="0">ROLLEN: AUS</option><option value="s">ROLLEN: LEICHT</option><option value="h">ROLLEN: HARFE</option><option value="d">ROLLEN: RUNTER</option></select>
+      <select class="btn" id="chtop" aria-label="Oberstimme: kleine Melodie über den Akkorden"><option value="0">OBERSTIMME: AUS</option><option value="1">OBERSTIMME: RUHIG</option><option value="2">OBERSTIMME: BEWEGT</option></select>
+      <select class="btn" id="chorn" aria-label="Verzierung"><option value="0">VERZIERUNG: AUS</option><option value="sus">VERZIERUNG: AUFLÖSEN</option><option value="run">VERZIERUNG: LAUF</option><option value="both">VERZIERUNG: BEIDES</option></select>
+      <select class="btn" id="chfeel" aria-label="Gefühl: Betonung und kleine Unregelmäßigkeiten"><option value="0">GEFÜHL: AUS</option><option value="1">GEFÜHL: LEICHT</option><option value="2">GEFÜHL: STARK</option></select>
+    </div>
+    <div class="chpg chgrid" data-pg="b">
+      <select class="btn" id="chbass" aria-label="Bass zu den Akkorden"><option value="off">OHNE BASS</option><option value="root">BASS: GRUNDTON</option><option value="flow">BASS: FLIESSEND</option><option value="eight">BASS: ACHTEL</option><option value="groove">BASS: GROOVE</option><option value="rnd">BASS: ZUFALL</option></select>
+      <select class="btn" id="chbsnd" aria-label="Bass-Sound für die Akkorde"></select>
     </div>
   </div>
 
@@ -583,7 +596,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei. Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-13 d · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-13 e · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -1645,6 +1658,8 @@ function chSyn(){const m=(S.mySyn||[]).find(x=>x.name===S.ch.inst);return m?{...
 function chInstOpts(){const s=$('#chinst'),want=PGROUPS.flatMap(g=>g[1]).concat((S.mySyn||[]).map(m=>m.name),['NUR BASS']);if(s.options.length===want.length&&[...s.options].every((o,i)=>o.value===want[i]))return;s.innerHTML='';want.forEach(n=>{const o=el('option');o.value=n;o.textContent=n;s.append(o)})}
 chInstOpts();
 $('#chinst').onchange=e=>{S.ch.inst=e.target.value;if(S.ch.inst!=='NUR BASS')needPatch(chSyn());writeChords(false);renderChords();renderTracks();save()};
+function chPage(p){document.querySelectorAll('#v-chord .chpg').forEach(e=>e.hidden=e.dataset.pg!==p);document.querySelectorAll('#chseg .btn').forEach(b=>{b.classList.toggle('on',b.dataset.pg===p);b.setAttribute('aria-selected',b.dataset.pg===p)})}
+document.querySelectorAll('#chseg .btn').forEach(b=>b.onclick=()=>chPage(b.dataset.pg));chPage('a');
 $('#chvo').onchange=e=>{S.ch.vo=e.target.value;fitProg();writeChords(false);save()};
 [['chroll','roll'],['chtop','top'],['chorn','orn'],['chreg','reg'],['chfeel','feel']].forEach(([id,k])=>{$('#'+id).onchange=e=>{const c=S.ch;c[k]=k==='reg'||k==='feel'?+e.target.value:e.target.value;if(k==='top'||k==='orn')c.seed=(Math.random()*1e9)|0;fitProg();writeChords(false);save()}});
 $('#chmagic').onclick=()=>{const c=S.ch;c.vo=pk(['wide','wide','top','big','pow','wide','top']);c.roll=pk(['s','s','h','h','d']);c.top=pk(['0','1','1','2']);c.orn=pk(['0','sus','run','both','sus']);c.feel=pk([1,2,2]);c.reg=pk([0,0,0,0,1,-1]);if(c.reg<0&&c.vo==='big')c.vo='wide';if(c.reg>0&&c.vo==='top')c.vo='wide';c.seed=(Math.random()*1e9)|0;fitProg();const ok=writeChords(false);renderChords();save();toast(ok?'✨ Neu gemischt: Griff, Rollen, Oberstimme, Verzierung und Gefühl.':'✨ Neu gemischt. Tippe auf ZUFALL oder AUF SPUR, dann hörst du es.')};
