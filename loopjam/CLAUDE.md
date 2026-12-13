@@ -68,3 +68,12 @@ Gemessen per Offline-Rendern (Skripte lagen in /tmp, Methode: `buildRetro` in ei
 - `updRetro` setzt Kennlinien und Worklet-Nachrichten nur noch bei Änderung (`once()`), wichtig bei Automation (alle 33 ms).
 - ALTER FEHLER, bewusst unverändert gelassen: Das Fokus-Band von VERZERRUNG hat den Hochpass fest bei 350 Hz, das von DIGITAL den Tiefpass fest bei 350 Hz (Namenskollision `diHp`/`dgLp` mit den Filtern im Kern). DIGITAL wirkt dadurch nur auf die Tiefen. Beheben würde den Klang aller Vorlagen mit DIGITAL deutlich ändern → erst mit Jonny klären.
 - Nächster großer Hebel wäre ein gemeinsamer Hall für alle Spuren mit gleichem Raumtyp (Send-Bus); das ändert aber den Signalweg (Hallfahne ginge an Band/Echo/Ausgang/Sidechain/Pan der Spur vorbei) und betrifft den Stems-Export.
+
+## Stocken auf dem Handy (2026-12-14 a)
+Echtzeit-Messung (CPU-Zeit des Chrome-Threads „Realtime AudioWorklet“ aus /proc, nicht Offline-Rendern – Offline unterschätzt alles, was per setTargetAtTime gestellt wird):
+- Schon ohne Retro: Leerlauf ≈ 3,5 %, eine gehaltene Piano-Akkordspur ≈ +4,5 % (Stimmen) und der gemeinsame Spur-Hall `trkRev` ≈ +5,6 % eines Desktop-Kerns. Faltungen laufen komplett im Audio-Thread; ihre Kosten wachsen mit der Länge der Hallfahne.
+- Der Puffer stand immer auf `latencyHint:0` = 128 Frames (2,9 ms). Das stockt auf Handys schon bei wenig Last. Jetzt `audMode()`: SCHNELL (0), STABIL ('interactive', ~10 ms), SEHR STABIL (0.045). Geräte mit Touch nehmen ohne eigene Wahl STABIL. Die Wahl steht in `S.aud` (das alte `S.audio` war immer 'fast' und wird nur noch für 'stable' gelesen).
+- Wächter: `ctx.playbackStats.fallbackFramesEvents` steigt beim Abspielen → Knopf `#glBtn` bietet die nächststabilere Stufe an (speichert und lädt neu).
+- `trkRev` auf Handys: Mono-Faltung + Verzögerung/Allpässe. Retro-RAUM auf Handys: Hallfahne höchstens 3 s (`impulseT(ty,dec,3)`).
+- Nicht geholfen hat: Filter auf k-rate stellen (gemessen, kein Unterschied, wieder entfernt).
+- Rest nach den Änderungen: ein schweres Retro-Preset kostet auf einer durchgehend klingenden Spur noch ≈ +8 % (vorher ≈ +15 %).
