@@ -597,7 +597,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei. Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-14 e · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-15 a · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -1546,8 +1546,12 @@ function press(pid,b,host){
   held.set(pid,{b,sp,mode:'slide'});slideStack.push(pid);
   if(live.has('slide'))liveRetune('slide',sp,true);else liveOn('slide',sp,S.slide===2&&lastSlideSp&&(lastSlideSp.d!==sp.d||lastSlideSp.o!==sp.o)?lastSlideSp:null);
 }
-addEventListener('pointermove',e=>{const h=held.get(e.pointerId);if(!h||h.mode!=='slide')return;
-  const t=document.elementFromPoint(e.clientX,e.clientY),nb=t&&t.closest('.pl');if(!nb||nb===h.b)return;const sp=nb._spf();if(sp.pad!=null)return;
+addEventListener('pointermove',e=>{const h=held.get(e.pointerId);if(!h)return;
+  const t=document.elementFromPoint(e.clientX,e.clientY),nb=t&&t.closest('.pl');if(!nb||nb===h.b||!nb._spf)return;const sp=nb._spf();if(sp.pad!=null||h.sp.pad!=null)return;
+  if(h.mode!=='slide'){ /* Finger halten und über die Töne ziehen: jeder neue Ton wird frisch angeschlagen (auch ohne SLIDE). Mit ARP wandert der gehaltene Ton mit. */
+    h.b.classList.remove('down');nb.classList.add('down');
+    if(h.mode==='arp'){arpDel(e.pointerId);h.b=nb;h.sp=sp;arpAdd(e.pointerId,sp);return}
+    liveOff(h.key);h.b=nb;h.sp=sp;h.key='pt'+e.pointerId;liveOn(h.key,sp);return}
   h.b.classList.remove('down');nb.classList.add('down');h.b=nb;h.sp=sp;if(slideStack[slideStack.length-1]===e.pointerId)liveRetune('slide',sp,true)});
 function release(e){const h=held.get(e.pointerId);if(!h)return;held.delete(e.pointerId);h.b.classList.remove('down');
   if(h.mode==='arp'){arpDel(e.pointerId);return}
