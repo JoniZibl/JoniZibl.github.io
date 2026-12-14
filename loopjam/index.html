@@ -517,6 +517,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 .sgc.sel{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 6px rgba(244,174,82,.9);z-index:2}
 #sgHead{position:absolute;top:0;bottom:0;width:2px;background:var(--rec);left:0;display:none;pointer-events:none;will-change:transform;z-index:3}
 .mix{display:flex;gap:8px;height:100%;overflow-x:auto;scrollbar-width:none;align-items:stretch}
+.strip.mst{flex:0 0 132px;display:flex;flex-direction:column;gap:7px;justify-content:center}.strip.mst .btn{font-size:10px;padding:9px 4px;white-space:normal;line-height:1.15}.strip.mst .btn.on{background:var(--ink);color:var(--paper)}
 .strip{flex:0 0 74px;display:grid;grid-template-rows:auto 1fr auto auto auto;gap:6px;background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:6px;min-height:0;touch-action:none}
 .strip.sel{box-shadow:0 0 0 3px var(--pink)}
 .strip b{font-family:var(--disp);font-weight:400;font-size:14px;line-height:1.05;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.strip b small{display:block;font-family:var(--body);font-size:9px;opacity:.7}
@@ -597,7 +598,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei. Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-15 a · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-15 b · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -913,6 +914,11 @@ class Decim extends AudioWorkletProcessor{constructor(){super();this.k=1;this.c=
 registerProcessor('decim',Decim);`;
 
 /* ---------- Audio-Grundgerüst ---------- */
+let MST=null;
+function mstApply(){if(!MST||!ctx)return;const on=S.mst!==false,n=ctx.currentTime;MST.mk.gain.setTargetAtTime(on?MST.lv:0,n,.02);MST.by.gain.setTargetAtTime(on?0:1,n,.02)}
+// Automatische Lautstärke: misst beim Abspielen die Summe und zieht sie langsam auf einen festen Pegel (schnell leiser, langsam lauter)
+setInterval(()=>{if(!MST||!ctx||S.mst===false||typeof T==='undefined'||!T.playing){if(MST)MST.ema=0;return}MST.an.getFloatTimeDomainData(MST.buf);let q=0;for(let i=0;i<2048;i++)q+=MST.buf[i]*MST.buf[i];const r=Math.sqrt(q/2048);
+  if(r<.012)return;MST.ema=MST.ema?MST.ema*.8+r*.2:r;const k=.15/MST.ema,st=k>1?Math.min(1.015,Math.pow(k,.08)):Math.max(.93,Math.pow(k,.35));MST.lv=Math.max(.25,Math.min(2.4,MST.lv*st));MST.mk.gain.setTargetAtTime(MST.lv,ctx.currentTime,.25)},500);
 /* Puffergröße: SCHNELL = kleinster Puffer (am Rechner 3 ms, stockt auf Handys schon bei wenig Last), STABIL = der vom Browser empfohlene kleine Puffer,
    SEHR STABIL = rund 45 ms. Ohne eigene Wahl nehmen Geräte mit Touch-Bedienung STABIL. */
 function audMode(){let touch=false;try{touch=matchMedia('(pointer:coarse)').matches}catch(e){}return S.aud||(S.audio==='stable'||touch?'stable':'fast')} // S.aud = bewusste Wahl; das alte S.audio stand immer auf 'fast' und sagt nichts aus
@@ -922,7 +928,13 @@ function ensureAudio(){
   const AC=window.AudioContext||window.webkitAudioContext;{const am=audMode();try{ctx=new AC({latencyHint:am==='safe'?.045:am==='stable'?'interactive':0})}catch(e){ctx=new AC()}}
   master=ctx.createGain();master.gain.value=.85;
   const lim=ctx.createWaveShaper(),lc=new Float32Array(2049);for(let i=0;i<2049;i++){const x=i/1024-1,a=Math.abs(x);lc[i]=Math.sign(x)*(a<.6?a:.6+.4*Math.tanh((a-.6)/.4))}lim.curve=lc; // weicher Begrenzer ohne Verzögerung
-  master.connect(lim).connect(ctx.destination);limNode=lim;
+  /* MASTER (2026-12-15): sanfte Klangwaage, Summen-Kompressor und automatische Lautstärke vor dem Begrenzer.
+     Der Umweg hat einen zweiten, direkten Weg (by) – so lässt sich der Master ohne Knacksen und ohne Kammfilter ausschalten. */
+  {const hp=ctx.createBiquadFilter(),lo=ctx.createBiquadFilter(),hi=ctx.createBiquadFilter(),cp=ctx.createDynamicsCompressor(),mk=ctx.createGain(),by=ctx.createGain(),an=ctx.createAnalyser();
+    hp.type='highpass';hp.frequency.value=28;hp.Q.value=.7;lo.type='lowshelf';lo.frequency.value=90;lo.gain.value=1.2;hi.type='highshelf';hi.frequency.value=9500;hi.gain.value=1.8;
+    cp.threshold.value=-18;cp.ratio.value=2.2;cp.knee.value=12;cp.attack.value=.025;cp.release.value=.22;an.fftSize=2048;
+    master.connect(hp).connect(lo).connect(hi).connect(cp).connect(mk).connect(lim);master.connect(by).connect(lim);mk.connect(an);lim.connect(ctx.destination);limNode=lim;
+    MST={cp,mk,by,an,lv:1.15,ema:0,buf:new Float32Array(2048)};mstApply()}
   silent=ctx.createGain();silent.gain.value=0;silent.connect(ctx.destination);
   noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const nd=noiseBuf.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
   trkEcho=ctx.createDelay(2);const tf=ctx.createGain();tf.gain.value=.4;trkEcho.connect(tf).connect(trkEcho);trkEcho.connect(master);
@@ -1184,7 +1196,7 @@ function tick(){
     }else if(t.state!=='armed'){
       for(const e of t.ev){let k=Math.ceil((sb-t.off-e.t)/len);if(k<0)k=0;
         const sw=swingOf(e.t);for(let b=t.off+e.t+k*len;b<eb;b+=len){if(exportEnd!=null&&b>=exportEnd-1e-6)break;if(e.skip&&b<e.skip)continue;let ev=e.v;if(gate){const f=sgFac(ti,b);if(!f)continue;ev=(e.v==null?1:e.v)*f}const w=timeOf(b+sw);
-          if(t.kind==='drums'){drumHit(e.pad,w,t.gain,t.kit,ev);if(e.pad===0)duck('kick',w,t)}else synthOn(t.synth,noteMidi(e.d,e.o),w,t.gain,e.dur*60/S.bpm,ev,e.sd!=null?noteMidi(e.sd,e.so):null,e.gl?e.gl.map(([r,d,o,g])=>[w+r*60/S.bpm,noteMidi(d,o),slSec(g||0)]):null,slSec(e.sg||0))}}
+          if(t.kind==='drums'){drumHit(e.pad,t.fx.pu>0?Math.max(ctx.currentTime,w-.0058):w,t.gain,t.kit,ev);if(e.pad===0)duck('kick',w,t)}else synthOn(t.synth,noteMidi(e.d,e.o),w,t.gain,e.dur*60/S.bpm,ev,e.sd!=null?noteMidi(e.sd,e.so):null,e.gl?e.gl.map(([r,d,o,g])=>[w+r*60/S.bpm,noteMidi(d,o),slSec(g||0)]):null,slSec(e.sg||0))}}
     }
   });
   if(T.song&&!S.arr.loop&&exportEnd==null&&!T.endTo){const SB=songBeats();if(eb>=SB)T.endTo=setTimeout(()=>{T.endTo=null;stop()},Math.max(0,(timeOf(SB)-ctx.currentTime)*1000+400))}
@@ -1521,7 +1533,7 @@ function liveOn(id,sp,from){
   ent.cur=sp;if(sp.pad!=null){drumHit(sp.pad,now,master,S.kit);if(sp.pad===0)duck('kick',now)}else{const ls=liveSynth();liveRoom.gain.setTargetAtTime((ls.rv||0)*.9,now,.03);ent.h=synthOn(ls,noteMidi(sp.d,sp.o),now,liveBus,undefined,undefined,from?noteMidi(from.d,from.o):null,null,from?slSec(S.slideT||0):0)}
   recEv(ent,sp,now,from);if(from&&ent.ev)ent.ev.sg=S.slideT||0;if(sp.pad==null&&S.slide)lastSlideSp=sp;live.set(id,ent);
 }
-const outLat=()=>ctx?Math.max(0,(ctx.outputLatency||0)+(ctx.baseLatency||0)):0,tapLat=()=>outLat()+.012+(S.tapMs||0)/1000;
+const outLat=()=>ctx?Math.max(0,(ctx.outputLatency||0)+(ctx.baseLatency||0))+(S.mst!==false?.0058:0):0, /* der Summen-Kompressor schaut 5,8 ms voraus */tapLat=()=>outLat()+.012+(S.tapMs||0)/1000;
 function recEv(ent,sp,now,sf){
   ent.ev=null;if(!T.playing)return;const abs=beatAt(now-tapLat()),t=recTarget(sp.pad!=null?'drums':'synth',abs);if(!t)return;
   const len=t.bars*4;let q=S.quant?Math.round(abs/.25)*.25:abs;if(q<t.off)q=t.off;
@@ -2607,6 +2619,25 @@ $('#fxpDone').onclick=()=>{$('#fxp').hidden=true;if(peqAn){try{peqAn.disconnect(
 $('#fxpOff').onclick=()=>{const t=tracks[fxpI];pushUndo(fxpI,'Effekt');Object.assign(t.fx,{tone:0,drive:0,echo:0,rev:0,lo:0,mid:0,hi:0,sc:'off',rt:{},peq:peqDef()});if(t.scg&&ctx){t.scg.gain.cancelScheduledValues(0);t.scg.gain.setValueAtTime(1,ctx.currentTime)}setFx(t,{pre:''});renderFxp()};
 $('#fxpRnd').onclick=()=>{const t=tracks[fxpI],pool=FXK.slice().sort(()=>Math.random()-.5).slice(0,2+Math.floor(Math.random()*2)),o={pre:''};
   pool.forEach(k=>{o[k]=+(0.35+Math.random()*.5).toFixed(2);const D=FXD[k];if(D.r)o[D.r]=pk(D.rs)[0]});pushUndo(fxpI,'Effekt');setFx(t,o);renderFxp();if(!T.playing&&t.state!=='empty')play()};
+
+/* ---------- AUTO-MIX (2026-12-15): jede neue Spur bekommt nach ihrer Rolle Lautstärke, Klangwaage und – bei Drums, Bass – etwas Druck.
+   Nur wenn an der Spur noch nichts verstellt wurde. Rollen wie bei SONG BAUEN: d Drums, b Bass, c Akkorde, m Melodie, v Stimme. ---------- */
+const AMIX={d:{vol:.85,lo:1,hi:1.5,pu:.45,drive:.1},b:{vol:.8,lo:1,hi:-1,pu:.35},c:{vol:.6,lo:-3,hi:1},m:{vol:.66,lo:-4,hi:1.5},v:{vol:.9}};
+function mixClean(t){const f=t.fx;return Math.abs(t.vol-.8)<.001&&!f.lo&&!f.mid&&!f.hi&&!f.pu&&!f.drive&&!f.pan}
+function autoTrack(t,force,k){if(!force&&!mixClean(t))return false;const r=sgRole(t),o=AMIX[r],f=t.fx;t.vol=+(o.vol*(k?.9:1)).toFixed(2);
+  if(r!=='v'){f.lo=o.lo||0;f.mid=0;f.hi=o.hi||0;if(o.pu)f.pu=o.pu;if(o.drive&&!f.drive)f.drive=o.drive}if(ctx&&t.tone){setGain(t);applyTrackFx(t)}return true}
+function autoMixAll(){const used=tracks.map((t,i)=>[t,i]).filter(([t])=>t.state!=='empty');if(!used.length){toast('Noch keine Spuren zum Mischen.');return}ensureAudio();const cnt={};let side=1;
+  used.forEach(([t,i])=>{pushUndo(i,'Auto-Mix');const r=sgRole(t),k=cnt[r]=(cnt[r]||0)+1;autoTrack(t,true,k-1);t.fx.pan=r==='m'?(side=-side)*.22:r==='c'&&k>1?(side=-side)*.18:0;t.am=1;if(t.tone)applyTrackFx(t)});
+  save();renderTracks();renderMix();toast('✨ Auto-Mix: Lautstärken, Klangwaage und Platz im Stereobild sind gesetzt. Drums und Bass haben etwas Druck. ↶ holt den alten Mix zurück.',6000)}
+{let init=false,hold=false;const t0=Date.now(),rt=renderTracks,mark=()=>tracks.forEach(t=>{if(t.state!=='empty')t.am=1});
+  renderTracks=function(){if(!init||hold||Date.now()-t0<4000){init=true;mark()}
+    else tracks.forEach(t=>{if(t.state==='empty'){if(t.am)delete t.am}else if(!t.am){t.am=1;if(S.autoMix!==false&&t.state!=='rec'&&t.state!=='armed')try{autoTrack(t)}catch(e){}}});return rt.apply(this,arguments)};
+  const lj=loadJam;loadJam=async function(){hold=true;try{return await lj.apply(this,arguments)}finally{mark();hold=false}};
+  const rm=renderMix;renderMix=function(){rm.apply(this,arguments);const M=$('#mix');if(!M||M.querySelector('.mst')||!M.querySelector('.strip'))return;
+    const b=el('div','strip mst'),h=el('b',null,'MIX'),a=el('button','btn','✨ AUTO-MIX'),m=el('button','btn'+(S.mst!==false?' on':''),'MASTER: '+(S.mst!==false?'AN':'AUS')),n=el('button','btn'+(S.autoMix!==false?' on':''),'NEUE SPUREN: '+(S.autoMix!==false?'AUTO':'ROH'));
+    a.setAttribute('aria-label','Auto-Mix: stellt alle Spuren nach ihrer Rolle ein');m.setAttribute('aria-label','Master: Klangwaage, Summen-Kompressor und automatische Lautstärke');n.setAttribute('aria-label','Neue Spuren automatisch einstellen');
+    a.onclick=autoMixAll;m.onclick=()=>{ensureAudio();S.mst=S.mst===false;mstApply();save();renderMix();toast(S.mst!==false?'Master an: Klangwaage, Summen-Kompressor und automatische Lautstärke.':'Master aus: die Summe geht unbearbeitet raus.',3500)};
+    n.onclick=()=>{S.autoMix=S.autoMix===false;save();renderMix();toast(S.autoMix!==false?'Neue Spuren werden automatisch eingestellt.':'Neue Spuren bleiben roh.',3000)};b.append(h,a,m,n);M.append(b)}}
 
 /* ---------- Selbst-Update: prüft beim Start und beim Zurückkommen, ob online eine neuere Version liegt ---------- */
 const APPV=(document.body.textContent.match(/Version (\d{4}-\d\d-\d\d [a-z]+)/)||[])[1]||'',APK=!!window.Capacitor;let updAt=0;

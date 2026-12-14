@@ -108,3 +108,9 @@ Regel: Nichts Schweres beim Start auf einen Schlag. Vor dem Veröffentlichen /tm
 
 ## Finger halten und über die Töne ziehen (2026-12-15 a)
 Im globalen `pointermove`: Ohne SLIDE wird jeder Ton, über den der gehaltene Finger fährt, frisch angeschlagen (alter Ton aus, neuer an, Kennung `'pt'+pointerId`), auf Pads, Tasten und Bünden. Mit ARP wandert der gehaltene Ton mit. Mit SLIDE bleibt das Gleiten wie bisher. Drum-Pads sind ausgenommen (dort wechselt Hoch-/Runterwischen den Sound).
+
+## Master und Auto-Mix (2026-12-15 b) – Jonny: „so automatisch wie möglich“
+- MASTER (`MST`, in `ensureAudio`): master → Hochpass 28 Hz → Tiefen +1,2 dB → Höhen +1,8 dB → Kompressor (−18 dB, 2,2:1) → `mk` → Begrenzer. Zweiter direkter Weg `by` zum Ausschalten. `S.mst` (Standard an), `mstApply()`.
+- Automatische Lautstärke: alle 0,5 s misst ein Analyser hinter `mk` den Pegel; `MST.lv` wandert Richtung Zielpegel 0,15 (schnell leiser, langsam lauter, 0,25–2,4). Gemessen: Ohne das lief die Summe mit 4 Spuren bei Pegel ≈ 0,35 dauerhaft in den weichen Begrenzer.
+- `outLat()` rechnet 5,8 ms Vorausschau des Kompressors mit ein; Drum-Spuren mit Spur-Kompressor (`fx.pu`) werden 5,8 ms früher angesetzt.
+- AUTO-MIX: `AMIX` je Rolle (`sgRole`), `autoTrack()` für jede NEUE Spur, wenn ihr Mix noch unberührt ist (`mixClean`), Merker `t.am`. Beim Start und beim Laden eines Projekts werden vorhandene Spuren nur markiert, nicht verändert. `S.autoMix` schaltet das ab. Knopf ✨ AUTO-MIX im Mixer (`autoMixAll`) setzt alle Spuren neu, mit Rückgängig.
