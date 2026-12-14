@@ -86,3 +86,9 @@ Echtzeit-Messung (CPU-Zeit des Chrome-Threads „Realtime AudioWorklet“ aus /p
 - ZAUBER = `MOODS` der Reihe nach (abgestimmte Sätze aus Griff, Spielweise, Rollen, Oberstimme, Verzierung, Gefühl), kein Würfel mehr. Setzt auch die Spielweise.
 - GEFÜHL: keine Zeitstreuung mehr bei LEICHT. Oberstimme bewegt sich in kleineren Schritten.
 - Leitlinie für künftige Änderungen an den Akkorden: lieber auswählen als würfeln; Ruhe und ein durchgehender Gedanke schlagen Abwechslung.
+
+## Akkorde: Anzahl und Form frei (2026-12-14 c)
+- `chSlots()`: jede Anzahl von 2 bis 8 ist erlaubt, solange im Schnitt mindestens 2 Schläge je Akkord bleiben (früher nur Takte oder Takte×2).
+- ZUFALL wählt zuerst eine Form aus `SHP` (`randShape()`, gewichtete Liste je Taktzahl, die zuletzt gespielte kommt nicht direkt wieder), dann mit `randProg(anzahl)` eine passende Folge. Für 2 und 3 Akkorde gibt es eigene handverlesene Folgen in `PW`.
+- `fitProg()`: Beim Wechsel der Taktzahl bleibt die Form im Verhältnis erhalten, wenn das in halben Schlägen aufgeht; sonst Standardzahl mit gleich langen Akkorden.
+- Jonny will Abwechslung in Anzahl und Länge, aber nichts Hektisches: keine Formen mit 2-Schlag-Akkorden über 4 Takte.
