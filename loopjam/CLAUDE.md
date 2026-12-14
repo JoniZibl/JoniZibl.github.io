@@ -92,3 +92,11 @@ Echtzeit-Messung (CPU-Zeit des Chrome-Threads „Realtime AudioWorklet“ aus /p
 - ZUFALL wählt zuerst eine Form aus `SHP` (`randShape()`, gewichtete Liste je Taktzahl, die zuletzt gespielte kommt nicht direkt wieder), dann mit `randProg(anzahl)` eine passende Folge. Für 2 und 3 Akkorde gibt es eigene handverlesene Folgen in `PW`.
 - `fitProg()`: Beim Wechsel der Taktzahl bleibt die Form im Verhältnis erhalten, wenn das in halben Schlägen aufgeht; sonst Standardzahl mit gleich langen Akkorden.
 - Jonny will Abwechslung in Anzahl und Länge, aber nichts Hektisches: keine Formen mit 2-Schlag-Akkorden über 4 Takte.
+
+## DRUMS 2 und BEAT 2 (2026-12-14 d) – Jonny: Beats müssen professioneller, mehr Stile, mehr Sounds, pro Stil viele Variationen
+- Sounds: neue Einträge mit `v:2` am ENDE jeder `DLIB`-Liste (alte Indizes bleiben gültig, alte Projekte klingen wie vorher). Erzeugt von `dGen2()` (Schichten, Sättigung, Klangformung, eingebauter Raum bei Snare/Clap), Länge über `d2Len()`, danach `dNorm()` auf festen Spitzenpegel je Art (`D2PK`). Alles wird einmal offline gerendert – beim Abspielen kostet es nichts extra.
+- Neue Percussion in Kategorie 5 (Pads 6–8): RIM, COWBELL, CLAVE, HOLZBLOCK, CONGA, CONGA SLAP, BONGO, SHAKER, TAMBURIN, LOG DRUM, TOM 2, TOM TIEF 2, PERC KLICK. `padName()` zeigt auf den Pads den echten Namen statt „TOM …“.
+- Kits `g2_*` in `GKITS` (über Namen mit `dIdx()` aufgelöst). Sie werden nach dem Laden im Hintergrund vorbereitet.
+- `BEATS`: 24 Stile aus Bausteinen je Instrument (k s c h o a b d, je 16 Zeichen). `beatEvents()` zieht je Stapel einen Baustein, nie dieselbe Kombination zweimal hintereinander, zweiter Takt mit anderer Kick, Swing/Lay-back je Stil, Hi-Hat-Rolls (32stel, Triolen, Wirbel) bei `trap`, Fills je Stil. Neue Stile = einfach einen Eintrag ergänzen (Test: alle Muster müssen 16 Zeichen haben).
+- `needKit()` lädt für `g_`/`g2_`-Kits nichts mehr (vorher liefen dafür vergebliche Datei-Anfragen).
+- Offen/Ideen: Drum-Bus (Kompressor, Sättigung, „Punch“-Regler) pro Drum-Spur; echte aufgenommene Samples nur mit geklärter Lizenz (Splice-Sounds dürfen nicht in die öffentliche App).
