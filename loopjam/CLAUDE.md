@@ -77,3 +77,12 @@ Echtzeit-Messung (CPU-Zeit des Chrome-Threads „Realtime AudioWorklet“ aus /p
 - `trkRev` auf Handys: Mono-Faltung + Verzögerung/Allpässe. Retro-RAUM auf Handys: Hallfahne höchstens 3 s (`impulseT(ty,dec,3)`).
 - Nicht geholfen hat: Filter auf k-rate stellen (gemessen, kein Unterschied, wieder entfernt).
 - Rest nach den Änderungen: ein schweres Retro-Preset kostet auf einer durchgehend klingenden Spur noch ≈ +8 % (vorher ≈ +15 %).
+
+## Akkorde ruhiger und „wow“ (2026-12-14 b) – Jonnys Rückmeldung: zu hektisch, zu zufällig, zu viel hin und her
+- `PW`: handverlesene Folgen mit von Hand gesetzten Farben `x` und Basstönen `b` (Stufe über dem Grundton). `randProg()` nimmt zu 70 % daraus und lässt deren Farben unangetastet; bei den alten `PL`-Folgen filtert `xOk()` schiefe Farben (kleine None, Tritonus bei sus4).
+- `S.ch.sl[i]`: Basston je Akkord (Slash-Akkord). Wirkt auf den Basston der Akkordspur (Linie bleibt zusammenhängend) und auf die Bass-Spur; Anzeige „G/H“. Akkord von Hand wählen setzt ihn zurück.
+- `randLens()`: 75 % alle Akkorde gleich lang, sonst nur der letzte etwas früher oder lang–kurz am Ende. Früher waren 90 % verschoben.
+- `genRhy()`: immer ein Muster für alle Akkorde.
+- ZAUBER = `MOODS` der Reihe nach (abgestimmte Sätze aus Griff, Spielweise, Rollen, Oberstimme, Verzierung, Gefühl), kein Würfel mehr. Setzt auch die Spielweise.
+- GEFÜHL: keine Zeitstreuung mehr bei LEICHT. Oberstimme bewegt sich in kleineren Schritten.
+- Leitlinie für künftige Änderungen an den Akkorden: lieber auswählen als würfeln; Ruhe und ein durchgehender Gedanke schlagen Abwechslung.
