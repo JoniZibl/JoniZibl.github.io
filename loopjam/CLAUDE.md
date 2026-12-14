@@ -100,3 +100,8 @@ Echtzeit-Messung (CPU-Zeit des Chrome-Threads „Realtime AudioWorklet“ aus /p
 - `BEATS`: 24 Stile aus Bausteinen je Instrument (k s c h o a b d, je 16 Zeichen). `beatEvents()` zieht je Stapel einen Baustein, nie dieselbe Kombination zweimal hintereinander, zweiter Takt mit anderer Kick, Swing/Lay-back je Stil, Hi-Hat-Rolls (32stel, Triolen, Wirbel) bei `trap`, Fills je Stil. Neue Stile = einfach einen Eintrag ergänzen (Test: alle Muster müssen 16 Zeichen haben).
 - `needKit()` lädt für `g_`/`g2_`-Kits nichts mehr (vorher liefen dafür vergebliche Datei-Anfragen).
 - Offen/Ideen: Drum-Bus (Kompressor, Sättigung, „Punch“-Regler) pro Drum-Spur; echte aufgenommene Samples nur mit geklärter Lizenz (Splice-Sounds dürfen nicht in die öffentliche App).
+
+## Start auf dem Handy (2026-12-14 e)
+Version d hat Handys beim Start sekundenlang blockiert: Eine ältere Zeile hat 0,6 s nach dem Laden ALLE Drum-Sounds auf einmal erzeugt, und mit den 60 neuen (aufwendigeren) Sounds wurde das zu teuer (gemessen mit 6-fach gebremster CPU: eine Aufgabe von 2,6–2,9 s).
+Jetzt: aktuelles Kit sofort, der Rest einzeln im Leerlauf (alle 180 ms einer, nie während Musik läuft). `dGen2` nutzt ein gemeinsames Rauschen (`d2Nz`) und gemerkte Raum-Antworten (`d2Rm`). BEAT wartet bis zu 2 s, bis das Kit fertig ist (`kitReady()`), statt mit Ersatzklängen zu starten.
+Regel: Nichts Schweres beim Start auf einen Schlag. Vor dem Veröffentlichen /tmp-Messung „lange Aufgaben beim Start“ mit CPU-Bremse laufen lassen.

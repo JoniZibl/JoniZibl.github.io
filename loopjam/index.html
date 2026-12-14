@@ -597,7 +597,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei. Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-14 d · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-14 e · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -2166,7 +2166,9 @@ function beatEvents(st,bars){const G=BEATS[st],ev=[],V={x:1,o:.72,g:.32},hv=()=>
     else if(fill==='conga')[[12,6],[13,6],[14,7],[15,6]].forEach(([i,p],k)=>ev.push({t:o+i/4,pad:p,v:.65+k*.08}));
     else if(fill==='log')[[12,7],[13.5,6],[15,7]].forEach(([i,p])=>ev.push({t:o+i/4,pad:p,v:.9}))}
   const seen=new Set();return ev.filter(e=>{const k=e.pad+':'+e.t.toFixed(3);if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>a.t-b.t)}
-function makeBeat(){ensureAudio();const pick=$('#beatSel').value,st=pick==='AUTO'?beatAuto():pick,G=BEATS[st];
+function kitReady(k){try{if(!/^g2?_/.test(k))return true;for(let i=0;i<8;i++){const j=padSel(k,i);if(j!=null&&!(DBUF[i+':'+j] instanceof AudioBuffer))return false}}catch(e){}return true}
+function makeBeat(fs){ensureAudio();const pick=$('#beatSel').value,st=typeof fs==='string'&&BEATS[fs]?fs:pick==='AUTO'?beatAuto():pick,G=BEATS[st];
+  if(S.kitAuto!==false&&KITS[G.kit]&&!kitReady(G.kit)&&!makeBeat._w){makeBeat._w=1;try{prepKit(G.kit)}catch(e){}const t0=Date.now(),iv=setInterval(()=>{if(kitReady(G.kit)||Date.now()-t0>2000){clearInterval(iv);makeBeat._w=0;makeBeat(st)}},40);return}
   let i=tracks[S.sel]&&(tracks[S.sel].state==='empty'||tracks[S.sel].beat)?S.sel:tracks.findIndex(t=>t.beat);if(i<0)i=tracks.findIndex(t=>t.state==='empty');
   if(i<0){toast('Keine Spur frei. Lösch eine Spur oder tippe auf +.');return}
   const t=tracks[i];pushUndo(i,'Beat');if(S.kitAuto!==false&&KITS[G.kit]){S.kit=G.kit;$('#kitSel').value=G.kit;needKit(G.kit);if(typeof prepKit==='function')prepKit(G.kit);if(typeof renderPads==='function')renderPads()}
@@ -3429,16 +3431,18 @@ const D2PK={kick:.95,snare:.9,clap:.82,hat:.5,crash:.5,shaker:.36,tamb:.42,rim:.
 const d2Len=p=>p.L||({kick:Math.min(3,(p.d||.3)*3.2+.25),snare:.95,clap:1.1,hat:Math.max(.25,(p.d||.03)*6),crash:2.6,shaker:.3,tamb:.4,rim:.3,cow:.6,clave:.25,conga:.5,log:1.4,tomx:1,blip:.2,snap:.5})[p.g]||.6;
 function dNorm(b,p){const a=b.getChannelData(0),n=a.length;let pk=0;for(let k=0;k<n;k++){const v=Math.abs(a[k]);if(v>pk)pk=v}if(pk<1e-5)return;
   const tg=(p.g==='hat'&&(p.d||0)>.1?.45:D2PK[p.g]||.7)/pk,fd=Math.min(n,Math.floor(b.sampleRate*.012));for(let k=0;k<n;k++)a[k]*=tg*(k>n-fd?(n-k)/fd:1)}
-function dGen2(i,o,p){const sr=o.sampleRate,G=v=>{const g=o.createGain();g.gain.value=v;return g},
+let d2Nz=null;const d2Rm={};
+function dGen2(i,o,p){if(!d2Nz){d2Nz=new Float32Array(44100*3);for(let k=0;k<d2Nz.length;k++)d2Nz[k]=Math.random()*2-1}
+  const sr=o.sampleRate,G=v=>{const g=o.createGain();g.gain.value=v;return g},
   F=(t,f,q,gn)=>{const x=o.createBiquadFilter();x.type=t;x.frequency.value=Math.min(f,sr/2-300);if(q!=null)x.Q.value=q;if(gn!=null)x.gain.value=gn;return x},
-  NZ=D=>{const n=Math.ceil(D*sr),b=o.createBuffer(1,n,sr),a=b.getChannelData(0);for(let k=0;k<n;k++)a[k]=Math.random()*2-1;const s=o.createBufferSource();s.buffer=b;return s},
+  NZ=D=>{const n=Math.min(d2Nz.length,Math.ceil(D*sr)),b=o.createBuffer(1,n,sr),off=Math.floor(Math.random()*(d2Nz.length-n));b.copyToChannel(d2Nz.subarray(off,off+n),0);const s=o.createBufferSource();s.buffer=b;return s},
   OS=(type,f)=>{const x=o.createOscillator();x.type=type;x.frequency.setValueAtTime(f,0);return x},
   EG=(pk,a,tc,t0)=>{const g=G(0);t0=t0||0;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(pk,t0+a);g.gain.setTargetAtTime(0,t0+a,tc);return g},
   SAT=k=>{const ws=o.createWaveShaper(),cv=new Float32Array(2048);for(let j=0;j<2048;j++){const v=j/1023.5-1;cv[j]=Math.tanh(v*k)/Math.tanh(k)}ws.curve=cv;return ws},
   ch=(...n)=>{for(let k=0;k<n.length-1;k++)n[k].connect(n[k+1]);return n[n.length-1]},bus=G(1),fin=G(1);
   if(p.lp)ch(fin,F('lowpass',p.lp,.7),o.destination);else fin.connect(o.destination);
-  const room=(amt,size)=>{if(!amt)return;const n=Math.ceil(sr*(.15+size*.9)),b=o.createBuffer(1,n,sr),a=b.getChannelData(0),at=sr*.004;let lv=0;
-    for(let k=0;k<n;k++){const x=k/n;lv+=((Math.random()*2-1)-lv)*(.55-x*.3);a[k]=lv*Math.pow(1-x,2.4)*(k<at?k/at:1)}const cv=o.createConvolver();cv.buffer=b;ch(bus,F('highpass',350,.7),cv,G(amt*1.4),fin)},
+  const room=(amt,size)=>{if(!amt)return;const n=Math.ceil(sr*(.15+size*.9)),b=o.createBuffer(1,n,sr),key=Math.round(size*100);let a=d2Rm[key];
+    if(!a){a=d2Rm[key]=new Float32Array(n);const at=sr*.004;let lv=0;for(let k=0;k<n;k++){const x=k/n;lv+=((Math.random()*2-1)-lv)*(.55-x*.3);a[k]=lv*Math.pow(1-x,2.4)*(k<at?k/at:1)}}b.copyToChannel(a,0);const cv=o.createConvolver();cv.buffer=b;ch(bus,F('highpass',350,.7),cv,G(amt*1.4),fin)},
   METAL=[205.3,304.4,369.6,522.7,540,800],g=p.g,sc=i>=5?TOMF[i]/164.81:1,tf=i>=5?TOMF[i]:164.81;
   if(g==='kick'){const k=p.tn?32.703*Math.pow(2,Math.max(1,Math.round(Math.log2(p.f1/32.703))))/p.f1:1,f1=p.f1*k,os=OS('sine',p.f0),eg=G(0);
     os.frequency.exponentialRampToValueAtTime(f1*1.45,p.pt*.4);os.frequency.exponentialRampToValueAtTime(f1,p.pt);eg.gain.setValueAtTime(0,0);eg.gain.linearRampToValueAtTime(1,.0012);eg.gain.setTargetAtTime(0,.02,p.d/3);ch(os,eg,bus);os.start(0);
@@ -3514,8 +3518,7 @@ function libHit(i,t,dest,kit){const j=padSel(kit,i);if(j==null)return false;cons
 function prepKit(k){for(let i=0;i<8;i++){const j=padSel(k,i);if(j!=null)dBuf(i,j)}}
 function prepAll(){const ks=new Set([S.kit,...tracks.map(t=>t.kit).filter(Boolean)]);ks.forEach(prepKit)}
 setTimeout(prepAll,300);
-// Die neuen Kits im Hintergrund vorbereiten, damit der erste Beat sofort mit den richtigen Sounds startet
-setTimeout(()=>{const ks=Object.keys(GKITS).filter(k=>/^g2_/.test(k));let n=0;const step=()=>{if(n<ks.length){try{prepKit(ks[n++])}catch(e){}setTimeout(step,220)}};step()},2500);
+// (Kein Vorab-Rendern aller Kits: das hat Handys beim Start sekundenlang blockiert. Ein Kit entsteht, wenn es gebraucht wird.)
 {const pl=play;play=function(){prepAll();return pl.apply(this,arguments)}}
 {const oc=$('#kitSel').onchange;$('#kitSel').onchange=function(e){if(e.target.value==='g_rnd'){S.rndKit=rndKit();if(S.padOv)delete S.padOv.g_rnd;prepKit('g_rnd')}else prepKit(e.target.value);
   const r=oc.apply(this,arguments);if(e.target.value==='g_rnd')setTimeout(()=>{toast('Neues Zufalls-Kit: '+[0,1,2,4].map(i=>DRUMS[i]+' '+DLIB[padCat(i)][padSel('g_rnd',i)][0]).join(' · ')+'. Nochmal wählen = neues Kit.',5000);const n=ctx.currentTime+.05;drumHit(0,n,master);drumHit(1,n+.25,master)},120);renderPads();return r}}
@@ -3534,7 +3537,10 @@ renderPads();
   const r=av.apply(this,arguments);
   if(tab==='drums'){const t=tracks[S.sel];if(t&&t.kind==='drums'&&t.state!=='empty'&&t.kit!==v){t.kit=v;if(!quiet)toast('Spur '+(S.sel+1)+' spielt jetzt mit '+KITS[v]+'.',1800)}save();renderPads()}return r}}
 // alle Drum-Sounds gleich am Anfang vorbereiten, damit beim Umschalten sofort der richtige Klang kommt
-setTimeout(()=>{for(let i=0;i<8;i++)for(let j=0;j<DLIB[padCat(i)].length;j++)dBuf(i,j)},600);
+// Früher entstanden hier alle Sounds auf einen Schlag – das hat Handys beim Start sekundenlang blockiert.
+// Jetzt: das aktuelle Kit sofort (prepAll), der Rest einzeln in den Pausen, und nie während Musik läuft.
+setTimeout(()=>{const q=[];for(let i=0;i<8;i++)for(let j=0;j<DLIB[padCat(i)].length;j++)q.push([i,j]);
+  const step=()=>{if(!q.length)return;if(T.playing||document.hidden){setTimeout(step,1500);return}const [i,j]=q.shift();try{if(!DBUF[i+':'+j])dBuf(i,j)}catch(e){}setTimeout(step,180)};step()},4000);
 
 if(window.Capacitor){const a=$('#apkbtn');if(a)a.remove()}
 
