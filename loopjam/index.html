@@ -600,7 +600,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei. Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-15 c · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-15 d · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -953,7 +953,7 @@ function ensureAudio(){
 let trkEcho,trkRev,liveBus,liveRoom;
 function initTrk(t){t.gain=ctx.createGain();t.drv=ctx.createWaveShaper();t.tone=ctx.createBiquadFilter();t.es=ctx.createGain();t.rs=ctx.createGain();
     t.q=[['lowshelf',180],['peaking',1400],['highshelf',6000]].map(([ty,fr])=>{const q=ctx.createBiquadFilter();q.type=ty;q.frequency.value=fr;q.Q.value=.8;return q});
-    t.gain.connect(t.drv).connect(t.tone).connect(t.q[0]).connect(t.q[1]).connect(t.q[2]);t.scg=ctx.createGain();t.pan=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();t.q[2].connect(t.scg).connect(t.pan).connect(master);t.scg.connect(t.es).connect(trkEcho);t.scg.connect(t.rs).connect(trkRev);t.input=t.gain;setGain(t);applyTrackFx(t)}
+    t.gain.connect(t.drv).connect(t.tone).connect(t.q[0]).connect(t.q[1]).connect(t.q[2]);t.scg=ctx.createGain();t.pan=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();t.pre=ctx.createGain();t.q[2].connect(t.pre);t.pre.connect(t.scg);t.scg.connect(t.pan).connect(master);t.scg.connect(t.es).connect(trkEcho);t.scg.connect(t.rs).connect(trkRev);t.input=t.gain;setGain(t);applyTrackFx(t)}
 // Sidechain: die Spur wird kurz leiser und kommt weich zurück ("Pumpen"), ausgelöst vom Schlag, vom Taktanfang oder von der Kick
 function duck(mode,when,except){const rel=Math.min(.14,60/S.bpm*.28);
   tracks.forEach(t=>{if(t===except||!t.scg||t.state==='empty'||(t.fx.sc||'off')!==mode||(t.kind==='drums'&&t.fx.scDef))return;/* Drums pumpen nicht automatisch mit */const a=t.fx.sca==null?.7:t.fx.sca;
@@ -1196,8 +1196,11 @@ function tick(){
     if(t.kind==='voice'){
       if((t.state==='play'||t.state==='rec')&&t.buf){let k=(gate&&T.fxFrom===sb)?Math.floor((sb-t.off)/len):Math.ceil((sb-t.off)/len);if(k<0)k=0;for(let b=t.off+k*len;b<eb;b+=len){if(exportEnd!=null&&b>=exportEnd-1e-6)break;if(gate){sgVoice(t,ti,b,len);continue}startSrc(t,timeOf(b),0)}}
     }else if(t.state!=='armed'){
+      const fz=t.fz&&t.state==='play'?t.fz:null;
+      if(fz){const s0=Math.max(sb,fz.from);if(s0<eb){let k=(gate&&T.fxFrom===sb&&fz.from<=sb)?Math.floor((s0-t.off)/len):Math.ceil((s0-t.off)/len-1e-9);if(k<0)k=0;
+        for(let b=t.off+k*len;b<eb;b+=len){if(exportEnd!=null&&b>=exportEnd-1e-6)break;if(gate)fzVoice(t,ti,b,len);else fzStart(t,timeOf(b),b)}}}
       for(const e of t.ev){let k=Math.ceil((sb-t.off-e.t)/len);if(k<0)k=0;
-        const sw=swingOf(e.t);for(let b=t.off+e.t+k*len;b<eb;b+=len){if(exportEnd!=null&&b>=exportEnd-1e-6)break;if(e.skip&&b<e.skip)continue;let ev=e.v;if(gate){const f=sgFac(ti,b);if(!f)continue;ev=(e.v==null?1:e.v)*f}const w=timeOf(b+sw);
+        const sw=swingOf(e.t);for(let b=t.off+e.t+k*len;b<eb;b+=len){if(exportEnd!=null&&b>=exportEnd-1e-6)break;if(fz&&b-e.t>=fz.from-1e-6){if(t.kind==='drums'&&e.pad===0&&(!gate||sgFac(ti,b)))duck('kick',timeOf(b+sw),t);continue}if(e.skip&&b<e.skip)continue;let ev=e.v;if(gate){const f=sgFac(ti,b);if(!f)continue;ev=(e.v==null?1:e.v)*f}const w=timeOf(b+sw);
           if(t.kind==='drums'){drumHit(e.pad,t.fx.pu>0?Math.max(ctx.currentTime,w-.0058):w,t.gain,t.kit,ev);if(e.pad===0)duck('kick',w,t)}else synthOn(t.synth,noteMidi(e.d,e.o),w,t.gain,e.dur*60/S.bpm,ev,e.sd!=null?noteMidi(e.sd,e.so):null,e.gl?e.gl.map(([r,d,o,g])=>[w+r*60/S.bpm,noteMidi(d,o),slSec(g||0)]):null,slSec(e.sg||0))}}
     }
   });
@@ -2336,7 +2339,7 @@ function buildFx2(t){if(!t.q)return;const f=t.fx,rt=f.rt||{},sig=FXK.map(k=>f[k]
   if(f.wd>0){const i=mk(()=>ctx.createGain()),o=mk(()=>ctx.createGain());link(i);i.connect(o);P.ww=mk(()=>ctx.createGain());
     const l=syncLfo('sine',4,nodes,osc);l.frequency.value=.23;[[.011,-1,1],[.017,1,-1]].forEach(([dt,pn,sg])=>{const d=mk(()=>ctx.createDelay(.05)),g=mk(()=>ctx.createGain()),p=ctx.createStereoPanner?mk(()=>ctx.createStereoPanner()):mk(()=>ctx.createGain());d.delayTime.value=dt;g.gain.value=.0022*sg;l.connect(g).connect(d.delayTime);if(p.pan)p.pan.value=pn;i.connect(d).connect(p).connect(P.ww)});
     P.wo=o;P.ww.connect(o);cur=o}
-  cur.connect(t.scg);t._fx2={nodes,osc,P};t._sig=sig;updFx2(t)}
+  cur.connect(t.pre||t.scg);t._fx2={nodes,osc,P};t._sig=sig;updFx2(t)}
 function updFx2(t){const f=t.fx,P=t._fx2&&t._fx2.P;if(!P)return;const n=ctx.currentTime,s=(prm,v)=>prm.setTargetAtTime(v,n,.03);
   if(P.cmp){s(P.cmp.threshold,-8-f.pu*24);s(P.cmp.ratio,3+f.pu*6);s(P.mk.gain,1+f.pu*.45)}
   if(P.cr){P.cr.curve=crushCurve(f.lf);s(P.lp.frequency,5200-f.lf*3700);s(P.wg.gain,f.lf*.0022)}
@@ -2666,7 +2669,53 @@ function autoMixAll(){const used=tracks.map((t,i)=>[t,i]).filter(([t])=>t.state!
     const b=el('div','strip mst'),h=el('b',null,'MIX'),a=el('button','btn','✨ AUTO-MIX'),m=el('button','btn'+(S.mst!==false?' on':''),'MASTER: '+(S.mst!==false?'AN':'AUS')),n=el('button','btn'+(S.autoMix!==false?' on':''),'NEUE SPUREN: '+(S.autoMix!==false?'AUTO':'ROH'));
     a.setAttribute('aria-label','Auto-Mix: stellt alle Spuren nach ihrer Rolle ein');m.setAttribute('aria-label','Master: Klangwaage, Summen-Kompressor und automatische Lautstärke');n.setAttribute('aria-label','Neue Spuren automatisch einstellen');
     a.onclick=autoMixAll;m.onclick=()=>{ensureAudio();S.mst=S.mst===false;mstApply();save();renderMix();toast(S.mst!==false?'Master an: Klangwaage, Summen-Kompressor und automatische Lautstärke.':'Master aus: die Summe geht unbearbeitet raus.',3500)};
-    n.onclick=()=>{S.autoMix=S.autoMix===false;save();renderMix();toast(S.autoMix!==false?'Neue Spuren werden automatisch eingestellt.':'Neue Spuren bleiben roh.',3000)};b.append(h,a,m,n);M.append(b)}}
+    n.onclick=()=>{S.autoMix=S.autoMix===false;save();renderMix();toast(S.autoMix!==false?'Neue Spuren werden automatisch eingestellt.':'Neue Spuren bleiben roh.',3000)};const z=el('button','btn');z.id='fzBtn';z.setAttribute('aria-label','Sparen: fertige Spuren werden zu Ton gerechnet, damit das Handy nicht stockt');z.onclick=()=>{S.perf=S.perf==='on'?'off':S.perf==='off'?'auto':'on';if(!fzOn())tracks.forEach(fzDrop);save();fzUi();toast(S.perf==='on'?'Sparen an: fertige Spuren werden zu Ton gerechnet und kosten dann fast keine Leistung.':S.perf==='off'?'Sparen aus: alle Spuren laufen echt.':'Sparen automatisch: an auf Handys, aus am Rechner.',4500)};b.append(h,a,m,n,z);M.append(b);fzUi()}}
+
+/* ---------- SPAREN (2026-12-15): fertige Spuren werden im Hintergrund einmal in voller Qualität zu Ton gerechnet und dann nur noch abgespielt.
+   Eine gesparte Spur kostet fast nichts mehr: keine Stimmen, keine Effekte, nur eine Tondatei. Lautstärke, Pan, Stumm/Solo, Hall/Echo-Anteil,
+   Pumpen und der Song-Aufbau wirken weiter live. Sobald an der Spur etwas geändert wird (Noten, Klang, Effekte, Tempo, Tonart),
+   läuft sie sofort wieder echt und wird nach ein paar ruhigen Sekunden neu gerechnet. Auf Handys an, am Rechner aus (S.perf: auto/on/off). ---------- */
+let fzBusy=false;
+const fzOn=()=>S.perf==='on'||(S.perf!=='off'&&RLITE);
+const fzFx=f=>{const o={};for(const k in f)if(!['pan','echo','rev','sc','sca','scDef'].includes(k))o[k]=f[k];return o};
+function fzSig(t){return JSON.stringify([t.kind,t.bars,t.ev.map(e=>[e.t,e.dur,e.d,e.o,e.pad,e.v==null?1:+(+e.v).toFixed(3),e.sd,e.so,e.sg,e.gl]),t.synth,t.kit,t.kit&&S.padOv&&S.padOv[t.kit],t.kit==='g_rnd'&&S.rndKit,fzFx(t.fx),S.bpm,S.root,S.scale,S.swing,S.ownKey])}
+const fzOk=(t,ti)=>t.state==='play'&&(t.kind==='synth'||t.kind==='drums')&&t.ev.length>0&&t.vol>.02&&roll.i!==ti&&t.bars*240/S.bpm<=24&&!((S.arr&&S.arr.au)||[]).some(a=>a.l===ti&&a.path);
+function fzUi(){const b=$('#fzBtn');if(!b)return;const n=tracks.filter(t=>t.fz).length,m=tracks.filter(t=>t.state!=='empty').length;b.textContent='SPAREN: '+(S.perf==='on'?'AN':S.perf==='off'?'AUS':'AUTO')+(fzOn()?' · '+n+'/'+m:'');b.classList.toggle('on',fzOn())}
+function fzDrop(t){if(!t.fz)return;t.fz=null;stopSrcs(t);try{if(t.pre)t.pre.connect(t.scg)}catch(e){}fzUi()}
+function fzArm(t,fz){if(!t.fzG){t.fzG=ctx.createGain();t.fzG.connect(t.scg)}t.fz=fz;const len=t.bars*4,cut=()=>{if(t.fz===fz)try{t.pre.disconnect()}catch(e){}};
+  if(T.playing){fz.from=t.off+Math.ceil((T.sched-t.off)/len+1e-9)*len;setTimeout(cut,Math.max(0,(timeOf(fz.from)-ctx.currentTime)*1000)+30)}else{fz.from=-1e9;cut()}
+  setGain(t);fzUi()}
+function fzStart(t,when,b){const fz=t.fz,s=ctx.createBufferSource();s.buffer=fz.a&&fz.from<-1e8&&Math.abs(b-t.off)<1e-6?fz.a:fz.b;s.connect(t.fzG);s.start(when);t.srcs.push(s);s.onended=()=>{const k=t.srcs.indexOf(s);if(k>=0)t.srcs.splice(k,1)}}
+function fzVoice(t,i,b,len){const SB=songBeats();if(!SB)return;let bb=b,base=0;if(S.arr.loop){bb=((b%SB)+SB)%SB;base=b-bb}else if(b>=SB)return;const fz=t.fz;
+  for(const c of S.arr.clips){if(c.l!==i)continue;const A=cA(c),E=cE(c),a=Math.max(A,bb,T.sched-base),e=Math.min(E,bb+len);if(e-a<1e-6)continue;
+    const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=fz.a&&Math.abs(bb-A)<1e-6?fz.a:fz.b;s.connect(g).connect(t.fzG);
+    const t0=timeOf(a+base);g.gain.setValueAtTime(cFac(c,a),t0);[A+(c.fi||0),E-(c.fo||0),e].filter(x=>x>a&&x<=e).sort((x,y)=>x-y).forEach(x=>g.gain.linearRampToValueAtTime(cFac(c,x),timeOf(x+base)));
+    s.start(t0,(a-bb)*60/fz.bpm);s.stop(timeOf(e+base)+.005);t.srcs.push(s);s.onended=()=>{const k=t.srcs.indexOf(s);if(k>=0)t.srcs.splice(k,1)}}}
+async function fzRender(t,ti){fzBusy=true;const sig=t._fzS;
+  try{const len=t.bars*4,spb=60/S.bpm,L=len*spb,sr=ctx.sampleRate,N=Math.round(L*sr),off=new OfflineAudioContext(2,N*2,sr);let wk=false;
+    try{if(wkOK&&off.audioWorklet){await off.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET],{type:'application/javascript'})));wk=true}}catch(e){}
+    if(t._fzS!==sig||t.state!=='play')return;
+    /* Ab hier ohne Unterbrechung: die App rechnet kurz in den Hintergrund-Ton statt in den Lautsprecher. Alles, was am echten Ton hängt, wird gemerkt und zurückgestellt. */
+    const real=ctx,wk0=wkOK,lite0=RLITE,ow=orgWave,wc=new Map(wtWvC),vs=VOICES.slice(),pl0=T.playing;ctx=off;wkOK=wk;RLITE=false;orgWave=null;wtWvC.clear();VOICES.length=0;T.playing=true;
+    try{const ft={kind:t.kind,synth:t.synth,kit:t.kit,fx:t.fx,vol:t.vol,bars:t.bars,state:'play',muted:false,solo:true,ev:t.ev};
+      ft.gain=off.createGain();ft.drv=off.createWaveShaper();ft.tone=off.createBiquadFilter();ft.es=off.createGain();ft.rs=off.createGain();
+      ft.q=[['lowshelf',180],['peaking',1400],['highshelf',6000]].map(([ty,fr])=>{const q=off.createBiquadFilter();q.type=ty;q.frequency.value=fr;q.Q.value=.8;return q});
+      ft.gain.connect(ft.drv).connect(ft.tone).connect(ft.q[0]).connect(ft.q[1]).connect(ft.q[2]);ft.scg=off.createGain();ft.q[2].connect(ft.scg);ft.scg.connect(off.destination);ft.gain.gain.value=t.vol;applyTrackFx(ft);
+      for(let c=0;c<2;c++)for(const e of t.ev){if(e.t>=len)continue;const w=(e.t+c*len+swingOf(e.t))*spb;
+        if(t.kind==='drums')drumHit(e.pad,t.fx.pu>0?Math.max(0,w-.0058):w,ft.gain,t.kit,e.v);
+        else{synthOn(t.synth,noteMidi(e.d,e.o),w,ft.gain,e.dur*spb,e.v,e.sd!=null?noteMidi(e.sd,e.so):null,e.gl?e.gl.map(([r,d,o,g])=>[w+r*spb,noteMidi(d,o),slSec(g||0)]):null,slSec(e.sg||0));VOICES.length=0}}
+    }finally{ctx=real;wkOK=wk0;RLITE=lite0;orgWave=ow;wtWvC.clear();wc.forEach((v,k)=>wtWvC.set(k,v));VOICES.length=0;vs.forEach(v=>VOICES.push(v));T.playing=pl0}
+    const buf=await off.startRendering();if(t._fzS!==sig||t.state!=='play'||!fzOn()||roll.i===ti)return;
+    const mk=o=>{const b=ctx.createBuffer(2,N,sr);for(let c=0;c<2;c++)b.copyToChannel(buf.getChannelData(c).subarray(o,o+N),c);return b};
+    fzArm(t,{sig,b:mk(N),a:L<=12?mk(0):null,bpm:S.bpm,vol:t.vol,from:0})
+  }catch(e){t._fzBad=sig;try{console.warn('Sparen: Spur '+(ti+1)+' bleibt echt',e)}catch(x){}}finally{fzBusy=false}}
+setInterval(()=>{if(!ctx)return;const on=fzOn(),now=Date.now();
+  tracks.forEach((t,ti)=>{const sig=on&&fzOk(t,ti)?fzSig(t):null;if(t.fz&&t.fz.sig!==sig)fzDrop(t);if(sig){if(t._fzS!==sig){t._fzS=sig;t._fzT=now}}else t._fzS=null});
+  if(fzBusy||!on||tracks.some(t=>t.state==='rec'||t.state==='armed')||(typeof live!=='undefined'&&live.size))return;
+  const c=tracks.map((t,ti)=>[t,ti]).find(([t])=>t._fzS&&!t.fz&&t._fzBad!==t._fzS&&now-t._fzT>2500);if(c)fzRender(c[0],c[1])},300);
+{const sg=setGain;setGain=function(t){const r=sg.apply(this,arguments);if(t.fzG&&ctx)t.fzG.gain.setTargetAtTime(t.fz&&t.fz.vol>0?effVol(t)/t.fz.vol:0,ctx.currentTime,.01);return r};
+ const af=applyTrackFx;applyTrackFx=function(t){if(t.fz&&t.fz.sig!==fzSig(t))fzDrop(t);return af.apply(this,arguments)}; // Effekt geändert: sofort wieder echt
+ const st=stop;stop=function(){tracks.forEach(t=>{if(t.fz){t.fz.from=-1e9;try{t.pre.disconnect()}catch(e){}}});return st.apply(this,arguments)}}
 
 /* ---------- Selbst-Update: prüft beim Start und beim Zurückkommen, ob online eine neuere Version liegt ---------- */
 const APPV=(document.body.textContent.match(/Version (\d{4}-\d\d-\d\d [a-z]+)/)||[])[1]||'',APK=!!window.Capacitor;let updAt=0;
