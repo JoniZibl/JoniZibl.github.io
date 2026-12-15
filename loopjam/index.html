@@ -463,6 +463,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 .prcorner{font-family:var(--disp);font-size:9px;display:grid;place-items:center;border-top:3px solid var(--ink);border-right:3px solid var(--ink);background:var(--bg)}
 #prVel{overflow:hidden;border-top:3px solid var(--ink);background:var(--paper);touch-action:none}
 #prVelIn{position:relative;height:100%}
+#prMarq{position:absolute;border:2px dashed var(--ink);background:rgba(212,98,26,.18);border-radius:6px;pointer-events:none;z-index:5}#prMarq[hidden]{display:none}#prVelIn i.sel{background:var(--ink);z-index:2}#prUndo:disabled,#prRedo:disabled{opacity:.35}
 #prVelIn i{position:absolute;bottom:3px;width:8px;border-radius:3px 3px 0 0;background:var(--pink);border:2px solid var(--ink);box-sizing:border-box}
 #prHint{margin:0;font-size:11px;font-weight:600;line-height:1.2;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #jampanel{position:fixed;inset:0;background:rgba(42,26,14,.55);display:grid;place-items:center;padding:10px;z-index:8}
@@ -575,6 +576,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
     <select class="btn" id="prGrid" aria-label="Raster"><option value="0.25">1/16</option><option value="0.5">1/8</option><option value="1">1/4</option></select>
     <button class="btn sq" id="prZo" aria-label="Kleiner">−</button><button class="btn sq" id="prZi" aria-label="Größer">+</button>
     <button class="btn" id="prDbl" title="Loop verdoppeln">×2</button>
+    <button class="btn sq" id="prUndo" aria-label="Rückgängig" disabled>↶</button><button class="btn sq" id="prRedo" aria-label="Wiederholen" disabled>↷</button><button class="btn" id="prDel" hidden>AUSWAHL LÖSCHEN</button>
     <span class="sp"></span>
     <button class="btn" id="prPlay">START</button>
   </div>
@@ -584,7 +586,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
     <div class="prcorner">LAUT</div>
     <div id="prVel"><div id="prVelIn"></div></div>
   </div>
-  <p id="prHint">Tippen: Note setzen · Note antippen: auswählen, nochmal: löschen · Note ziehen: verschieben · rechten Rand ziehen: Länge · unten: Lautstärke</p>
+  <p id="prHint">Tippen: Note setzen · Note antippen: auswählen, nochmal: löschen · ziehen: verschieben · Finger halten und ziehen: mehrere auswählen · unten: Lautstärke</p>
 </div>
 <div id="jampanel" hidden>
   <div class="box jbox" role="dialog" aria-label="Gespeicherte Jams">
@@ -598,7 +600,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei. Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-15 b · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-15 c · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -1994,7 +1996,13 @@ $('#expStop').onclick=()=>{if(expJob)expJob.cancel()};
 $('#expShare').onclick=async()=>{if(!expBlob)return;try{await navigator.share({files:[new File([expBlob],expFile,{type:expBlob.type})],title:expFile})}catch(e){if(e&&e.name!=='AbortError')toast('Teilen hat nicht geklappt. Nimm DATEI SPEICHERN.')}};
 
 /* ---------- Piano Roll: Noten jeder Spur sehen, setzen, verschieben, verlängern ---------- */
-const roll={i:-1,cw:28,g:.25,rows:[],changed:false,lastLen:.25};
+const roll={i:-1,cw:28,g:.25,rows:[],changed:false,lastLen:.25,set:new Set(),hist:[],redo:[]};
+/* Auswahl (eine oder mehrere Noten) und eigenes Vor/Zurück nur für die Noten-Ansicht */
+function setSel(a){roll.set=new Set(a);roll.sel=a.length===1?a[0]:null;const b=$('#prDel');if(b)b.hidden=roll.set.size<2}
+function prBtns(){$('#prUndo').disabled=!roll.hist.length;$('#prRedo').disabled=!roll.redo.length}
+const prShot=()=>{const t=tracks[roll.i];return JSON.stringify({ev:t.ev,bars:t.bars})};
+function prSnap(){roll.hist.push(prShot());if(roll.hist.length>80)roll.hist.shift();roll.redo.length=0;prBtns()}
+function prBack(from,to){if(!from.length||roll.i<0)return;const t=tracks[roll.i];to.push(prShot());const o=JSON.parse(from.pop());t.ev=o.ev;t.bars=o.bars;setSel([]);prBtns();renderRoll();renderTracks();save()}
 const prKind=t=>t.state==='empty'?(roll.kind||'synth'):t.kind;
 function rollRows(t){
   if(prKind(t)==='drums')return DRUMS.map((n,p)=>({pad:p,lab:n,root:p===0}));
@@ -2004,7 +2012,7 @@ function rollRows(t){
   return r}
 function openRoll(i){
   const t=tracks[i];if(t.kind==='voice'){toast('Stimm-Spuren sind Aufnahmen ohne einzelne Noten. Noten gibt es bei Instrumenten und Drums.',4500);return}
-  ensureAudio();S.sel=i;roll.i=i;roll.changed=false;roll.sel=null;roll.kind=t.state==='empty'?(S.source==='drums'?'drums':'synth'):t.kind;
+  ensureAudio();S.sel=i;roll.i=i;roll.changed=false;setSel([]);roll.hist=[];roll.redo=[];roll.velHint=0;prBtns();roll.kind=t.state==='empty'?(S.source==='drums'?'drums':'synth'):t.kind;
   if(t.state==='empty'){t.bars=S.bars;t.synth={...liveSynth()};t.kit=S.kit;needPatch(t.synth);needKit(t.kit)}
   roll.g=.25;$('#prGrid').value=String(roll.g);$('#roll').hidden=false;renderRoll();renderTracks();
   const sc=$('#prScroll');requestAnimationFrame(()=>{const rows=roll.rows,firstE=t.ev.find(e=>e.d!=null);let y=0;
@@ -2012,7 +2020,7 @@ function openRoll(i){
 function closeRoll(){$('#roll').hidden=true;roll.i=-1;renderTracks();save()}
 const rowH=()=>innerHeight<420?24:28;
 function rollTouch(){ // erste Änderung: Rückgängig vormerken und die Spur zu einer normalen Noten-Spur machen
-  const i=roll.i,t=tracks[i];if(!roll.changed){roll.changed=true;pushUndo(i,'Noten')}
+  const i=roll.i,t=tracks[i];prSnap();if(!roll.changed){roll.changed=true;pushUndo(i,'Noten')}
   if(t.state==='empty'){const len=t.bars*4;Object.assign(t,{kind:prKind(t),state:'play',ev:[],muted:false,overdub:false,recEnd:0,start:0,off:T.playing?Math.floor(beatAt(ctx.currentTime)/len)*len:0});setGain(t);applyTrackFx(t);$('#prType').hidden=true}
   if(t.chord||t.chordBass){t.chord=false;t.chordBass=false}
 }
@@ -2029,9 +2037,9 @@ function renderRoll(){
   $('#prLabIn').style.height=H+'px';$('#prLabIn').innerHTML=rows.map((r,k)=>`<span class="${r.root?'root':''}" style="top:${k*RH}px;height:${RH}px">${r.lab}</span>`).join('');
   const N=$('#prNotes'),V=$('#prVelIn');N.innerHTML='';V.innerHTML='';V.style.width=W+'px';
   t.ev.forEach(e=>{const k=dr?e.pad:rows.findIndex(r=>r.d===e.d&&r.o===e.o);if(k<0||k==null||e.t>=t.bars*4)return;
-    const n=el('i','prn'+(dr?' dr':'')+(roll.sel===e?' sel':''));n._e=e;const w=dr?cw-4:Math.max(8,e.dur/.25*cw-3);
+    const n=el('i','prn'+(dr?' dr':'')+(roll.set.has(e)?' sel':''));n._e=e;const w=dr?cw-4:Math.max(8,e.dur/.25*cw-3);
     n.style.cssText=`left:${e.t/.25*cw+1}px;top:${k*RH+2}px;width:${w}px;height:${RH-4}px;opacity:${.45+.55*(e.v==null?.85:e.v)}`;N.append(n);
-    const vb=el('i');vb._e=e;vb.style.cssText=`left:${e.t/.25*cw+2}px;height:${Math.max(4,(e.v==null?.85:e.v)*34)}px`;V.append(vb)});
+    const vb=el('i',roll.set.has(e)?'sel':null);vb._e=e;vb.style.cssText=`left:${e.t/.25*cw+2}px;height:${Math.max(4,(e.v==null?.85:e.v)*34)}px`;V.append(vb)});
   syncRollScroll();
 }
 function syncRollScroll(){const s=$('#prScroll');$('#prLabels').scrollTop=s.scrollTop;$('#prVel').scrollLeft=s.scrollLeft}
@@ -2042,14 +2050,17 @@ function rollPreview(t,e){ensureAudio();const n=ctx.currentTime;
 const snap=x=>Math.max(0,Math.floor(x/roll.g+1e-6)*roll.g);
 $('#prScroll').addEventListener('scroll',syncRollScroll,{passive:true});
 $('#prCanvas').addEventListener('click',e=>{ // Tippen ins Leere setzt eine Note
-  if(e.target.closest('.prn')||roll.i<0||performance.now()-(roll.upAt||0)<450)return;roll.sel=null;const t=tracks[roll.i],r=$('#prCanvas').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,row=roll.rows[Math.floor(y/rowH())];if(!row)return;
+  if(e.target.closest('.prn')||roll.i<0||performance.now()-(roll.upAt||0)<450)return;if(roll.set.size>1){setSel([]);renderRoll();return} /* bei Mehrfach-Auswahl hebt Tippen ins Leere nur die Auswahl auf */setSel([]);const t=tracks[roll.i],r=$('#prCanvas').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,row=roll.rows[Math.floor(y/rowH())];if(!row)return;
   const beat=snap(x/roll.cw*.25);if(beat>=t.bars*4)return;rollTouch();
   const ne=row.pad!=null?{t:beat,dur:.25,pad:row.pad,v:.9}:{t:beat,dur:Math.min(roll.lastLen,t.bars*4-beat),d:row.d,o:row.o,v:.85};t.ev.push(ne);rollPreview(t,ne);renderRoll();save()});
 let prDrag=null;
 $('#prNotes').addEventListener('pointerdown',e=>{const n=e.target.closest('.prn');if(!n)return;e.preventDefault();e.stopPropagation();const r=n.getBoundingClientRect(),edge=Math.min(16,r.width*.35);
-  prDrag={n,e:n._e,x0:e.clientX,y0:e.clientY,t0:n._e.t,d0:n._e.dur,row0:Math.round((parseFloat(n.style.top)-2)/rowH()),mode:n._e.pad==null&&e.clientX>r.right-edge?'len':'move',moved:false,pid:e.pointerId};try{n.setPointerCapture(e.pointerId)}catch(x){}n.classList.add('drag')});
+  prDrag={n,e:n._e,x0:e.clientX,y0:e.clientY,t0:n._e.t,d0:n._e.dur,row0:Math.round((parseFloat(n.style.top)-2)/rowH()),mode:n._e.pad==null&&e.clientX>r.right-edge?'len':'move',moved:false,pid:e.pointerId};try{n.setPointerCapture(e.pointerId)}catch(x){}n.classList.add('drag');
+  if(roll.set.size>1&&roll.set.has(n._e)){prDrag.mode='move';prDrag.group=[...document.querySelectorAll('#prNotes .prn')].filter(x=>roll.set.has(x._e)).map(x=>({n:x,e:x._e,t0:x._e.t,row0:Math.round((parseFloat(x.style.top)-2)/rowH())}))}});
 $('#prNotes').addEventListener('pointermove',e=>{const D=prDrag;if(!D||e.pointerId!==D.pid)return;const dx=e.clientX-D.x0,dy=e.clientY-D.y0;if(!D.moved&&Math.hypot(dx,dy)<7)return;
   const t=tracks[roll.i];if(!D.moved){D.moved=true;rollTouch()}const db=dx/roll.cw*.25;
+  if(D.group){const G=D.group,L=t.bars*4,RH=rowH(),dT=Math.max(-Math.min(...G.map(g=>g.t0)),Math.min(L-roll.g-Math.max(...G.map(g=>g.t0)),Math.round(db/roll.g)*roll.g)),dK=Math.max(-Math.min(...G.map(g=>g.row0)),Math.min(roll.rows.length-1-Math.max(...G.map(g=>g.row0)),Math.round(dy/RH)));
+    G.forEach(g=>{const row=roll.rows[g.row0+dK];g.e.t=g.t0+dT;if(row.pad!=null)g.e.pad=row.pad;else{g.e.d=row.d;g.e.o=row.o;if(g.e.dur>L-g.e.t)g.e.dur=L-g.e.t}delete g.e.skip;delete g.e.sd;delete g.e.so;g.n.style.left=(g.e.t/.25*roll.cw+1)+'px';g.n.style.top=((g.row0+dK)*RH+2)+'px'});return}
   if(D.mode==='len'){D.e.dur=Math.max(roll.g,Math.min(t.bars*4-D.e.t,Math.round((D.d0+db)/roll.g)*roll.g));roll.lastLen=D.e.dur}
   else{const nt=Math.max(0,Math.min(t.bars*4-roll.g,Math.round((D.t0+db)/roll.g)*roll.g)),k=Math.max(0,Math.min(roll.rows.length-1,D.row0+Math.round(dy/rowH()))),row=roll.rows[k];
     const pitch=row.pad!=null?row.pad!==D.e.pad:(row.d!==D.e.d||row.o!==D.e.o);D.e.t=nt;if(row.pad!=null)D.e.pad=row.pad;else{D.e.d=row.d;D.e.o=row.o;if(D.e.dur>t.bars*4-nt)D.e.dur=t.bars*4-nt}
@@ -2057,16 +2068,34 @@ $('#prNotes').addEventListener('pointermove',e=>{const D=prDrag;if(!D||e.pointer
   const RH=rowH(),k=D.e.pad!=null?D.e.pad:roll.rows.findIndex(r=>r.d===D.e.d&&r.o===D.e.o);D.n.style.left=(D.e.t/.25*roll.cw+1)+'px';D.n.style.top=(k*RH+2)+'px';if(D.e.pad==null)D.n.style.width=Math.max(8,D.e.dur/.25*roll.cw-3)+'px'});
 function prUp(e){const D=prDrag;if(!D||e.pointerId!==D.pid)return;prDrag=null;D.n.classList.remove('drag');const t=tracks[roll.i];
   roll.upAt=performance.now();
-  if(!D.moved&&e.type==='pointerup'){if(roll.sel===D.e){rollTouch();const k=t.ev.indexOf(D.e);if(k>=0)t.ev.splice(k,1);roll.sel=null}else{roll.sel=D.e;rollPreview(t,D.e)}}
-  else if(D.moved)roll.sel=D.e;renderRoll();save()}
+  if(!D.moved&&e.type==='pointerup'){if(roll.set.size===1&&roll.set.has(D.e)){rollTouch();const k=t.ev.indexOf(D.e);if(k>=0)t.ev.splice(k,1);setSel([])}else{setSel([D.e]);rollPreview(t,D.e)}}
+  else if(D.moved&&!D.group)setSel([D.e]);renderRoll();save()}
 $('#prNotes').addEventListener('pointerup',prUp);$('#prNotes').addEventListener('pointercancel',prUp);
 // Lautstärke: Balken unten hoch- oder runterziehen
 let prVelDrag=null;
 function velAt(e){const r=$('#prVelIn').getBoundingClientRect(),x=e.clientX-r.left,t=tracks[roll.i];let best=null,bd=1e9;t.ev.forEach(v=>{const d=Math.abs(v.t/.25*roll.cw+6-x);if(d<bd){bd=d;best=v}});return bd<roll.cw?best:null}
 function velSet(e){const D=prVelDrag;if(!D)return;const r=$('#prVelIn').getBoundingClientRect(),v=Math.max(.05,Math.min(1,(r.bottom-3-e.clientY)/34)),t=tracks[roll.i];
-  t.ev.forEach(x=>{if(Math.abs(x.t-D.t)<1e-6&&(D.all||x===D.e))x.v=v});renderRoll()}
-$('#prVel').addEventListener('pointerdown',e=>{const n=velAt(e);if(!n)return;rollTouch();prVelDrag={e:n,t:n.t,all:n.pad==null};try{$('#prVel').setPointerCapture(e.pointerId)}catch(x){}velSet(e)});
+  D.tg.forEach(x=>{x.v=v});renderRoll()}
+$('#prVel').addEventListener('pointerdown',e=>{const n=velAt(e);if(!n)return;const same=tracks[roll.i].ev.filter(x=>Math.abs(x.t-n.t)<1e-6),here=same.filter(x=>roll.set.has(x));let tg;
+  if(here.length)tg=roll.set.size>1?[...roll.set]:here; /* ausgewählte Note(n) an dieser Stelle: nur die */
+  else{tg=same;if(same.length>1&&!roll.velHint){roll.velHint=1;toast('Hier liegen '+same.length+' Noten übereinander. Tippe oben eine an, dann änderst du nur ihre Lautstärke.',5000)}}
+  rollTouch();prVelDrag={tg};try{$('#prVel').setPointerCapture(e.pointerId)}catch(x){}velSet(e)});
 $('#prVel').addEventListener('pointermove',velSet);['pointerup','pointercancel'].forEach(v=>$('#prVel').addEventListener(v,()=>{if(prVelDrag){prVelDrag=null;save()}}));
+// Vor/Zurück, Auswahl löschen
+$('#prUndo').onclick=()=>prBack(roll.hist,roll.redo);$('#prRedo').onclick=()=>prBack(roll.redo,roll.hist);
+$('#prDel').onclick=()=>{const t=tracks[roll.i];if(!t||!roll.set.size)return;rollTouch();t.ev=t.ev.filter(e=>!roll.set.has(e));setSel([]);renderRoll();save()};
+// Finger halten und ziehen: Auswahlrahmen über mehrere Noten
+let prMq=null;
+{const C=$('#prCanvas'),box=el('i');box.id='prMarq';box.hidden=true;C.append(box);const pos=e=>{const r=C.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+  C.addEventListener('pointerdown',e=>{if(e.target.closest('.prn')||roll.i<0||prMq)return;const [x,y]=pos(e),M=prMq={pid:e.pointerId,x0:x,y0:y,cx:e.clientX,cy:e.clientY,on:false,s:[]};
+    M.tm=setTimeout(()=>{if(prMq!==M)return;M.on=true;try{C.setPointerCapture(M.pid)}catch(x){}try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}box.hidden=false;box.style.cssText='left:'+x+'px;top:'+y+'px;width:0;height:0';setSel([]);document.querySelectorAll('#prNotes .prn.sel').forEach(n=>n.classList.remove('sel'))},330)});
+  C.addEventListener('pointermove',e=>{const M=prMq;if(!M||e.pointerId!==M.pid)return;if(!M.on){if(Math.hypot(e.clientX-M.cx,e.clientY-M.cy)>9){clearTimeout(M.tm);prMq=null}return}
+    const [x,y]=pos(e),l=Math.min(x,M.x0),tp=Math.min(y,M.y0),w=Math.abs(x-M.x0),h=Math.abs(y-M.y0);box.style.cssText=`left:${l}px;top:${tp}px;width:${w}px;height:${h}px`;const sl=[];
+    document.querySelectorAll('#prNotes .prn').forEach(n=>{const nl=parseFloat(n.style.left),nt=parseFloat(n.style.top),nw=parseFloat(n.style.width),nh=parseFloat(n.style.height),hit=nl<l+w&&nl+nw>l&&nt<tp+h&&nt+nh>tp;n.classList.toggle('sel',hit);if(hit)sl.push(n._e)});M.s=sl});
+  const end=e=>{const M=prMq;if(!M||e.pointerId!==M.pid)return;clearTimeout(M.tm);prMq=null;if(!M.on)return;box.hidden=true;roll.upAt=performance.now();setSel(M.s);renderRoll();
+    if(roll.set.size>1)toast(roll.set.size+' Noten ausgewählt. Eine davon ziehen = alle zusammen verschieben.',3000)};
+  C.addEventListener('pointerup',end);C.addEventListener('pointercancel',end);
+  $('#prScroll').addEventListener('touchmove',e=>{if(prMq&&prMq.on)e.preventDefault()},{passive:false})}
 // Kopfzeile
 $('#prDone').onclick=closeRoll;
 $('#prType').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;roll.kind=b.dataset.k;renderRoll()};

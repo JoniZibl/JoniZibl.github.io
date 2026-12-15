@@ -114,3 +114,8 @@ Im globalen `pointermove`: Ohne SLIDE wird jeder Ton, über den der gehaltene Fi
 - Automatische Lautstärke: alle 0,5 s misst ein Analyser hinter `mk` den Pegel; `MST.lv` wandert Richtung Zielpegel 0,15 (schnell leiser, langsam lauter, 0,25–2,4). Gemessen: Ohne das lief die Summe mit 4 Spuren bei Pegel ≈ 0,35 dauerhaft in den weichen Begrenzer.
 - `outLat()` rechnet 5,8 ms Vorausschau des Kompressors mit ein; Drum-Spuren mit Spur-Kompressor (`fx.pu`) werden 5,8 ms früher angesetzt.
 - AUTO-MIX: `AMIX` je Rolle (`sgRole`), `autoTrack()` für jede NEUE Spur, wenn ihr Mix noch unberührt ist (`mixClean`), Merker `t.am`. Beim Start und beim Laden eines Projekts werden vorhandene Spuren nur markiert, nicht verändert. `S.autoMix` schaltet das ab. Knopf ✨ AUTO-MIX im Mixer (`autoMixAll`) setzt alle Spuren neu, mit Rückgängig.
+
+## Noten-Ansicht (Piano Roll): Vor/Zurück, Mehrfach-Auswahl, Lautstärke je Note (2026-12-15 c)
+- Eigenes Vor/Zurück: `roll.hist`/`roll.redo` mit Schnappschüssen von `t.ev` und Taktzahl; `prSnap()` läuft in `rollTouch()` vor jeder Änderung. Knöpfe `#prUndo`/`#prRedo`. Wird beim Öffnen geleert.
+- Auswahl: `roll.set` (Set von Noten), `setSel()`; `roll.sel` bleibt für „genau eine“. Finger 0,33 s halten und ziehen = Auswahlrahmen `#prMarq` (verhindert dabei das Scrollen per touchmove). Eine ausgewählte Note ziehen = alle zusammen (`D.group`). `#prDel` löscht die Auswahl. Tippen ins Leere hebt eine Mehrfach-Auswahl nur auf.
+- Lautstärke unten: liegt an der Stelle eine ausgewählte Note, ändert sich nur sie (bei Mehrfach-Auswahl alle ausgewählten); ohne Auswahl alle Noten an der Stelle, mit einmaligem Hinweis.
