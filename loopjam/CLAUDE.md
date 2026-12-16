@@ -127,3 +127,10 @@ Im globalen `pointermove`: Ohne SLIDE wird jeder Ton, über den der gehaltene Fi
 - Offline-Rendern tauscht kurz und ohne Unterbrechung die globale `ctx` gegen einen OfflineAudioContext. Was am echten Ton hängt, wird gemerkt und zurückgestellt: `wkOK`, `RLITE` (offline = volle Qualität), `orgWave`, `wtWvC` (PeriodicWave ist an den Kontext gebunden), `VOICES` (nach jedem Ton leeren, sonst frisst die Stimmen-Obergrenze die Noten), `T.playing`. WER NEUE KONTEXT-GEBUNDENE ZWISCHENSPEICHER EINBAUT, MUSS SIE HIER MIT AUFNEHMEN – sonst schlägt das Rendern fehl (die Spur bleibt dann echt, `t._fzBad`, Warnung in der Konsole).
 - `S.perf`: auto (an auf Touch-Geräten) / on / off, Knopf SPAREN im Mixer.
 - Jonny testet meist im Claude-Artefakt auf dem Handy; dort ist die Leistung schlechter als im normalen Browser.
+
+## 2026-12-16 a — Stimme: STUDIO-Kette, De-Esser, Autotune auf Akkord, Platz im Mix
+- `S.fx.des` (DE-ESSER) neu in `FXDEF`: Höhen über 5,2 kHz = Signal minus Tiefpass, nur dieser Anteil durch tanh-Kennlinie (`desPre/desWs/desPost/desOut`), ohne Verzögerung; aus = Kennlinie null.
+- `VPRE.STUDIO` neu; wird beim ersten Mikro-Einschalten automatisch gesetzt, wenn die Stimm-Effekte noch im Werkszustand sind (`S.vAuto`).
+- AUTOTUNE hat zwei Ziele (`S.fx.tune.div`: 0 Tonart, 1 Akkord). `curChord()` + Timer (70 ms) schicken bei Akkordwechsel eine neue `mask()` an das Worklet. Ohne laufende Akkord-Spur gilt die Tonart.
+- Auto-Mix: Rolle `v` bekommt etwas Höhen und Kompression; `vocalPocket()` nimmt Akkorde/Melodie bei 1 kHz um 2,5 dB zurück, sobald eine Stimm-Spur existiert (Marker `t.vp`).
+- Nur mit falschem Mikro (Testton) im Headless-Chrome geprüft, nie mit echter Stimme.

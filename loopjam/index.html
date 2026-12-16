@@ -600,7 +600,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei. Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-15 d · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-16 a · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -797,7 +797,8 @@ const BASS_SND={
   'WARM-PAD-BASS':{type:'syn',w1:'tri',w2:'saw',semi:0,mix:.25,uni:3,det:8,wid:.4,sub:.4,noi:0,ft:'lowpass',cut:650,res:1,fenv:.2,fdec:.5,atk:.05,dec:.8,sus:.85,rel:.4,drv:.1,rv:.2,oct:0}};
 const DRUMS=['KICK','SNARE','HI-HAT','OPEN HAT','CLAP','TOM HOCH','TOM MITTE','TOM TIEF'];
 const FXDEF=[
-  {id:'tune',name:'AUTOTUNE',sl:[['amt','Härte',0,1]]},
+  {id:'tune',name:'AUTOTUNE',sl:[['amt','Härte',0,1]],div:[['AUF TONART',0],['AUF AKKORD',1]]},
+  {id:'des',name:'DE-ESSER',sl:[['amt','Stärke',0,1]]},
   {id:'eq',name:'EQUALIZER',sl:[['lo','Bass',-12,12],['mid','Mitten',-12,12],['hi','Höhen',-12,12]]},
   {id:'comp',name:'KOMPRESSOR',sl:[['amt','Druck',0,1]]},
   {id:'sat',name:'SATURATOR',sl:[['amt','Drive',0,1]]},
@@ -808,7 +809,7 @@ const FXDEF=[
   {id:'oct',name:'OKTAVER',sl:[['mix','Mix',0,1]],div:[['TIEF',.5],['HOCH',2]]},
   {id:'tele',name:'TELEFON',sl:[['amt','Stärke',0,1]]}];
 // fertige Stimm-Sounds: alles aus, dann nur das Genannte an
-const VPRE={'TROCKEN':{},'NATUR':{comp:{amt:.35},rev:{mix:.12,size:.3}},
+const VPRE={'TROCKEN':{},'STUDIO':{tune:{amt:.5},eq:{lo:-3,mid:1,hi:3},comp:{amt:.55},des:{amt:.5},enh:{amt:.3},echo:{mix:.1,fb:.25,div:.5},rev:{mix:.14,size:.35}},'NATUR':{comp:{amt:.35},rev:{mix:.12,size:.3}},
   'POP GLANZ':{comp:{amt:.6},eq:{lo:-2,mid:0,hi:4},enh:{amt:.5},dbl:{mix:.25},rev:{mix:.2,size:.4}},
   'RAP KLAR':{comp:{amt:.75},eq:{lo:1,mid:-1,hi:3},sat:{amt:.15},enh:{amt:.3},rev:{mix:.06,size:.2}},
   'AUTOTUNE':{tune:{amt:1},comp:{amt:.6},enh:{amt:.4},echo:{mix:.2,fb:.35,div:1},rev:{mix:.2,size:.5}},
@@ -820,7 +821,7 @@ const VPRE={'TROCKEN':{},'NATUR':{comp:{amt:.35},rev:{mix:.12,size:.3}},
 
 const S={bpm:100,root:0,scale:'dur',bars:2,click:true,quant:true,source:'synth',synView:'keys',kOff:0,synCat:'inst',mySyn:[],catSnd:{inst:'PIANO',syn:'SUPERSAW',vs:'SUPERSAW'},vmode:'voice',oct:4,sel:0,passes:1,fxPre:null,bass:{snd:'E-BASS',view:'str',oct:1},synView:'keys',slide:false,kit:'akustik',monitor:true,aec:true,swing:0,tapMs:0,audio:'fast',np:1,part:0,song:[],songOn:false,playMode:'loop',arr:{clips:[],loop:true},latMs:0,latAuto:null,ch:{prog:[0,4,5,3],x:[9,0,7,9],name:'Pop-Hymne',song:'Let It Be · With or Without You',inst:'PIANO',pat:'rnd',sel:0,bass:'off',bl:[],rl:[],len:null},
   synth:{...PRESETS.PIANO,name:'PIANO'},
-  fx:{tune:{on:false,amt:.7},eq:{on:false,lo:0,mid:0,hi:0},comp:{on:false,amt:.5},sat:{on:false,amt:.3},echo:{on:false,mix:.3,fb:.4,div:.75},rev:{on:true,mix:.25,size:.5},dbl:{on:false,mix:.5},enh:{on:false,amt:.5},oct:{on:false,mix:.5,div:.5},tele:{on:false,amt:1}}};
+  fx:{tune:{on:false,amt:.7,div:0},des:{on:false,amt:.5},eq:{on:false,lo:0,mid:0,hi:0},comp:{on:false,amt:.5},sat:{on:false,amt:.3},echo:{on:false,mix:.3,fb:.4,div:.75},rev:{on:true,mix:.25,size:.5},dbl:{on:false,mix:.5},enh:{on:false,amt:.5},oct:{on:false,mix:.5,div:.5},tele:{on:false,amt:1}}};
 const PN='ABCD';let partQ=null,partTo=null;
 const mkTrack=()=>({pm:0,state:'empty',kind:null,bars:2,off:0,start:0,recEnd:0,ev:[],buf:null,recBpm:100,recRoot:0,follow:true,vol:.8,muted:false,overdub:false,chord:false,chordBass:false,fx:{tone:0,drive:0,echo:0,rev:0,lo:0,mid:0,hi:0,sc:'kick',sca:.55,scDef:true},synth:null,gain:null,shifter:null,input:null,srcs:[],recNode:null});
 const tracks=Array.from({length:6},mkTrack);
@@ -999,7 +1000,11 @@ async function enableMic(){
   echo=ctx.createDelay(2);echoFb=ctx.createGain();echoWet=ctx.createGain();conv=ctx.createConvolver();revWet=ctx.createGain();
   compBy=ctx.createGain();src.connect(hp).connect(tune).connect(eqLo).connect(eqMid).connect(eqHi).connect(comp).connect(makeup).connect(sat);eqHi.connect(compBy).connect(sat);
   post=ctx.createGain();teleDry=ctx.createGain();teleWet=ctx.createGain();const tp=bq('peaking',1500,1.2);tp.gain.value=6;
-  sat.connect(teleDry).connect(post);sat.connect(bq('highpass',450)).connect(bq('lowpass',2600)).connect(tp).connect(teleWet).connect(post);post.connect(voiceBus);
+  /* De-Esser ohne Verzögerung: Die Höhen über 5,2 kHz werden abgetrennt (Signal minus Tiefpass, die Summe bleibt exakt das Original)
+     und nur dieser Anteil wird weich begrenzt. Scharfe S-Laute können so nicht mehr herausstechen. */
+  {const dLp=bq('lowpass',5200,.707),dInv=ctx.createGain();dInv.gain.value=-1;desPre=ctx.createGain();desWs=ctx.createWaveShaper();desPost=ctx.createGain();desOut=ctx.createGain();
+    sat.connect(dLp).connect(desOut);sat.connect(desPre);dLp.connect(dInv).connect(desPre);desPre.connect(desWs).connect(desPost).connect(desOut)}
+  desOut.connect(teleDry).connect(post);desOut.connect(bq('highpass',450)).connect(bq('lowpass',2600)).connect(tp).connect(teleWet).connect(post);post.connect(voiceBus);
   // Enhancer: nur die Höhen anzerren und leise dazumischen
   const es=ctx.createWaveShaper(),ec=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;ec[i]=Math.tanh(4*x)+.4*x*x-.13}es.curve=ec;es.oversample='2x';
   enhWet=ctx.createGain();post.connect(bq('highpass',3200)).connect(es).connect(bq('highpass',4500)).connect(enhWet).connect(voiceBus);
@@ -1015,13 +1020,20 @@ async function enableMic(){
   micOn=true;micBlocked=false;applyFx();renderTop();renderPlay();
   toast('Mikro an. Nimm Kopfhörer, sonst pfeift es.');return true;
 }
-let micBlocked=false,workletErr='';
+let micBlocked=false,workletErr='',desPre,desWs,desPost,desOut,desC=null;
+// Welcher Akkord läuft gerade? (für AUTOTUNE AUF AKKORD)
+function curChord(){const t=tracks.find(x=>x.chord&&x.state==='play');if(!t||!ctx||!T.playing||!S.ch.len)return -1;const len=t.bars*4,rel=((beatAt(ctx.currentTime+.06)-t.off)%len+len)%len;let a=0;for(let i=0;i<S.ch.len.length;i++){a+=S.ch.len[i];if(rel<a-1e-6)return i}return 0}
+{let last=-2;setInterval(()=>{if(!micOn||!tune||!S.fx.tune.on||S.fx.tune.div!==1){last=-2;return}const c=curChord();if(c!==last){last=c;tune.port.postMessage({mask:mask()})}},70)}
 function impulse(size){const dur=.5+size*3.5,n=Math.floor(ctx.sampleRate*dur),b=ctx.createBuffer(2,n,ctx.sampleRate),pre=Math.floor(ctx.sampleRate*.012);
   for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=pre;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}return b}
 function satCurve(a){const n=1024,c=new Float32Array(n),k=1+a*24,nk=Math.tanh(k);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(k*x)/nk}return c}
-const mask=()=>{const m=new Array(12).fill(0);SCALES[S.scale].forEach(s=>m[(S.root+s)%12]=1);return m};
+const mask=()=>{const m=new Array(12).fill(0),sc=SCALES[S.scale],ci=S.fx.tune.div===1?curChord():-1;
+  if(ci>=0){const r=S.ch.prog[ci];chTones(r,chX(ci)).forEach(k=>{m[(S.root+sc[(r+k)%7])%12]=1})} /* nur die Töne des laufenden Akkords */else sc.forEach(x=>m[(S.root+x)%12]=1);return m};
 function applyFx(){
   if(!micOn)return;const f=S.fx,t=ctx.currentTime,set=(p,v)=>p.setTargetAtTime(v,t,.02);
+  if(!S.vAuto){S.vAuto=1;if(S.fxPre==null&&Object.keys(f).every(k=>!!f[k].on===(k==='rev'))){for(const k in f)f[k].on=false;for(const k in VPRE.STUDIO)Object.assign(f[k],VPRE.STUDIO[k],{on:true});S.fxPre='STUDIO';try{renderFx();save()}catch(e){}
+    setTimeout(()=>toast('Stimm-Sound STUDIO ist eingestellt: sanfte Tonhöhen-Korrektur, klarer Klang, Kompressor, De-Esser, etwas Raum. Unter STIMME änderbar.',6500),900)}}
+  if(desPre){const d=f.des||{},on=!!d.on,L=.12*Math.pow(.02/.12,d.amt==null?.5:d.amt),k=on?1/(2.5*L):1;set(desPre.gain,k);set(desPost.gain,1/k);if(!desC){desC=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;desC[i]=Math.tanh(2.5*x)/2.5}}desWs.curve=on?desC:null}
   const show=S.source==='voice'||S.source==='vnote';
   tune.port.postMessage({mode:f.tune.on?'auto':'bypass',mask:mask(),k:f.tune.amt>.97?1:.02+f.tune.amt*f.tune.amt*.5,report:show,det:S.source==='vnote'?256:(f.tune.on||show)?512:0}); // Stimm-Synth braucht die schnellste Erkennung
   if(f.oct.on!==octLinked){try{f.oct.on?post.connect(octNode):post.disconnect(octNode)}catch(e){}octLinked=f.oct.on}
@@ -2654,16 +2666,18 @@ $('#fxpRnd').onclick=()=>{const t=tracks[fxpI],pool=FXK.slice().sort(()=>Math.ra
 
 /* ---------- AUTO-MIX (2026-12-15): jede neue Spur bekommt nach ihrer Rolle Lautstärke, Klangwaage und – bei Drums, Bass – etwas Druck.
    Nur wenn an der Spur noch nichts verstellt wurde. Rollen wie bei SONG BAUEN: d Drums, b Bass, c Akkorde, m Melodie, v Stimme. ---------- */
-const AMIX={d:{vol:.85,lo:1,hi:1.5,pu:.45,drive:.1},b:{vol:.8,lo:1,hi:-1,pu:.35},c:{vol:.6,lo:-3,hi:1},m:{vol:.66,lo:-4,hi:1.5},v:{vol:.9}};
+const AMIX={d:{vol:.85,lo:1,hi:1.5,pu:.45,drive:.1},b:{vol:.8,lo:1,hi:-1,pu:.35},c:{vol:.6,lo:-3,hi:1},m:{vol:.66,lo:-4,hi:1.5},v:{vol:.9,hi:1,pu:.25}};
+// Platz für die Stimme: Akkorde und Melodien werden in den Mitten etwas schmaler, sobald es eine Stimm-Spur gibt
+function vocalPocket(){if(!tracks.some(t=>t.state!=='empty'&&t.kind==='voice'))return 0;let n=0;tracks.forEach(t=>{if(t.state==='empty'||t.vp)return;const r=sgRole(t);if((r==='c'||r==='m')&&!(t.fx.mid)){t.fx.mid=-2.5;t.vp=1;n++;if(ctx&&t.tone)applyTrackFx(t)}});return n}
 function mixClean(t){const f=t.fx;return Math.abs(t.vol-.8)<.001&&!f.lo&&!f.mid&&!f.hi&&!f.pu&&!f.drive&&!f.pan}
 function autoTrack(t,force,k){if(!force&&!mixClean(t))return false;const r=sgRole(t),o=AMIX[r],f=t.fx;t.vol=+(o.vol*(k?.9:1)).toFixed(2);
-  if(r!=='v'){f.lo=o.lo||0;f.mid=0;f.hi=o.hi||0;if(o.pu)f.pu=o.pu;if(o.drive&&!f.drive)f.drive=o.drive}if(ctx&&t.tone){setGain(t);applyTrackFx(t)}return true}
+  {f.lo=o.lo||0;f.mid=0;f.hi=o.hi||0;if(o.pu)f.pu=o.pu;if(o.drive&&!f.drive)f.drive=o.drive}if(ctx&&t.tone){setGain(t);applyTrackFx(t)}return true}
 function autoMixAll(){const used=tracks.map((t,i)=>[t,i]).filter(([t])=>t.state!=='empty');if(!used.length){toast('Noch keine Spuren zum Mischen.');return}ensureAudio();const cnt={};let side=1;
-  used.forEach(([t,i])=>{pushUndo(i,'Auto-Mix');const r=sgRole(t),k=cnt[r]=(cnt[r]||0)+1;autoTrack(t,true,k-1);t.fx.pan=r==='m'?(side=-side)*.22:r==='c'&&k>1?(side=-side)*.18:0;t.am=1;if(t.tone)applyTrackFx(t)});
+  used.forEach(([t,i])=>{pushUndo(i,'Auto-Mix');const r=sgRole(t),k=cnt[r]=(cnt[r]||0)+1;autoTrack(t,true,k-1);t.fx.pan=r==='m'?(side=-side)*.22:r==='c'&&k>1?(side=-side)*.18:0;t.am=1;delete t.vp;if(t.tone)applyTrackFx(t)});vocalPocket();
   save();renderTracks();renderMix();toast('✨ Auto-Mix: Lautstärken, Klangwaage und Platz im Stereobild sind gesetzt. Drums und Bass haben etwas Druck. ↶ holt den alten Mix zurück.',6000)}
 {let init=false,hold=false;const t0=Date.now(),rt=renderTracks,mark=()=>tracks.forEach(t=>{if(t.state!=='empty')t.am=1});
   renderTracks=function(){if(!init||hold||Date.now()-t0<4000){init=true;mark()}
-    else tracks.forEach(t=>{if(t.state==='empty'){if(t.am)delete t.am}else if(!t.am){t.am=1;if(S.autoMix!==false&&t.state!=='rec'&&t.state!=='armed')try{autoTrack(t)}catch(e){}}});return rt.apply(this,arguments)};
+    else tracks.forEach(t=>{if(t.state==='empty'){if(t.am)delete t.am}else if(!t.am){t.am=1;if(S.autoMix!==false&&t.state!=='rec'&&t.state!=='armed')try{autoTrack(t);if(t.kind==='voice'&&vocalPocket())toast('Platz für die Stimme geschaffen: Akkorde und Melodie sind in den Mitten etwas zurückgenommen.',4500)}catch(e){}}});return rt.apply(this,arguments)};
   const lj=loadJam;loadJam=async function(){hold=true;try{return await lj.apply(this,arguments)}finally{mark();hold=false}};
   const rm=renderMix;renderMix=function(){rm.apply(this,arguments);const M=$('#mix');if(!M||M.querySelector('.mst')||!M.querySelector('.strip'))return;
     const b=el('div','strip mst'),h=el('b',null,'MIX'),a=el('button','btn','✨ AUTO-MIX'),m=el('button','btn'+(S.mst!==false?' on':''),'MASTER: '+(S.mst!==false?'AN':'AUS')),n=el('button','btn'+(S.autoMix!==false?' on':''),'NEUE SPUREN: '+(S.autoMix!==false?'AUTO':'ROH'));
