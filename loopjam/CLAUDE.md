@@ -140,3 +140,8 @@ Im globalen `pointermove`: Ohne SLIDE wird jeder Ton, über den der gehaltene Fi
 - Ziele `MSTX`: stream −14 LUFS, loud −9,5 LUFS; Spitzen höchstens −1 dB. Auswahl `#expMst`, gemerkt in `S.xm`. Nur für LIED ALS WAV, nicht für einzelne Spuren.
 - Bricht ab, wenn der Begrenzer über 8 dB absenken müsste (dann bleibt es leiser als das Ziel; die Meldung sagt den erreichten Wert).
 - Kein automatischer Klang-Ausgleich (EQ) im Export; der Klang kommt weiter aus der Live-Master-Kette `MST`.
+
+## 2026-12-16 c — Eigene Icons statt Emojis
+- Alle Emojis entfernt. Icons liegen als SVG in `const IC` (spark, dice, save, phone, gear, play, undo, redo, x, mic, drum, knobs, note), Klasse `.ic`, Farbe = Schriftfarbe (`currentColor`).
+- Regel: keine Emojis in Knöpfen, Meldungen oder der Einführung. Neues Icon = Eintrag in `IC`, im HTML als fertiges `<svg class="ic">`.
+- Pfeile ↔ ↕ ▶ tragen U+FE0E, damit Handys sie nicht bunt zeichnen.
