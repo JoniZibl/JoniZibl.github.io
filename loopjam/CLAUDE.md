@@ -161,3 +161,6 @@ Im globalen `pointermove`: Ohne SLIDE wird jeder Ton, über den der gehaltene Fi
 ## 2026-12-16 f — Tastatur: Buchstaben auf den Tasten
 - Sobald eine Tastatur benutzt wurde (`kbOn`, `localStorage 'loopjam.kb'`), zeigt `kbLabels()` auf jeder Taste/jedem Pad/Bund den Buchstaben (`.kbl`). Buchstaben lernen aus `e.key` (`KB_LBL`), Start = deutsche Belegung. `renderPlay/renderKeys/renderPads/renderFret` sind dafür umhüllt.
 - SLIDE und ARP mit Tastatur geprüft (laufen seit Version e über `press/release`).
+
+## 2026-12-16 g — Acht weitere Farbwelten
+- `THEMES` jetzt 16: neu rhell (Gruvbox hell), gold (Gruvbox, gelb), wald (Everforest), kino (Monokai), welle (Kanagawa), tinte = „TIEFSEE“ (Solarized dunkel), tokio (Tokyo Night), abend (Rosé Pine). Jonny gefällt RETRO NACHT besonders.
