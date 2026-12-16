@@ -152,3 +152,8 @@ Im globalen `pointermove`: Ohne SLIDE wird jeder Ton, über den der gehaltene Fi
 - Regel: in Styles keine festen Farben mehr, nur Variablen. Canvas-Zeichnungen nehmen `THC.hlc/accc/inkc`.
 - Paletten nach Solarized, Rosé Pine (Dawn), Catppuccin (Latte, Mocha), Nord, Gruvbox, Dracula; in der App eigene Namen. Kontraste per Skript geprüft (Tinte/Papier ≥ 7, Papier/Akzent ≥ 3,3).
 - Nur Hauptansichten per Bildschirmfoto geprüft (Spielen, Akkorde, Mixer, Song, Speichern); Piano Roll, FX-Fenster und Synth-Editor in dunklen Farbwelten nicht einzeln angeschaut.
+
+## 2026-12-16 e — Tastatur am PC
+- Block „Tastatur am PC" ersetzt die alten `KEYS`-Handler: `KB_ROWS`, `KB_PIANO`, `kbTarget(code)`; Tasten laufen über `press('kb'+code,…)`/`release`, also mehrstimmig, mit ARP, SLIDE und Aufnahme wie beim Tippen.
+- Belegung nach Tastenlage (`e.code`). Klavier-Ansicht: A–Ä weiß, W E T Z U O P schwarz, Y/X Oktave. Pads/Saiten: mittlere Reihe Stufen, obere +1 Oktave, untere −1 (bei Saiten gesperrt). Drums: A–K und Q–I = Pad 1–8. Pfeile = Oktave, Leertaste = Start/Stopp.
+- Klaviertasten tragen jetzt `data-m` (MIDI-Nummer).

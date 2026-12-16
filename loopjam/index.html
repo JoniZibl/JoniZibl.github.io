@@ -598,7 +598,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
     <div id="setbox">
       <h3 style="margin:0;font-size:18px">EINSTELLUNGEN · FARBEN</h3>
       <div id="thList"></div>
-      <p class="hint" style="margin:6px 0 0">Die Farbwelt gilt für dieses Gerät und bleibt gespeichert. Die Paletten folgen den freien Farbsystemen Solarized, Rosé Pine, Catppuccin, Nord, Gruvbox und Dracula.</p>
+      <p class="hint" style="margin:6px 0 0">Am PC kannst du mit der Tastatur spielen, auch mehrere Töne zugleich: A bis Ä sind die Töne, die Reihe darüber und darunter je nach Ansicht schwarze Tasten oder andere Oktaven. Pfeil hoch/runter wechselt die Oktave, die Leertaste startet und stoppt.<br>Die Farbwelt gilt für dieses Gerät und bleibt gespeichert. Die Paletten folgen den freien Farbsystemen Solarized, Rosé Pine, Catppuccin, Nord, Gruvbox und Dracula.</p>
     </div>
     <div id="exp">
       <h3 style="margin:0;font-size:18px">EXPORT</h3>
@@ -608,7 +608,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei, automatisch gemastert (STREAMING = Lautheit wie bei Spotify und YouTube, LAUT = so laut wie fertige Pop-Songs). Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-16 d · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-16 e · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -1617,7 +1617,7 @@ addEventListener('pointerup',release);addEventListener('pointercancel',release);
 const liveSynth=()=>S.source==='piano'?PIANO_P:S.source==='bass'?{...BASS_SND[S.bass.snd],name:S.bass.snd}:S.synth, PIANO_P={...PRESETS.PIANO,name:'PIANO'};
 function renderKeys(){
   const bs=S.source==='bass',K=$('#keys'),w=($('.stage').clientWidth||600)-20-(['synth','piano','bass'].includes(S.source)?120:0),n=Math.max(8,Math.min(15,Math.floor(w/54))),base=12*((bs?S.bass.oct:S.oct)+1),W=[0,2,4,5,7,9,11],sc=SCALES[S.scale];K.innerHTML='';
-  const mk=(m,cls)=>{const pc=((m-S.root)%12+12)%12,d=sc.indexOf(pc),b=el('button',cls+(d<0?' off':d===0?' root':''));b.textContent=NOTES[m%12];b.setAttribute('aria-label',NOTES[m%12]+(d<0?', nicht in der Tonart':''));
+  const mk=(m,cls)=>{const pc=((m-S.root)%12+12)%12,d=sc.indexOf(pc),b=el('button',cls+(d<0?' off':d===0?' root':''));b.textContent=NOTES[m%12];b.dataset.m=m;b.setAttribute('aria-label',NOTES[m%12]+(d<0?', nicht in der Tonart':''));
     if(d>=0)playable(b,'key'+m,{d,o:Math.floor((m-S.root)/12)-1});
     b.addEventListener('contextmenu',e=>e.preventDefault());return b};
   const ko=S.kOff||0,g7=i=>((i+ko)%7+7)%7,go=i=>Math.floor((i+ko)/7);
@@ -1876,10 +1876,31 @@ $('#monitor').onclick=()=>{S.monitor=!S.monitor;applyFx();renderPlay();save();to
 $('#lat').oninput=e=>{S.latMs=+e.target.value;$('#latv').textContent=latLabel();save()};
 $('#measure').onclick=measureLat;
 $('#aecBtn').onclick=async()=>{const on=!S.aec;await setAec(on);toast(on?'Echo-Schutz an: Die Begleitung aus dem Lautsprecher wird aus deiner Aufnahme herausgerechnet.':'Echo-Schutz aus: bester Klang, aber nur mit Kopfhörern.',5000)};
-const KEYS='asdfghjk';
-addEventListener('keydown',e=>{if(e.repeat||e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;if(e.code==='Space'){e.preventDefault();T.playing?stop():play();return}
-  const i=KEYS.indexOf(e.key.toLowerCase());if(i>=0&&S.source!=='voice'&&S.source!=='vnote'){padEls[i].classList.add('down');liveOn('k'+i,padSpec(i))}});
-addEventListener('keyup',e=>{const i=KEYS.indexOf(e.key.toLowerCase());if(i>=0){padEls[i].classList.remove('down');liveOff('k'+i)}});
+/* ---------- Tastatur am PC ----------
+   Geht über dieselben Wege wie die Finger (press/release), darum funktionieren mehrere Töne zugleich, ARP und SLIDE genauso.
+   Es zählt die Lage der Taste (e.code), nicht der Buchstabe: gleiches Greifen auf deutscher und englischer Tastatur.
+   Klavier-Ansicht: A S D F G H J K L Ö Ä = weiße Tasten, W E T Z U O P = schwarze; Y / X = Oktave tiefer / höher.
+   Pads und Saiten: mittlere Reihe = Stufen der Tonart, obere Reihe eine Oktave höher, untere eine tiefer. Drums: A–K und Q–I = Pad 1–8.
+   Pfeil hoch/runter = Oktave, Leertaste = Start/Stopp. */
+const KB_ROWS=[['KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','Semicolon','Quote'],['KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP','BracketLeft'],['KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','Comma','Period','Slash']],
+  KB_PIANO={KeyA:0,KeyW:1,KeyS:2,KeyE:3,KeyD:4,KeyF:5,KeyT:6,KeyG:7,KeyY:8,KeyH:9,KeyU:10,KeyJ:11,KeyK:12,KeyO:13,KeyL:14,KeyP:15,Semicolon:16,Quote:17},kbHeld=new Set();
+function kbTarget(code){const src=S.source;if(src==='voice'||src==='vnote')return null;
+  let r=-1,c=-1;KB_ROWS.forEach((row,i)=>{const k=row.indexOf(code);if(k>=0){r=i;c=k}});
+  const fake=sp=>({_spf:()=>sp,_key:'kb'+code,classList:{add(){},remove(){}},setPointerCapture(){}});
+  if(src==='drums')return r>=0&&r<2&&c<8?padEls[c]:null;
+  if(!$('#keys').hidden){const st=KB_PIANO[code];if(st==null)return null;const bs=src==='bass',m=12*((bs?S.bass.oct:S.oct)+1)+12*Math.floor((S.kOff||0)/7)+st,
+      pc=((m-S.root)%12+12)%12,d=SCALES[S.scale].indexOf(pc);if(d<0)return null; /* Ton liegt nicht in der Tonart: wie auf dem Bildschirm gesperrt */
+    return $('#keys [data-m="'+m+'"]')||fake({d,o:Math.floor((m-S.root)/12)-1})}
+  if(r<0)return null;
+  const els=[...document.querySelectorAll($('#fb').hidden?'#pads .pl':'#fb .pl')].filter(x=>x._spf),sps=els.map(x=>x._spf()).filter(sp=>sp&&sp.d>=0),lo=sps.length?Math.min(...sps.map(sp=>sp.o*7+sp.d)):S.oct*7,
+    fr=!$('#fb').hidden,idx=lo+c+(r===1?7:r===2?-7:0),sp={d:((idx%7)+7)%7,o:Math.floor(idx/7)},hit=els.find(x=>{const q=x._spf();return q.d===sp.d&&q.o===sp.o});if(fr&&r===2)return null; /* tiefer als die tiefste Saite gibt es nicht */return hit||fake(sp)}
+addEventListener('keydown',e=>{const tg=e.target.tagName;if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||tg==='SELECT'||tg==='INPUT'||tg==='TEXTAREA'||e.defaultPrevented)return;
+  if(e.code==='Space'){e.preventDefault();T.playing?stop():play();return}
+  if(e.code==='ArrowUp'||e.code==='ArrowDown'){if(S.source==='drums'||S.source==='voice'||S.source==='vnote')return;e.preventDefault();octStep(e.code==='ArrowUp'?1:-1);return}
+  if(!$('#keys').hidden&&(e.code==='KeyZ'||e.code==='KeyX')&&S.source!=='drums'){octStep(e.code==='KeyX'?1:-1);return}
+  if(kbHeld.has(e.code))return;const b=kbTarget(e.code);if(!b)return;e.preventDefault();kbHeld.add(e.code);press('kb'+e.code,b,b)});
+addEventListener('keyup',e=>{if(kbHeld.delete(e.code))release({pointerId:'kb'+e.code})});
+addEventListener('blur',()=>{[...kbHeld].forEach(c=>release({pointerId:'kb'+c}));kbHeld.clear()});
 
 /* ---------- Jams speichern und laden (im Browser-Speicher dieses Geräts) ---------- */
 let dbp;
