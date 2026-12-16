@@ -145,3 +145,10 @@ Im globalen `pointermove`: Ohne SLIDE wird jeder Ton, über den der gehaltene Fi
 - Alle Emojis entfernt. Icons liegen als SVG in `const IC` (spark, dice, save, phone, gear, play, undo, redo, x, mic, drum, knobs, note), Klasse `.ic`, Farbe = Schriftfarbe (`currentColor`).
 - Regel: keine Emojis in Knöpfen, Meldungen oder der Einführung. Neues Icon = Eintrag in `IC`, im HTML als fertiges `<svg class="ic">`.
 - Pfeile ↔ ↕ ▶ tragen U+FE0E, damit Handys sie nicht bunt zeichnen.
+
+## 2026-12-16 d — Einstellungen: Farbwelten
+- `THEMES` (8 Farbwelten: orig, sand, rose, past, polar, retro, neon, mitt) + `applyTheme(id)`; gilt pro Gerät (`localStorage 'loopjam.theme'`), nicht pro Jam. Auswahl unter SPEICHERN → EINSTELLUNGEN · FARBEN (`#thList`, `.thb`).
+- Vier Rollen je Farbwelt (Grund, Papier, Tinte, Akzent), Rest abgeleitet: `--paper2/3`, `--mut`, `--bg2`, `--hl` (Hervorhebung), `--dk`/`--lt` (immer dunkel/immer hell, z. B. Klaviertasten und dunkle Synth-Fläche), Tripel `--inkc/--accc/--bgc/--hlc` für rgba().
+- Regel: in Styles keine festen Farben mehr, nur Variablen. Canvas-Zeichnungen nehmen `THC.hlc/accc/inkc`.
+- Paletten nach Solarized, Rosé Pine (Dawn), Catppuccin (Latte, Mocha), Nord, Gruvbox, Dracula; in der App eigene Namen. Kontraste per Skript geprüft (Tinte/Papier ≥ 7, Papier/Akzent ≥ 3,3).
+- Nur Hauptansichten per Bildschirmfoto geprüft (Spielen, Akkorde, Mixer, Song, Speichern); Piano Roll, FX-Fenster und Synth-Editor in dunklen Farbwelten nicht einzeln angeschaut.
