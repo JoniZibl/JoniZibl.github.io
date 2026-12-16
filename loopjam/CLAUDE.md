@@ -164,3 +164,8 @@ Im globalen `pointermove`: Ohne SLIDE wird jeder Ton, über den der gehaltene Fi
 
 ## 2026-12-16 g — Acht weitere Farbwelten
 - `THEMES` jetzt 16: neu rhell (Gruvbox hell), gold (Gruvbox, gelb), wald (Everforest), kino (Monokai), welle (Kanagawa), tinte = „TIEFSEE“ (Solarized dunkel), tokio (Tokyo Night), abend (Rosé Pine). Jonny gefällt RETRO NACHT besonders.
+
+## 2026-12-16 h — Triolen im Piano Roll
+- `#prGrid` hat jetzt Schlüssel statt Zahlen: 16, 8, 4, 16t, 8t, 4t (`PRG`, Werte in Schlägen: 1/6, 1/3, 2/3 für Triolen). `prSetGrid(k)` setzt `roll.g`, merkt die Wahl in `S.prG` und stellt die Standard-Notenlänge passend.
+- Alle Zeiten im Roll werden mit `prR()` auf 1/48 Schlag gerundet (gerade und Triolen-Noten mischbar, keine Rundungsfehler beim Ziehen). Feine Rasterlinien folgen dem gewählten Raster.
+- Swing greift nur bei Noten nahe am 1/16-Raster (±0,07 Schlag), Triolen bleiben davon unberührt. MIDI-Export (PPQ 480) ist durch 3 teilbar.
