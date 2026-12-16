@@ -134,3 +134,9 @@ Im globalen `pointermove`: Ohne SLIDE wird jeder Ton, über den der gehaltene Fi
 - AUTOTUNE hat zwei Ziele (`S.fx.tune.div`: 0 Tonart, 1 Akkord). `curChord()` + Timer (70 ms) schicken bei Akkordwechsel eine neue `mask()` an das Worklet. Ohne laufende Akkord-Spur gilt die Tonart.
 - Auto-Mix: Rolle `v` bekommt etwas Höhen und Kompression; `vocalPocket()` nimmt Akkorde/Melodie bei 1 kHz um 2,5 dB zurück, sobald eine Stimm-Spur existiert (Marker `t.vp`).
 - Nur mit falschem Mikro (Testton) im Headless-Chrome geprüft, nie mit echter Stimme.
+
+## 2026-12-16 b — Mastering beim Export
+- Block „Mastering beim Export" vor `expBlob`: `mxK`/`mxBlocks`/`mxLufs` (BS.1770-Lautheit mit Gate), `mxLimit` (5 ms voraus, gleitendes Minimum + 120 ms Loslassen + Mittelwert, Stereo gekoppelt), `mxTruePeak` (4-fach), `masterAudio(L,R,sr,mode)`.
+- Ziele `MSTX`: stream −14 LUFS, loud −9,5 LUFS; Spitzen höchstens −1 dB. Auswahl `#expMst`, gemerkt in `S.xm`. Nur für LIED ALS WAV, nicht für einzelne Spuren.
+- Bricht ab, wenn der Begrenzer über 8 dB absenken müsste (dann bleibt es leiser als das Ziel; die Meldung sagt den erreichten Wert).
+- Kein automatischer Klang-Ausgleich (EQ) im Export; der Klang kommt weiter aus der Live-Master-Kette `MST`.

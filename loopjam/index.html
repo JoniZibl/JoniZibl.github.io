@@ -596,11 +596,12 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
     <div id="exp">
       <h3 style="margin:0;font-size:18px">EXPORT</h3>
       <div class="row wrap"><select class="btn" id="expRep" aria-label="Wie oft der Loop durchläuft"><option value="1">1× DURCH</option><option value="2">2× DURCH</option><option value="4">4× DURCH</option><option value="8">8× DURCH</option></select>
+        <select class="btn" id="expMst" aria-label="Mastering für das Lied"><option value="stream">MASTER: STREAMING</option><option value="loud">MASTER: LAUT</option><option value="off">OHNE MASTER</option></select>
         <button class="btn big-btn" id="expMix">LIED ALS WAV</button><button class="btn big-btn" id="expStems">SPUREN EINZELN</button><button class="btn big-btn" id="expMidi">MIDI</button></div>
-      <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei. Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
+      <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei, automatisch gemastert (STREAMING = Lautheit wie bei Spotify und YouTube, LAUT = so laut wie fertige Pop-Songs). Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-16 a · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-16 b · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -1981,6 +1982,40 @@ function midiBytes(rep){
     trks.push(mtrk(ev))});
   const hd=[0x4D,0x54,0x68,0x64,0,0,0,6,0,1,(trks.length>>8)&255,trks.length&255,PPQ>>8,PPQ&255];
   return new Blob([new Uint8Array(hd),...trks.map(x=>new Uint8Array(x))],{type:'audio/midi'})}
+/* ===== Mastering beim Export =====
+   Arbeitet auf der fertigen Aufnahme (nicht in Echtzeit, kostet beim Spielen nichts):
+   1. Lautheit messen wie die Streaming-Dienste (ITU-R BS.1770: K-Bewertung, 400-ms-Blöcke, Gate)
+   2. auf den Zielwert bringen, 3. Spitzen mit vorausschauendem Begrenzer abfangen (5 ms voraus, Stereo gekoppelt),
+   4. Zwischen-Spitzen prüfen (4-fach abgetastet) und nötigenfalls leiser stellen, 5. Ende weich ausblenden. */
+const MSTX={stream:{n:'STREAMING',lufs:-14},loud:{n:'LAUT',lufs:-9.5}};
+function mxK(x,sr){ // K-Bewertung: Höhen-Shelf + Hochpass
+  const bi=(f0,Q,G,hs)=>{const K=Math.tan(Math.PI*f0/sr);if(hs){const Vh=Math.pow(10,G/20),Vb=Math.pow(Vh,.4996667741545416),a0=1+K/Q+K*K;return [(Vh+Vb*K/Q+K*K)/a0,2*(K*K-Vh)/a0,(Vh-Vb*K/Q+K*K)/a0,2*(K*K-1)/a0,(1-K/Q+K*K)/a0]}const a0=1+K/Q+K*K;return [1,-2,1,2*(K*K-1)/a0,(1-K/Q+K*K)/a0]};
+  const A=bi(1681.974450955533,.7071752369554196,3.999843853973347,1),B=bi(38.13547087602444,.5003270373238773,0,0),y=new Float32Array(x.length);
+  let a1=0,a2=0,b1=0,b2=0;for(let i=0;i<x.length;i++){const v=x[i],o=A[0]*v+a1;a1=A[1]*v-A[3]*o+a2;a2=A[2]*v-A[4]*o;const p=B[0]*o+b1;b1=B[1]*o-B[3]*p+b2;b2=B[2]*o-B[4]*p;y[i]=p}return y}
+function mxBlocks(L,R,sr){const kl=mxK(L,sr),kr=mxK(R,sr),hop=Math.round(sr*.1),n=Math.floor(L.length/hop),e=new Float64Array(n);
+  for(let j=0;j<n;j++){let s=0;const o=j*hop;for(let i=0;i<hop;i++){const a=kl[o+i],b=kr[o+i];s+=a*a+b*b}e[j]=s/hop}return e} // Energie je 100 ms
+function mxLufs(e,gf){const g2=gf==null?1:gf, bl=[];for(let j=0;j+4<=e.length;j++)bl.push((e[j]+e[j+1]+e[j+2]+e[j+3])/4);if(!bl.length)return -Infinity;
+  const db=v=>-.691+10*Math.log10(v+1e-12),mean=a=>a.reduce((s,v)=>s+v,0)/a.length;let a=bl.filter(v=>db(v)>-70);if(!a.length)return -Infinity;const th=db(mean(a))-10;a=a.filter(v=>db(v)>th);return a.length?db(mean(a)):-Infinity}
+function mxLimit(L,R,sr,gain,ceil){ // schreibt in neue Felder; liefert auch die stärkste Absenkung
+  const n=L.length,N=Math.max(8,Math.round(sr*.005)),g=new Float32Array(n+N),rel=1-Math.exp(-1/(sr*.12));
+  for(let i=0;i<n;i++){const p=Math.max(Math.abs(L[i]),Math.abs(R[i]))*gain;g[i]=p>ceil?ceil/p:1}for(let i=n;i<n+N;i++)g[i]=1;
+  // gleitendes Minimum über N (Schlange), dann langsames Loslassen, dann Mittelwert über N: Die Absenkung ist immer rechtzeitig da
+  const m=new Float32Array(n+N),dq=new Int32Array(n+N);let h=0,t=0;for(let i=0;i<n+N;i++){while(t>h&&g[dq[t-1]]>=g[i])t--;dq[t++]=i;if(dq[h]<=i-N)h++;m[i]=g[dq[h]]}
+  let env=1,mn=1;for(let i=0;i<n+N;i++){env=Math.min(m[i],env+(1-env)*rel);m[i]=env;if(env<mn)mn=env}
+  const oL=new Float32Array(n),oR=new Float32Array(n);let acc=0;for(let i=0;i<N;i++)acc+=m[i];
+  for(let i=0;i<n;i++){const k=acc/N*gain;oL[i]=L[i]*k;oR[i]=R[i]*k;acc+=m[i+N]-m[i]}return {L:oL,R:oR,gr:mn}}
+function mxTruePeak(L,R,thr){ // Zwischen-Spitzen: 4-fach abgetastet mit kurzem Sinc, nur dort, wo es laut ist
+  if(!mxTruePeak.k){const T=8,k=[];for(let p=1;p<4;p++){const row=new Float32Array(2*T);let s=0;for(let j=0;j<2*T;j++){const x=j-T+1-p/4,w=.5+.5*Math.cos(Math.PI*x/T),v=(x===0?1:Math.sin(Math.PI*x)/(Math.PI*x))*w;row[j]=v;s+=v}for(let j=0;j<2*T;j++)row[j]/=s;k.push(row)}mxTruePeak.k=k}
+  const k=mxTruePeak.k,T=8;let pk=0;for(const x of [L,R])for(let i=T;i<x.length-T;i++){const a=Math.abs(x[i]);if(a>pk)pk=a;if(a<thr&&Math.abs(x[i+1])<thr)continue;for(let p=0;p<3;p++){const r=k[p];let s=0;for(let j=0;j<2*T;j++)s+=x[i-T+1+j]*r[j];s=Math.abs(s);if(s>pk)pk=s}}return pk}
+async function masterAudio(L,R,sr,mode,say){const M=MSTX[mode],ceil=Math.pow(10,-1.1/20),br=()=>new Promise(r=>setTimeout(r,0));
+  say&&say('Mastering: messe die Lautheit …');await br();const e=mxBlocks(L,R,sr),in0=mxLufs(e);if(!isFinite(in0))return null;
+  let gain=Math.min(Math.pow(10,(M.lufs-in0)/20),8),out=null,lu=in0;
+  for(let pass=0;pass<5;pass++){say&&say('Mastering: stelle die Lautstärke ein … Durchgang '+(pass+1));await br();out=mxLimit(L,R,sr,gain,ceil);await br();lu=mxLufs(mxBlocks(out.L,out.R,sr));
+    const d=M.lufs-lu;if(Math.abs(d)<.3||out.gr<.4&&d>0)break; /* mehr als 8 dB Absenkung würde pumpen: dann lieber etwas leiser bleiben */ gain=Math.min(gain*Math.pow(10,d/20),16)}
+  say&&say('Mastering: prüfe die Spitzen …');await br();let tp=mxTruePeak(out.L,out.R,ceil*.7);const lim=Math.pow(10,-1/20);
+  if(tp>lim){const k=lim/tp;for(let i=0;i<out.L.length;i++){out.L[i]*=k;out.R[i]*=k}lu+=20*Math.log10(k);tp=lim}
+  const f=Math.min(out.L.length,Math.round(sr*.05));for(let i=0;i<f;i++){const k=i/f,j=out.L.length-1-i;out.L[j]*=k;out.R[j]*=k}
+  return {L:out.L,R:out.R,inL:in0,outL:lu,tp:20*Math.log10(tp+1e-9),gr:-20*Math.log10(out.gr)}}
 let expBlob=null,expFile='',expJob=null;
 function expReady(blob,file,msg){expBlob=blob;expFile=file;const a=$('#expDl');if(a.href)URL.revokeObjectURL(a.href);a.href=URL.createObjectURL(blob);a.download=file;
   $('#expOut').hidden=false;$('#expDl').hidden=false;$('#expStop').hidden=true;
@@ -1999,11 +2034,15 @@ async function exportAudio(stems){
   const tick2=setInterval(()=>{const left=Math.max(0,T.t0+secs+tail-ctx.currentTime);$('#expMsg').textContent='Nehme auf … noch '+Math.ceil(left)+' s. Die App spielt den Song dafür einmal in Echtzeit ab.'},250);
   const restore=()=>{clearInterval(tick2);exportEnd=null;stop();S.click=clickWas;if(micOn)applyFx();expBusy(false);expJob=null};
   expJob={cancel(){cancelled=true;nodes.forEach((n,j)=>{try{(targets[j]?targets[j].scg:limNode).disconnect(n);n.disconnect()}catch(x){}});restore();$('#expOut').hidden=true;$('#expMsg').textContent='Export abgebrochen.'}};
-  function finish(){if(cancelled)return;restore();const name=expName();
-    if(!stems){const w=wavBytes(res[0].L,res[0].R,sr);expReady(new Blob([w],{type:'audio/wav'}),name+'.wav','Fertig: '+name+'.wav, '+Math.round(secs)+' Sekunden, '+(w.length/1048576).toFixed(1)+' MB.')}
+  async function finish(){if(cancelled)return;restore();const name=expName();
+    if(!stems){let L=res[0].L,R=res[0].R,info='';const md=$('#expMst').value;S.xm=md;save();
+      if(MSTX[md]){expBusy(true);$('#expOut').hidden=false;try{const m=await masterAudio(L,R,sr,md,t=>$('#expMsg').textContent=t);if(m){L=m.L;R=m.R;const c=v=>v.toFixed(1).replace('.',',').replace('-','−');
+        info=' Gemastert ('+MSTX[md].n+'): Lautheit '+c(m.outL)+' LUFS (vorher '+c(m.inL)+'), höchste Spitze '+c(m.tp)+' dB.'+(m.gr>6?' Der Begrenzer musste stark eingreifen ('+c(m.gr)+' dB). Klingt es gedrückt, nimm STREAMING.':'')}else info=' Die Aufnahme war still, darum ohne Mastering.'}catch(e){info=' Mastering hat nicht geklappt, die Datei ist ungemastert.'}expBusy(false)}
+      const w=wavBytes(L,R,sr);expReady(new Blob([w],{type:'audio/wav'}),name+'.wav','Fertig: '+name+'.wav, '+Math.round(secs)+' Sekunden, '+(w.length/1048576).toFixed(1)+' MB.'+info)}
     else{const files=act.map((t,j)=>({name:trkName(t,tracks.indexOf(t))+'.wav',data:wavBytes(res[j].L,res[j].R,sr)}));const z=zipBytes(files);
       expReady(z,name+' Spuren.zip','Fertig: '+files.length+' Spuren als WAV in einer ZIP-Datei, '+(z.size/1048576).toFixed(1)+' MB. Hall und Echo der Spur-Effekte sind nur im ganzen Lied enthalten.')}}
 }
+try{if(S.xm)$('#expMst').value=S.xm}catch(e){}
 $('#expMix').onclick=()=>exportAudio(false);$('#expStems').onclick=()=>exportAudio(true);
 $('#expMidi').onclick=()=>{const act=expActive().filter(t=>t.kind!=='voice');if(!act.length){toast('Für MIDI braucht es mindestens eine Instrument- oder Drum-Spur. Stimm-Aufnahmen haben keine Noten.',5000);return}
   const name=expName(),b=midiBytes(+$('#expRep').value);expReady(b,name+'.mid','Fertig: '+name+'.mid mit '+act.length+(act.length>1?' Spuren':' Spur')+'. Drums liegen auf Kanal 10, jedes Instrument hat einen passenden General-MIDI-Klang.')};
