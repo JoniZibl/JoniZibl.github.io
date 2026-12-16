@@ -157,3 +157,7 @@ Im globalen `pointermove`: Ohne SLIDE wird jeder Ton, über den der gehaltene Fi
 - Block „Tastatur am PC" ersetzt die alten `KEYS`-Handler: `KB_ROWS`, `KB_PIANO`, `kbTarget(code)`; Tasten laufen über `press('kb'+code,…)`/`release`, also mehrstimmig, mit ARP, SLIDE und Aufnahme wie beim Tippen.
 - Belegung nach Tastenlage (`e.code`). Klavier-Ansicht: A–Ä weiß, W E T Z U O P schwarz, Y/X Oktave. Pads/Saiten: mittlere Reihe Stufen, obere +1 Oktave, untere −1 (bei Saiten gesperrt). Drums: A–K und Q–I = Pad 1–8. Pfeile = Oktave, Leertaste = Start/Stopp.
 - Klaviertasten tragen jetzt `data-m` (MIDI-Nummer).
+
+## 2026-12-16 f — Tastatur: Buchstaben auf den Tasten
+- Sobald eine Tastatur benutzt wurde (`kbOn`, `localStorage 'loopjam.kb'`), zeigt `kbLabels()` auf jeder Taste/jedem Pad/Bund den Buchstaben (`.kbl`). Buchstaben lernen aus `e.key` (`KB_LBL`), Start = deutsche Belegung. `renderPlay/renderKeys/renderPads/renderFret` sind dafür umhüllt.
+- SLIDE und ARP mit Tastatur geprüft (laufen seit Version e über `press/release`).

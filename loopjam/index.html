@@ -25,6 +25,7 @@ button{cursor:pointer}
 .app{height:100%;display:grid;grid-template-rows:auto auto 1fr;gap:6px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
 .box{background:var(--paper);border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink)}
 #setbox{margin:10px 0}#thList{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}.thb{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 4px;font-size:11px;white-space:normal;border-width:3px;border-style:solid;border-radius:11px;font-family:var(--disp);line-height:1.1}.thb i{display:flex;gap:3px}.thb i b{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;display:block}.thb.on{outline:4px solid var(--pink);outline-offset:2px}
+.kbl{position:absolute;top:5px;right:5px;font-family:var(--body);font-size:10px;font-weight:800;line-height:1;padding:2px 5px;border-radius:6px;background:rgba(var(--inkc),.14);color:inherit;pointer-events:none;text-transform:none;letter-spacing:0}.wk,.pad,.fb .pl{position:relative}.wk .kbl{top:auto;bottom:34px;right:auto;left:50%;transform:translateX(-50%);background:rgba(42,26,14,.12)}.bk .kbl{top:auto;bottom:22px;right:auto;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.18);padding:2px 3px}.fb .pl .kbl{top:2px;right:2px;font-size:9px;padding:1px 3px}
 .ic{width:1.2em;height:1.2em;vertical-align:-.24em;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;flex:none;pointer-events:none}.btn.sq .ic{width:1.35em;height:1.35em}
 .btn{font-family:var(--disp);background:var(--paper);border:3px solid var(--ink);border-radius:11px;box-shadow:0 3px 0 var(--ink);padding:4px 10px;line-height:1.1;font-size:13px;white-space:nowrap}
 .btn:active,.btn.down{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
@@ -608,7 +609,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei, automatisch gemastert (STREAMING = Lautheit wie bei Spotify und YouTube, LAUT = so laut wie fertige Pop-Songs). Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-16 e · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-16 f · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -1901,6 +1902,18 @@ addEventListener('keydown',e=>{const tg=e.target.tagName;if(e.repeat||e.ctrlKey|
   if(kbHeld.has(e.code))return;const b=kbTarget(e.code);if(!b)return;e.preventDefault();kbHeld.add(e.code);press('kb'+e.code,b,b)});
 addEventListener('keyup',e=>{if(kbHeld.delete(e.code))release({pointerId:'kb'+e.code})});
 addEventListener('blur',()=>{[...kbHeld].forEach(c=>release({pointerId:'kb'+c}));kbHeld.clear()});
+/* Beschriftung: Sobald am Gerät eine Tastatur benutzt wird, steht auf jeder Taste/jedem Pad der Buchstabe, der sie spielt.
+   Die Buchstaben lernen aus den echten Tastendrücken (e.key), Startwert ist die deutsche Belegung. */
+const KB_LBL={KeyY:'Z',KeyZ:'Y',Semicolon:'Ö',Quote:'Ä',BracketLeft:'Ü',Comma:',',Period:'.',Slash:'-'},kbName=c=>KB_LBL[c]||c.replace('Key','');
+let kbOn=false,kbLblT=0;try{kbOn=localStorage.getItem('loopjam.kb')==='1'}catch(e){}
+function kbLabels(){kbLblT=0;document.querySelectorAll('.kbl').forEach(x=>x.remove());if(!kbOn)return;const seen=new Set();
+  const codes=!$('#keys').hidden&&S.source!=='drums'?Object.keys(KB_PIANO):S.source==='drums'?KB_ROWS[0].slice(0,8):[...KB_ROWS[0],...KB_ROWS[1],...KB_ROWS[2]];
+  codes.forEach(c=>{const b=kbTarget(c);if(!b||!b.append||seen.has(b))return;seen.add(b);const k=el('span','kbl');k.textContent=kbName(c);b.append(k)})}
+const kbLater=()=>{if(!kbLblT)kbLblT=setTimeout(kbLabels,0)};
+{const a=renderPlay,b=renderKeys,c=renderPads,d=renderFret;renderPlay=function(){const r=a.apply(this,arguments);kbLater();return r};renderKeys=function(){const r=b.apply(this,arguments);kbLater();return r};renderPads=function(){const r=c.apply(this,arguments);kbLater();return r};renderFret=function(){const r=d.apply(this,arguments);kbLater();return r}}
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const known=KB_PIANO[e.code]!=null||KB_ROWS.some(r=>r.includes(e.code));if(!known)return;
+  const ch=e.key&&e.key.length===1?e.key.toUpperCase():'';let ch2=false;if(ch&&kbName(e.code)!==ch){KB_LBL[e.code]=ch;ch2=true}
+  if(!kbOn){kbOn=true;try{localStorage.setItem('loopjam.kb','1')}catch(x){}ch2=true}if(ch2)kbLater()},true);kbLater();
 
 /* ---------- Jams speichern und laden (im Browser-Speicher dieses Geräts) ---------- */
 let dbp;
