@@ -400,6 +400,8 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 #bassctl{align-content:start!important;grid-auto-rows:max-content}#bassctl>.btn{max-height:64px;min-height:46px}
 @media (max-height:400px){#bassctl>.btn{min-height:38px}#src .srcb{max-width:84px}#src .srcb.on{max-width:118px}}
 #octrow{position:sticky;right:0;z-index:2;background:var(--paper);padding-left:6px;box-shadow:-8px 0 8px -4px var(--paper)}
+#keys .wk.down,#keys .bk.down,#keys .hit{background:var(--ink)!important;color:var(--paper)!important;box-shadow:inset 0 -10px 0 var(--pink)}
+#keys .wk.down,#keys .wk.hit{transform:translateY(2px)}
 #fxpRnd,.rndo{background:var(--pink)!important;color:var(--paper)!important}
 #fxrail{position:fixed;right:max(2px,env(safe-area-inset-right));top:50px;bottom:8px;width:26px;z-index:8;border-radius:13px;background:rgba(0,0,0,.08);touch-action:none}
 #fxrail i{position:absolute;left:2px;right:2px;min-height:44px;border-radius:11px;background:var(--ink);opacity:.75}
@@ -1617,7 +1619,7 @@ addEventListener('pointerup',release);addEventListener('pointercancel',release);
 const liveSynth=()=>S.source==='piano'?PIANO_P:S.source==='bass'?{...BASS_SND[S.bass.snd],name:S.bass.snd}:S.synth, PIANO_P={...PRESETS.PIANO,name:'PIANO'};
 function renderKeys(){
   const bs=S.source==='bass',K=$('#keys'),w=($('.stage').clientWidth||600)-20-(['synth','piano','bass'].includes(S.source)?120:0),n=Math.max(8,Math.min(15,Math.floor(w/54))),base=12*((bs?S.bass.oct:S.oct)+1),W=[0,2,4,5,7,9,11],sc=SCALES[S.scale];K.innerHTML='';
-  const mk=(m,cls)=>{const pc=((m-S.root)%12+12)%12,d=sc.indexOf(pc),b=el('button',cls+(d<0?' off':d===0?' root':''));b.textContent=NOTES[m%12];b.dataset.m=m;b.setAttribute('aria-label',NOTES[m%12]+(d<0?', nicht in der Tonart':''));
+  const mk=(m,cls)=>{const pc=((m-S.root)%12+12)%12,d=sc.indexOf(pc),b=el('button',cls+(d<0?' off':d===0?' root':''));b.textContent=NOTES[m%12];b.dataset.m=m;b.setAttribute('aria-label',NOTES[m%12]+(d<0?', nicht in der Tonart':''));b.dataset.m=m;
     if(d>=0)playable(b,'key'+m,{d,o:Math.floor((m-S.root)/12)-1});
     b.addEventListener('contextmenu',e=>e.preventDefault());return b};
   const ko=S.kOff||0,g7=i=>((i+ko)%7+7)%7,go=i=>Math.floor((i+ko)/7);
@@ -3028,7 +3030,7 @@ function arpTick(){if(!arp.held.length||!S.arp){clearInterval(arp.timer);arp.tim
   while(arp.next<now+.06){const seq=arpSeq(),n=seq.length,m=S.arp;let k;
     if(m===2)k=n-1-arp.i%n;else if(m===3){const L=Math.max(1,2*n-2),j=arp.i%L;k=j<n?j:L-j}else if(m===4)k=Math.floor(Math.random()*n);else k=arp.i%n;
     const sp=seq[Math.min(n-1,k)],ls=liveSynth(),b=T.playing?beatAt(arp.next):0,v=T.playing&&Math.abs(b-Math.round(b))<.02?1:.8;
-    liveRoom.gain.setTargetAtTime((ls.rv||0)*.9,now,.03);synthOn(ls,noteMidi(sp.d,sp.o),Math.max(now,arp.next),liveBus,sec*.85,v);
+    liveRoom.gain.setTargetAtTime((ls.rv||0)*.9,now,.03);synthOn(ls,noteMidi(sp.d,sp.o),Math.max(now,arp.next),liveBus,sec*.85,v);keyFlash(noteMidi(sp.d,sp.o),Math.max(0,arp.next-now),sec*.85);
     if(T.playing)recArp(sp,b,r*.85,v);arp.i++;arp.next+=sec}}
 function arpAdd(pid,sp){ensureAudio();arp.held.push({pid,sp});if(!arp.timer){arp.i=0;arp.next=null;arp.timer=setInterval(arpTick,12);arpTick()}}
 function arpDel(pid){arp.held=arp.held.filter(h=>h.pid!==pid)}
@@ -3798,6 +3800,22 @@ document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hid
 /* Lautstärke je Instrument angleichen (gemessen bei C4) */
 const TRIM={"PIANO": 0.7, "KLAVIER": 1.44, "E-PIANO": 0.85, "GITARRE": 0.75, "GITARRE ALT": 1.16, "NYLON-GITARRE": 1.06, "E-GITARRE": 0.79, "STREICHER": 1.04, "VIOLINEN": 1.1, "GEIGE": 0.8, "BRATSCHE": 0.89, "CELLO": 0.71, "KONTRABASS": 0.46, "PIZZICATO": 1.24, "HARFE": 0.62, "FLÖTE": 3.2, "KLARINETTE": 2.11, "OBOE": 1.05, "HORN": 3.5, "TROMPETE": 1.67, "POSAUNE": 1.65, "SAXOPHON": 1.37, "ORGEL": 0.96, "VIBES": 0.88, "MARIMBA": 1.34, "SPIELUHR": 0.86, "STREICHER WARM": 1.14},trimG=new WeakMap();
 {const so=synthOn;synthOn=function(p,m,t,d,...r){const k=p&&TRIM[p.name];if(k&&d&&ctx){let M=trimG.get(d);if(!M){M={};trimG.set(d,M)}let g=M[p.name];if(!g){g=ctx.createGain();g.gain.value=k;g.connect(d);M[p.name]=g}d=g}return so.call(this,p,m,t,d,...r)}}
+
+/* Gedrückte und vom ARP gespielte Tasten deutlich zeigen */
+function keyFlash(m,delay,dur){setTimeout(()=>{const k=document.querySelector('#keys [data-m="'+m+'"]');if(!k)return;k.classList.add('hit');setTimeout(()=>k.classList.toggle('hit',false),Math.max(60,dur*1000))},delay*1000)}
+
+/* Mehrstimmige Melodien: unter die Hauptstimme kommen passende Akkordtöne (Terzen, Sexten, volle Griffe) */
+{const mel1=melEvents;melEvents=function(){const ev=mel1.apply(this,arguments);if(Math.random()<.2)return ev;
+  fitProg();const c=S.ch,chAt=b=>{let t=0;for(let i=0;i<c.prog.length;i++){if(b<t+c.len[i])return i;t+=c.len[i]}return c.prog.length-1};
+  const ct=i=>{const r=c.prog[i],x=chX(i);return chTones(r,x===9||x===2||x===4?0:x).map(k=>(r+k)%7)};
+  const below=(q,set,min)=>{for(let d=min;d<=min+4;d++){const z=q-d;if(set.includes(((z%7)+7)%7))return z}return q-min};
+  const mode=pk(['terz','terz','sext','griff','griff','mix']),main=ev.filter(e=>!e._h&&e.v>.7),out=ev.slice();
+  main.forEach((e,j)=>{const q=e.o*7+e.d,set=ct(chAt(e.t)),on=e.t%1===0,long=e.dur>=.9,m=mode==='mix'?(on&&long?'griff':j%2?'terz':'sext'):mode;
+    const add=z=>out.push({t:e.t,dur:e.dur,d:((z%7)+7)%7,o:Math.floor(z/7),v:e.v*.7,_h:1});
+    if(m==='terz')add(below(q,set,2));
+    else if(m==='sext')add(below(q,set,4));
+    else if(on||long){const a=below(q,set,2);add(a);add(below(a,set,2))}else if(Math.random()<.5)add(below(q,set,2))});
+  melStyle+=', mehrstimmig ('+{terz:'Terzen',sext:'Sexten',griff:'volle Griffe',mix:'gemischt'}[mode]+')';return out}}
 </script>
 </body>
 </html>
