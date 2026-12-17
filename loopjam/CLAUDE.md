@@ -157,3 +157,23 @@ Im globalen `pointermove`: Ohne SLIDE wird jeder Ton, über den der gehaltene Fi
 - Block „Tastatur am PC" ersetzt die alten `KEYS`-Handler: `KB_ROWS`, `KB_PIANO`, `kbTarget(code)`; Tasten laufen über `press('kb'+code,…)`/`release`, also mehrstimmig, mit ARP, SLIDE und Aufnahme wie beim Tippen.
 - Belegung nach Tastenlage (`e.code`). Klavier-Ansicht: A–Ä weiß, W E T Z U O P schwarz, Y/X Oktave. Pads/Saiten: mittlere Reihe Stufen, obere +1 Oktave, untere −1 (bei Saiten gesperrt). Drums: A–K und Q–I = Pad 1–8. Pfeile = Oktave, Leertaste = Start/Stopp.
 - Klaviertasten tragen jetzt `data-m` (MIDI-Nummer).
+
+## 2026-12-16 f — Tastatur: Buchstaben auf den Tasten
+- Sobald eine Tastatur benutzt wurde (`kbOn`, `localStorage 'loopjam.kb'`), zeigt `kbLabels()` auf jeder Taste/jedem Pad/Bund den Buchstaben (`.kbl`). Buchstaben lernen aus `e.key` (`KB_LBL`), Start = deutsche Belegung. `renderPlay/renderKeys/renderPads/renderFret` sind dafür umhüllt.
+- SLIDE und ARP mit Tastatur geprüft (laufen seit Version e über `press/release`).
+
+## 2026-12-16 g — Acht weitere Farbwelten
+- `THEMES` jetzt 16: neu rhell (Gruvbox hell), gold (Gruvbox, gelb), wald (Everforest), kino (Monokai), welle (Kanagawa), tinte = „TIEFSEE“ (Solarized dunkel), tokio (Tokyo Night), abend (Rosé Pine). Jonny gefällt RETRO NACHT besonders.
+
+## 2026-12-16 h — Triolen im Piano Roll
+- `#prGrid` hat jetzt Schlüssel statt Zahlen: 16, 8, 4, 16t, 8t, 4t (`PRG`, Werte in Schlägen: 1/6, 1/3, 2/3 für Triolen). `prSetGrid(k)` setzt `roll.g`, merkt die Wahl in `S.prG` und stellt die Standard-Notenlänge passend.
+- Alle Zeiten im Roll werden mit `prR()` auf 1/48 Schlag gerundet (gerade und Triolen-Noten mischbar, keine Rundungsfehler beim Ziehen). Feine Rasterlinien folgen dem gewählten Raster.
+- Swing greift nur bei Noten nahe am 1/16-Raster (±0,07 Schlag), Triolen bleiben davon unberührt. MIDI-Export (PPQ 480) ist durch 3 teilbar.
+
+## 2026-12-17 a — Handy-Leistung (gemessen mit 6-fach gedrosselter CPU)
+- FX-Fenster-Scrollgriff `upd` löste sich selbst endlos aus (hidden neu gesetzt → MutationObserver → rAF → upd), 60×/s mit erzwungenem Layout. Jetzt nur ändern, was sich ändert; bei verstecktem Fenster sofort raus.
+- Bild-Schleife `frame`: in Ruhe 4 Bilder/s (setTimeout 250), beim Abspielen Handy 30, PC 60. Vorher immer 60 angefordert.
+- Planungs-Vorlauf in `tick`: Handy 0,4 s statt 0,2 s (kurze Hänger reißen keine Lücken).
+- Echo-Bus `trkEcho`: Rückkopplung und Weg zum Master nur verbunden, solange eine Spur Echo nutzt oder Echo-Automation existiert (`echoSync`, 6 s Ausklingen). Die geschlossene Schleife rechnete sonst immer.
+- Drum-Vorrendern im Hintergrund: auf Handys aus (Sounds entstehen beim Gebrauch), am PC Pause bei Eingaben (`lastAct`) und gehaltenen Tönen.
+- Ergebnis Hauptthread: gestoppt 33 % → 3 %, spielend 31 % → 24 %. Audio-Thread gestoppt mit 4 Spuren 5,3 % → 3,7 % (Desktop-Kern).
