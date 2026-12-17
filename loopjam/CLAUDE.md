@@ -169,3 +169,11 @@ Im globalen `pointermove`: Ohne SLIDE wird jeder Ton, über den der gehaltene Fi
 - `#prGrid` hat jetzt Schlüssel statt Zahlen: 16, 8, 4, 16t, 8t, 4t (`PRG`, Werte in Schlägen: 1/6, 1/3, 2/3 für Triolen). `prSetGrid(k)` setzt `roll.g`, merkt die Wahl in `S.prG` und stellt die Standard-Notenlänge passend.
 - Alle Zeiten im Roll werden mit `prR()` auf 1/48 Schlag gerundet (gerade und Triolen-Noten mischbar, keine Rundungsfehler beim Ziehen). Feine Rasterlinien folgen dem gewählten Raster.
 - Swing greift nur bei Noten nahe am 1/16-Raster (±0,07 Schlag), Triolen bleiben davon unberührt. MIDI-Export (PPQ 480) ist durch 3 teilbar.
+
+## 2026-12-17 a — Handy-Leistung (gemessen mit 6-fach gedrosselter CPU)
+- FX-Fenster-Scrollgriff `upd` löste sich selbst endlos aus (hidden neu gesetzt → MutationObserver → rAF → upd), 60×/s mit erzwungenem Layout. Jetzt nur ändern, was sich ändert; bei verstecktem Fenster sofort raus.
+- Bild-Schleife `frame`: in Ruhe 4 Bilder/s (setTimeout 250), beim Abspielen Handy 30, PC 60. Vorher immer 60 angefordert.
+- Planungs-Vorlauf in `tick`: Handy 0,4 s statt 0,2 s (kurze Hänger reißen keine Lücken).
+- Echo-Bus `trkEcho`: Rückkopplung und Weg zum Master nur verbunden, solange eine Spur Echo nutzt oder Echo-Automation existiert (`echoSync`, 6 s Ausklingen). Die geschlossene Schleife rechnete sonst immer.
+- Drum-Vorrendern im Hintergrund: auf Handys aus (Sounds entstehen beim Gebrauch), am PC Pause bei Eingaben (`lastAct`) und gehaltenen Tönen.
+- Ergebnis Hauptthread: gestoppt 33 % → 3 %, spielend 31 % → 24 %. Audio-Thread gestoppt mit 4 Spuren 5,3 % → 3,7 % (Desktop-Kern).

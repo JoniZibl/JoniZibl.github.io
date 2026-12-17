@@ -609,7 +609,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei, automatisch gemastert (STREAMING = Lautheit wie bei Spotify und YouTube, LAUT = so laut wie fertige Pop-Songs). Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-16 h · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-17 a · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -967,7 +967,7 @@ function ensureAudio(){
     MST={cp,mk,by,an,lv:1.15,ema:0,buf:new Float32Array(2048)};mstApply()}
   silent=ctx.createGain();silent.gain.value=0;silent.connect(ctx.destination);
   noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const nd=noiseBuf.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
-  trkEcho=ctx.createDelay(2);const tf=ctx.createGain();tf.gain.value=.4;trkEcho.connect(tf).connect(trkEcho);trkEcho.connect(master);
+  trkEcho=ctx.createDelay(2);const tf=ctx.createGain();tf.gain.value=.4;trkEcho._fb=tf; /* Rückkopplung wird nur geschlossen, solange eine Spur Echo nutzt: eine geschlossene Schleife rechnet sonst ununterbrochen (fast die Hälfte der Ruhelast) */
   {const cv=ctx.createConvolver(); /* gemeinsamer Hall aller Spuren: auf Handys eine Mono-Faltung mit künstlicher Breite (halber Aufwand) */
     if(RLITE){trkRev=ctx.createGain();trkRev.channelCount=1;trkRev.channelCountMode='explicit';trkRev.channelInterpretation='speakers';const b0=impulse(.45),n=Math.floor(b0.length*.8),mb=ctx.createBuffer(1,n,ctx.sampleRate);mb.copyToChannel(b0.getChannelData(0).subarray(0,n),0);cv.buffer=mb;
       const mg=ctx.createChannelMerger(2),dl=ctx.createDelay(.05),a1=ctx.createBiquadFilter(),a2=ctx.createBiquadFilter();dl.delayTime.value=.0137;a1.type=a2.type='allpass';a1.frequency.value=620;a2.frequency.value=2700;
@@ -982,6 +982,11 @@ let trkEcho,trkRev,liveBus,liveRoom;
 function initTrk(t){t.gain=ctx.createGain();t.drv=ctx.createWaveShaper();t.tone=ctx.createBiquadFilter();t.es=ctx.createGain();t.rs=ctx.createGain();
     t.q=[['lowshelf',180],['peaking',1400],['highshelf',6000]].map(([ty,fr])=>{const q=ctx.createBiquadFilter();q.type=ty;q.frequency.value=fr;q.Q.value=.8;return q});
     t.gain.connect(t.drv).connect(t.tone).connect(t.q[0]).connect(t.q[1]).connect(t.q[2]);t.scg=ctx.createGain();t.pan=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();t.pre=ctx.createGain();t.q[2].connect(t.pre);t.pre.connect(t.scg);t.scg.connect(t.pan).connect(master);t.scg.connect(t.es).connect(trkEcho);t.scg.connect(t.rs).connect(trkRev);t.input=t.gain;setGain(t);applyTrackFx(t)}
+let echoOn=false,echoOffT=0;
+function echoSync(){if(!trkEcho||!trkEcho._fb)return;const want=tracks.some(t=>t.state!=='empty'&&t.fx&&t.fx.echo>0)||((S.arr&&S.arr.au)||[]).some(a=>a.p==='echo'); /* auch Echo-Automation im Song */
+  if(want){clearTimeout(echoOffT);echoOffT=0;if(!echoOn){echoOn=true;trkEcho.connect(trkEcho._fb).connect(trkEcho);trkEcho.connect(master)}}
+  else if(echoOn&&!echoOffT)echoOffT=setTimeout(()=>{echoOffT=0;if(echoOn&&!(tracks.some(t=>t.state!=='empty'&&t.fx&&t.fx.echo>0)||((S.arr&&S.arr.au)||[]).some(a=>a.p==='echo'))){echoOn=false;try{trkEcho.disconnect();trkEcho._fb.disconnect()}catch(e){} /* ohne Weg zum Lautsprecher rechnet der Browser die Echo-Kette gar nicht */}},6000)} /* Ausklingen lassen, dann öffnen */
+setInterval(echoSync,1500);
 // Sidechain: die Spur wird kurz leiser und kommt weich zurück ("Pumpen"), ausgelöst vom Schlag, vom Taktanfang oder von der Kick
 function duck(mode,when,except){const rel=Math.min(.14,60/S.bpm*.28);
   tracks.forEach(t=>{if(t===except||!t.scg||t.state==='empty'||(t.fx.sc||'off')!==mode||(t.kind==='drums'&&t.fx.scDef))return;/* Drums pumpen nicht automatisch mit */const a=t.fx.sca==null?.7:t.fx.sca;
@@ -993,7 +998,7 @@ function applyTrackFx(t){
   else if(f.tone>.02){t.tone.type='highpass';t.tone.frequency.setTargetAtTime(20*Math.pow(100,f.tone),n,.02)}
   else{t.tone.type='lowpass';t.tone.frequency.setTargetAtTime(20000,n,.02)}
   ['lo','mid','hi'].forEach((k,i)=>t.q[i].gain.setTargetAtTime(f[k]||0,n,.02));if(t.pan&&t.pan.pan)t.pan.pan.setTargetAtTime(f.pan||0,n,.02);buildFx2(t);
-  t.es.gain.setTargetAtTime(f.echo*.7,n,.02);t.rs.gain.setTargetAtTime(f.rev*1.2+(t.kind==='synth'&&t.synth?(t.synth.rv||0)*.9:0),n,.02);trkEcho.delayTime.setTargetAtTime(Math.min(1.9,60/S.bpm*.75),n,.02);
+  t.es.gain.setTargetAtTime(f.echo*.7,n,.02);echoSync();t.rs.gain.setTargetAtTime(f.rev*1.2+(t.kind==='synth'&&t.synth?(t.synth.rv||0)*.9:0),n,.02);trkEcho.delayTime.setTargetAtTime(Math.min(1.9,60/S.bpm*.75),n,.02);
 }
 const effVol=t=>t.muted||(tracks.some(x=>x.solo&&x.state!=='empty')&&!t.solo)?0:t.vol;
 function setGain(t){if(t.gain)t.gain.gain.setTargetAtTime(effVol(t),ctx.currentTime,.01);if(t._fx2&&t._fx2.P.hs)updFx2(t)}
@@ -1225,7 +1230,7 @@ function resync(t){
   const nb=t.off+Math.ceil(rel/len)*len;if(nb<T.sched&&nb>beatAt(now))startSrc(t,timeOf(nb),0);
 }
 function tick(){
-  const sb=T.sched,eb=Math.min(beatAt(ctx.currentTime+.2),T.cap==null?Infinity:T.cap);if(eb<=sb)return;
+  const sb=T.sched,eb=Math.min(beatAt(ctx.currentTime+(RLITE?.4:.2)),T.cap==null?Infinity:T.cap);if(eb<=sb)return;
   for(let b=Math.ceil(sb);b<eb;b++){if(b<0)continue;const cin=tracks.some(t=>t.state==='armed'&&b<t.start&&b>=t.start-4);if(S.click||cin)clickSound(timeOf(b),b%4===0);duck('beat',timeOf(b));if(b%4===0)duck('bar',timeOf(b))}
   let ch=false;
   tracks.forEach((t,ti)=>{
@@ -3314,7 +3319,9 @@ function wtRandom(){const r=(a,b)=>a+Math.random()*(b-a),pk=a=>a[Math.floor(Math
     b.addEventListener('pointerdown',dn);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('contextmenu',e=>e.preventDefault());K.append(b)})}
 /*WTE-END*/
 (function frame(now){
-  requestAnimationFrame(frame);
+  /* Bild-Schleife: Jedes angeforderte Bild kostet den Browser Arbeit, auch wenn sich nichts ändert.
+     Darum: in Ruhe nur 4 Bilder pro Sekunde, beim Abspielen am Handy 30, am PC 60. */
+  {const busy=T.playing||micOn||(typeof roll!=='undefined'&&roll.i>=0&&T.playing);if(busy&&!RLITE)requestAnimationFrame(frame);else setTimeout(()=>requestAnimationFrame(frame),busy?30:250)}
   if(now-lastSw>300){lastSw=now;swSync()}
   const b=T.playing?beatAt(ctx.currentTime-outLat()):-1,di=b>=0?Math.floor(b)%4:-1;
   {const hd=$('#sgHead');if(curView==='song'&&T.playing){const SB=songBeats(),x=(T.song&&SB?(S.arr.loop?b%SB:b):b)/4*SG.bw;hd.style.display='block';hd.style.transform='translateX('+x+'px)'}else hd.style.display='none'}
@@ -3772,8 +3779,10 @@ renderPads();
 // alle Drum-Sounds gleich am Anfang vorbereiten, damit beim Umschalten sofort der richtige Klang kommt
 // Früher entstanden hier alle Sounds auf einen Schlag – das hat Handys beim Start sekundenlang blockiert.
 // Jetzt: das aktuelle Kit sofort (prepAll), der Rest einzeln in den Pausen, und nie während Musik läuft.
-setTimeout(()=>{const q=[];for(let i=0;i<8;i++)for(let j=0;j<DLIB[padCat(i)].length;j++)q.push([i,j]);
-  const step=()=>{if(!q.length)return;if(T.playing||document.hidden){setTimeout(step,1500);return}const [i,j]=q.shift();try{if(!DBUF[i+':'+j])dBuf(i,j)}catch(e){}setTimeout(step,180)};step()},4000);
+// Handys: gar nicht im Voraus – jeder Sound entsteht erst, wenn ein Kit ihn braucht (das kostet sonst minutenlang Rechenzeit neben dem Spielen).
+let lastAct=0;addEventListener('pointerdown',()=>lastAct=performance.now(),true);addEventListener('keydown',()=>lastAct=performance.now(),true);
+if(!RLITE)setTimeout(()=>{const q=[];for(let i=0;i<8;i++)for(let j=0;j<DLIB[padCat(i)].length;j++)q.push([i,j]);
+  const step=()=>{if(!q.length)return;if(T.playing||document.hidden||performance.now()-lastAct<4000||(typeof live!=='undefined'&&live.size)){setTimeout(step,1500);return}const [i,j]=q.shift();try{if(!DBUF[i+':'+j])dBuf(i,j)}catch(e){}setTimeout(step,180)};step()},4000);
 
 if(window.Capacitor){const a=$('#apkbtn');if(a)a.remove()}
 
@@ -3785,7 +3794,7 @@ function lagFix(){if(!T.playing||!ctx)return;const nb=beatAt(ctx.currentTime+.05
 document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)return;const go=()=>{lagFix()};if(ctx.state!=='running')ctx.resume().then(go,go);else go()});
 /* FX-Fenster: Scroll-Griff am Rand */
 {const fp=$('#fxp'),r=el('div');r.id='fxrail';const th=el('i');r.append(th);fp.append(r);
- const upd=()=>{const H=fp.scrollHeight,h=fp.clientHeight,on=H>h+4&&!fp.hidden;r.hidden=!on;fp.classList.toggle('hasrail',on);if(!on)return;const rh=r.clientHeight,tl=Math.max(44,rh*h/H);th.style.height=tl+'px';th.style.top=((rh-tl)*fp.scrollTop/(H-h))+'px'};
+ const upd=()=>{if(fp.hidden){if(!r.hidden)r.hidden=true;return}const H=fp.scrollHeight,h=fp.clientHeight,on=H>h+4;if(r.hidden!==!on)r.hidden=!on;if(fp.classList.contains('hasrail')!==on)fp.classList.toggle('hasrail',on);if(!on)return; /* nur ändern, was sich wirklich ändert: sonst meldet der Beobachter eine Änderung und ruft upd endlos wieder auf */const rh=r.clientHeight,tl=Math.max(44,rh*h/H);th.style.height=tl+'px';th.style.top=((rh-tl)*fp.scrollTop/(H-h))+'px'};
  fp.addEventListener('scroll',upd,{passive:true});new ResizeObserver(upd).observe(fp);new MutationObserver(()=>requestAnimationFrame(upd)).observe(fp,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
  let dn=null;r.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();r.setPointerCapture(e.pointerId);dn=1;mv(e)});
  const mv=e=>{if(!dn)return;const b=r.getBoundingClientRect(),tl=th.offsetHeight,f=Math.max(0,Math.min(1,(e.clientY-b.top-tl/2)/(b.height-tl)));fp.scrollTop=f*(fp.scrollHeight-fp.clientHeight)};
