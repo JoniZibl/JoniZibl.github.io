@@ -36,6 +36,7 @@ jobs:
           mkdir -p build/www
           cp loopjam/index.html build/www/
           cp -r loopjam/samples build/www/
+          cp -r loopjam/fonts build/www/
           cd build
           npm init -y >/dev/null
           npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
@@ -72,6 +73,30 @@ jobs:
           gh release upload loopjam-latest LoopJam.apk --clobber
           gh release edit loopjam-latest --notes "Immer die neueste LoopJam-APK (Build ${{ github.run_number }}). Herunterladen, öffnen, installieren."
 
+      - name: Play-Store-Version bauen (AAB, nur wenn der Schlüssel als Secret hinterlegt ist)
+        env:
+          KS_B64: ${{ secrets.LOOPJAM_KS_B64 }}
+          KS_PASS: ${{ secrets.LOOPJAM_KS_PASS }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$KS_B64" ]; then echo "Kein Upload-Schlüssel hinterlegt, AAB wird übersprungen."; exit 0; fi
+          echo "$KS_B64" | base64 -d > $RUNNER_TEMP/upload.jks
+          cd build/android
+          cat >> app/build.gradle <<EOF
+          android {
+            signingConfigs { upload { storeFile file("$RUNNER_TEMP/upload.jks"); storePassword System.getenv("KS_PASS"); keyAlias "loopjam"; keyPassword System.getenv("KS_PASS") } }
+            buildTypes { release { signingConfig signingConfigs.upload; minifyEnabled false } }
+          }
+          EOF
+          set -o pipefail
+          ./gradlew bundleRelease --no-daemon 2>&1 | tee -a ../../gradle.log
+          cp app/build/outputs/bundle/release/app-release.aab ../../LoopJam.aab
+          cd ../..
+          gh release view loopjam-store >/dev/null 2>&1 || gh release create loopjam-store --title "LoopJam für den Play Store" --notes "-"
+          gh release upload loopjam-store LoopJam.aab --clobber
+          gh release edit loopjam-store --notes "Play-Store-Datei (AAB), Build ${{ github.run_number }}, Version 1.${{ github.run_number }}. In der Play Console hochladen."
+          rm -f $RUNNER_TEMP/upload.jks
+
       - name: Fehler melden
         if: failure()
         env:
@@ -80,4 +105,3 @@ jobs:
           { echo "BAU FEHLGESCHLAGEN (Build ${{ github.run_number }})"; tail -c 2500 setup.log 2>/dev/null; echo; echo ----; grep -iE "error|failed|what went wrong" -A3 gradle.log 2>/dev/null | head -60; } > fehler.txt
           gh release view loopjam-debug >/dev/null 2>&1 || gh release create loopjam-debug --prerelease --title "LoopJam Bau-Fehler" --notes "-"
           gh release edit loopjam-debug --notes-file fehler.txt
-# Build ausgelöst am 2026-12-18
