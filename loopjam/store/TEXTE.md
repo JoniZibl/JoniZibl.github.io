@@ -45,6 +45,7 @@ Große Tasten, Querformat, wischen statt suchen. LoopJam läuft ohne Konto und o
 - **Datenschutzerklärung:** https://jonizibl.github.io/loopjam/datenschutz.html (Seite folgt, sobald Name und E-Mail feststehen)
 
 ## Bilder in `store/`
+- `screenshots/` = fertige Store-Bilder mit Überschrift (Schrift Fredoka, SIL OFL); `roh/` = reine Bildschirmfotos
 - `screenshots/play-*.png` – Google Play, 1920×1080
 - `screenshots/ios69-*.png` – iPhone 6,9 Zoll, 2868×1320
 - `screenshots/ios65-*.png` – iPhone 6,5 Zoll, 2778×1284
