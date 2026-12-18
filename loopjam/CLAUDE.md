@@ -177,3 +177,14 @@ Im globalen `pointermove`: Ohne SLIDE wird jeder Ton, über den der gehaltene Fi
 - Echo-Bus `trkEcho`: Rückkopplung und Weg zum Master nur verbunden, solange eine Spur Echo nutzt oder Echo-Automation existiert (`echoSync`, 6 s Ausklingen). Die geschlossene Schleife rechnete sonst immer.
 - Drum-Vorrendern im Hintergrund: auf Handys aus (Sounds entstehen beim Gebrauch), am PC Pause bei Eingaben (`lastAct`) und gehaltenen Tönen.
 - Ergebnis Hauptthread: gestoppt 33 % → 3 %, spielend 31 % → 24 %. Audio-Thread gestoppt mit 4 Spuren 5,3 % → 3,7 % (Desktop-Kern).
+
+## 2026-12-18 a — Stimme neu: roh aufnehmen, danach Studio-Bearbeitung
+- Vorher wurde `voiceBus` aufgenommen (Live-Autotune, Hall, Echo, Echo-Schutz eingebrannt) und die Spur bekam Kick-Sidechain. Jonny: „klingt absolut nicht gut", „nichts herausrechnen, Stimme so lassen und nur sehr gut bearbeiten".
+- Mikro immer mit `echoCancellation:false, noiseSuppression:false, autoGainControl:false`. ECHO-SCHUTZ-Knopf entfernt, `S.aec` wird beim Laden auf false gesetzt. MICH HÖREN standardmäßig aus (ohne Echo-Schutz pfeift es über Lautsprecher).
+- Aufnahme tappt `micHp` (nur 70-Hz-Hochpass). `t.raw` (Float32Array) + `t.rawSr` bleiben immer erhalten; `t.buf` = bearbeitete Fassung.
+- Studio-Kette in `VOXW` (Quelle: /home/claude/tools/vox.js, als Blob-Worker): Hochpass 80 Hz 24 dB → Tonhöhe (YIN auf 12 kHz + TD-PSOLA, SANFT = Mitte des Tons 85 %, Vibrato bleibt; STARK = harter Effekt) → Clip-Gain-Angleichen (Stille wird nie angehoben) → EQ je Stil → De-Esser → Kompressor schnell + langsam → Sättigung → aktiv −16 dBFS, Begrenzer −1 dBFS.
+- Stile `VOXS`: natur, pop (Standard), rap, rnb, radio. Hall/Echo nicht eingebrannt, sondern über die Spur (`VOXSP` → t.fx.rev/echo, nur solange `t.voxFx`). Sidechain der Stimm-Spur aus, kein Punch im Auto-Mix.
+- Auswahl `#voxSt`/`#voxPc` im STIMME-Bereich: `S.vox` für neue Aufnahmen; ist eine Stimm-Spur ausgewählt, wird sie aus `t.raw` neu gerechnet (`voxRedo`, mit Rückgängig).
+- Gespeichert/geladen/Rückgängig: raw, rawSr, vox, voxFx.
+- Geprüft: PSOLA ohne Verschiebung −150 dB Fehler (verlustfrei), echte Chorstimme 38 Cent zu hoch → STARK 0, SANFT 6 Cent; Aufnahme mit falschem Mikro, Stilwechsel, Rückgängig, Speichern/Laden. Nicht mit echter Stimme angehört.
+- Live-Effekte (STIMM-EFFEKTE) wirken nur noch aufs Mithören, nicht auf die Aufnahme.
