@@ -98,6 +98,8 @@ jobs:
           set -o pipefail
           ./gradlew bundleRelease --no-daemon 2>&1 | tee -a ../../gradle.log
           cp app/build/outputs/bundle/release/app-release.aab ../../LoopJam.aab
+          # Unterschrift prüfen, bevor die Datei bereitgestellt wird
+          jarsigner -verify ../../LoopJam.aab | grep -q "jar verified"
           cd ../..
           gh release view loopjam-store >/dev/null 2>&1 || gh release create loopjam-store --title "LoopJam für den Play Store" --notes "-"
           gh release upload loopjam-store LoopJam.aab --clobber
