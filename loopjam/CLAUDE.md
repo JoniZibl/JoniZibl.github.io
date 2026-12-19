@@ -31,7 +31,7 @@ Live: https://jonizibl.github.io/loopjam/ (GitHub Pages, Branch `main`, dieser O
 - Drum-Sammlung `DLIB` (im Browser erzeugt, `dGen`), Kits `GKITS`, Pad-Wahl `S.padOv`; Song-Effekte `SFX`/`fxGen` (Faktor `R`).
 
 ## Offene Punkte
-- **APK:** wird bei jedem Push auf `main` von GitHub Actions gebaut (`.github/workflows/loopjam-apk.yml`, Capacitor 7, Debug-signiert mit `loopjam/android/loopjam-debug.keystore`, damit Updates über die alte Version installiert werden können). Download: Release `loopjam-latest` → https://github.com/JoniZibl/JoniZibl.github.io/releases/download/loopjam-latest/LoopJam.apk. Icon: `loopjam/android/icon.svg`/`icon.png`. In der App funktioniert Herunterladen (Export) über `<a download>` noch nicht.
+- **APK:** wird bei jedem Push auf `main` von GitHub Actions gebaut (`.github/workflows/loopjam-apk.yml`, Capacitor 7, Debug-signiert mit `loopjam/android/loopjam-debug.keystore`, damit Updates über die alte Version installiert werden können). Download: Release `loopjam-latest` → https://github.com/JoniZibl/JoniZibl.github.io/releases/download/loopjam-latest/LoopJam.apk. Icon: `loopjam/android/icon.svg`/`icon.png`. Export in der App: siehe 2026-12-19 b.
 - **Splice-Samples dürfen nicht in die öffentliche App** (Splice-Bedingungen verbieten das Weitergeben als Samples). Erlaubt: Jonny lädt sie nur für sich als EIGENE SOUNDS. Alternative: frei lizenzierte Bibliotheken (CC0/MIT), Lizenz vorher prüfen.
 - Bei Retro-Farbe fehlen im Vergleich zu RC-20 v2 noch: Grains/Pitch beim Echo, Varispeed, verschiebbare Module, und Raum/Digital/Verlust laufen noch nicht im Echo mit.
 - Bei verschobenen Slide-Noten in der Piano Roll wandern die Gleit-Ziele nicht mit.
@@ -194,3 +194,8 @@ Im globalen `pointermove`: Ohne SLIDE wird jeder Ton, über den der gehaltene Fi
 - Datenschutz-Knopf `#privBtn` unter SPEICHERN (neben EINFÜHRUNG) → `datenschutz.html`.
 - Ziel ist Android 16 (API 36, Pflicht für neue Apps seit 31.08.2026), gesetzt per `sed` in `variables.gradle`. Mindestens Android 7 (API 24), sonst lehnt die Play Console das AAB ab (automatischer Schutz).
 - Das AAB entsteht nur, wenn die Secrets `LOOPJAM_KS_B64` und `LOOPJAM_KS_PASS` hinterlegt sind (Alias `loopjam`). Schlüssel und Passwort nie ins Projekt legen.
+
+## 2026-12-19 b — Export in der Android-App
+- `<a download>` geht in der Android-App nicht. `#expDl` ruft dort `nativeSave()` auf: Datei in 768-KB-Stücken (base64) an das eigene Plugin `SaveFile` (`loopjam/android/java/…/SaveFilePlugin.java`), das den Speichern-Dialog von Android öffnet. Keine Berechtigung nötig. Im Browser bleibt alles wie vorher.
+- `MainActivity.java` liegt jetzt auch dort (meldet das Plugin an); der Workflow kopiert `loopjam/android/java/` ins Projekt.
+- TEILEN erscheint in der App nicht (kein `navigator.canShare` in der WebView). Wer es einbaut, muss die Antwort zur Altersfreigabe in der Play Console neu prüfen.

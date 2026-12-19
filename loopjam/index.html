@@ -615,7 +615,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei, automatisch gemastert (STREAMING = Lautheit wie bei Spotify und YouTube, LAUT = so laut wie fertige Pop-Songs). Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><a class="btn" id="privBtn" href="https://jonizibl.github.io/loopjam/datenschutz.html" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">DATENSCHUTZ</a><p class="hint" style="margin:0;opacity:.75">Version 2026-12-19 a · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><a class="btn" id="privBtn" href="https://jonizibl.github.io/loopjam/datenschutz.html" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">DATENSCHUTZ</a><p class="hint" style="margin:0;opacity:.75">Version 2026-12-19 b · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -2293,6 +2293,14 @@ $('#expMix').onclick=()=>exportAudio(false);$('#expStems').onclick=()=>exportAud
 $('#expMidi').onclick=()=>{const act=expActive().filter(t=>t.kind!=='voice');if(!act.length){toast('Für MIDI braucht es mindestens eine Instrument- oder Drum-Spur. Stimm-Aufnahmen haben keine Noten.',5000);return}
   const name=expName(),b=midiBytes(+$('#expRep').value);expReady(b,name+'.mid','Fertig: '+name+'.mid mit '+act.length+(act.length>1?' Spuren':' Spur')+'. Drums liegen auf Kanal 10, jedes Instrument hat einen passenden General-MIDI-Klang.')};
 $('#expStop').onclick=()=>{if(expJob)expJob.cancel()};
+/* Android-App: <a download> geht dort nicht. Datei in Stücken an SaveFilePlugin.java geben, das öffnet den Speichern-Dialog. */
+let expSaving=false;
+const b64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.slice(r.result.indexOf(',')+1));r.onerror=()=>no(r.error);r.readAsDataURL(b)});
+async function nativeSave(P,blob,file){const N=786432;await P.begin({});for(let i=0;i<blob.size;i+=N)await P.append({data:await b64(blob.slice(i,i+N))});return (await P.save({name:file,type:blob.type||'application/octet-stream'})).saved}
+$('#expDl').addEventListener('click',async e=>{const P=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SaveFile;if(!P)return;e.preventDefault();if(!expBlob||expSaving)return;
+  expSaving=true;const a=$('#expDl'),blob=expBlob,file=expFile;a.textContent='MOMENT …';expBusy(true);
+  try{if(await nativeSave(P,blob,file))toast('Gespeichert: '+file)}catch(x){console.error(x);toast('Speichern hat nicht geklappt. Ist noch genug Platz auf dem Handy?')}
+  a.textContent='DATEI SPEICHERN';expBusy(false);expSaving=false});
 $('#expShare').onclick=async()=>{if(!expBlob)return;try{await navigator.share({files:[new File([expBlob],expFile,{type:expBlob.type})],title:expFile})}catch(e){if(e&&e.name!=='AbortError')toast('Teilen hat nicht geklappt. Nimm DATEI SPEICHERN.')}};
 
 /* ---------- Piano Roll: Noten jeder Spur sehen, setzen, verschieben, verlängern ---------- */

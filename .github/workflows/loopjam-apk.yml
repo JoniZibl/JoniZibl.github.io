@@ -43,6 +43,7 @@ jobs:
           npx cap init LoopJam de.jonizibl.loopjam --web-dir www
           npx cap add android
           cp -r ../loopjam/android/res/. android/app/src/main/res/
+          cp -r ../loopjam/android/java/. android/app/src/main/java/
           ls android/app/src/main/res/mipmap-xxxhdpi
 
       - name: Android-Einstellungen (Querformat, Mikrofon, Version)
