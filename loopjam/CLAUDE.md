@@ -199,3 +199,10 @@ Im globalen `pointermove`: Ohne SLIDE wird jeder Ton, über den der gehaltene Fi
 - `<a download>` geht in der Android-App nicht. `#expDl` ruft dort `nativeSave()` auf: Datei in 768-KB-Stücken (base64) an das eigene Plugin `SaveFile` (`loopjam/android/java/…/SaveFilePlugin.java`), das den Speichern-Dialog von Android öffnet. Keine Berechtigung nötig. Im Browser bleibt alles wie vorher.
 - `MainActivity.java` liegt jetzt auch dort (meldet das Plugin an); der Workflow kopiert `loopjam/android/java/` ins Projekt.
 - TEILEN erscheint in der App nicht (kein `navigator.canShare` in der WebView). Wer es einbaut, muss die Antwort zur Altersfreigabe in der Play Console neu prüfen.
+
+## 2026-12-19 c — Hilfe für neue Nutzer (Jonny: „wenn ich es noch nie gesehen hätte, hätte ich gar nichts verstanden“)
+- Block „HILFE“ am Ende von `index.html`, ersetzt die alte Text-Einführung (`INTRO`).
+- Mitmach-Tour `TOUR`: startet beim ersten Öffnen ohne Spuren (`localStorage 'loopjam.tour'`), später über ? → TOUR STARTEN oder SPEICHERN. Jeder Schritt wartet, bis man es getan hat (`ok`). Vorhandene Spuren werden nicht überschrieben (`skip`). Während der Tour reagiert nur das gezeigte Ziel (`guardOk`).
+- ?-Knopf (`#helpBtn`, auch in Noten und FX): `HELP` = Liste je Ansicht, `WHAT` = Texte für „WAS IST DAS?“ (Antippen erklärt, ohne auszulösen).
+- REGEL: Wer eine Funktion oder Geste ändert oder ergänzt, passt `HELP` und `WHAT` mit an, und die Tour, falls ein Ziel-Knopf betroffen ist.
+- Zurück-Taste des Handys: `MainActivity.java` ruft `ljBack()` auf, das schließt das oberste Fenster; ist nichts offen, geht die App in den Hintergrund. Neue Fenster dort eintragen. Am PC macht Esc dasselbe.

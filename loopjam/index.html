@@ -426,10 +426,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 .wmat{display:flex!important;gap:6px;align-items:center}.wmat input{flex:1.2;min-width:70px}.wmat .wsel{flex:1}.wamt{font-family:var(--disp);font-size:13px;width:34px;text-align:right}.warr{font-family:var(--disp)}.wname{flex:1;text-align:left;font-family:var(--disp);font-size:15px}
 #fxp{position:fixed;inset:0;z-index:7;background:var(--paper);display:grid;align-content:start;overflow-y:auto;gap:7px;padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
 #fxp[hidden]{display:none}
-#intro{position:fixed;inset:0;z-index:9;background:rgba(var(--inkc),.55);display:grid;place-items:center;padding:12px}#intro[hidden]{display:none}
-.introcard{background:var(--paper);border:3px solid var(--ink);border-radius:20px;box-shadow:0 7px 0 var(--ink);padding:14px 18px;width:min(560px,94vw);display:grid;gap:10px}
-.introstep h2{font-family:var(--disp);font-weight:400;font-size:26px;margin:0 0 4px}.introstep p{margin:0;font-size:15px;line-height:1.35}.introstep{display:grid;grid-template-columns:auto 1fr;column-gap:12px}.introstep .big{font-size:34px;grid-row:span 2}
-.introdots{display:flex;gap:5px}.introdots i{width:10px;height:10px;border-radius:50%;border:2px solid var(--ink)}.introdots i.on{background:var(--ink)}.fxpT{font-family:var(--disp);font-weight:400;font-size:20px}
+.fxpT{font-family:var(--disp);font-weight:400;font-size:20px}
 .fxpre{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.fxpre .btn{font-size:12px;padding:9px 10px;white-space:nowrap;flex:0 0 auto}.fxpre .btn.on{background:var(--pink);color:var(--paper)}
 .fxgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(96px,auto);gap:7px}
 .fxbh{margin:6px 0 0;font-size:16px}#peqCv{width:100%;height:190px;border:3px solid var(--ink);border-radius:12px;touch-action:none;display:block}#peqOn.on{background:var(--pink);color:var(--paper)}.peqrow{gap:6px;flex-wrap:wrap}.peqrow .btn{font-size:12px;padding:8px 10px;border-width:3px}#peqBOn.on{background:var(--ink);color:var(--paper)}.peqql{display:flex;align-items:center;gap:6px;flex:1;min-width:150px}.peqql span{font-size:10px;font-weight:700}.peqql input{flex:1;height:30px}#peqInfo{margin:0;white-space:nowrap}#peqPre{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}#peqPre .btn{font-size:11px;padding:7px 9px;white-space:nowrap;flex:none}#rtOn.on{background:var(--pink);color:var(--paper)}
@@ -545,9 +542,6 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 #turn{position:fixed;inset:0;background:var(--bg);display:none;place-items:center;text-align:center;font-family:var(--disp);font-size:26px;padding:24px;z-index:10}
 @media (orientation:portrait) and (max-width:600px){#turn{display:grid}}
 </style>
-<div id="intro" hidden role="dialog" aria-label="Kurze Einführung"><div class="introcard">
-  <div class="introstep" id="introStep"></div>
-  <div class="row"><span id="introDots" class="introdots"></span><span class="sp"></span><button class="btn" id="introSkip">ÜBERSPRINGEN</button><button class="btn big-btn" id="introNext">WEITER</button></div></div></div>
 <div id="aupop" hidden><div class="row"><b class="fxpT">AUTOMATION FÜR DIESE SPUR</b><span class="sp"></span><button class="btn sq" id="auClose" aria-label="Schließen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="aulist"></div><p class="hint">Antippen: Die Automation erscheint im SONG direkt unter dieser Spur. Dort setzt du Punkte und ziehst sie hoch oder runter.</p></div>
 <div id="fxp" hidden role="dialog" aria-label="Effekte der Spur">
   <div class="fxphead"><div class="row" id="aubar" hidden><b class="fxpT" style="color:var(--pink);font-size:13px;white-space:nowrap">REGLER ANTIPPEN ↓</b><span class="sp"></span><button class="btn" id="auVol">LAUTSTÄRKE</button><button class="btn" id="auPan">LINKS/RECHTS</button><button class="btn" id="auStop">ABBRECHEN</button></div>
@@ -615,7 +609,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei, automatisch gemastert (STREAMING = Lautheit wie bei Spotify und YouTube, LAUT = so laut wie fertige Pop-Songs). Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><a class="btn" id="privBtn" href="https://jonizibl.github.io/loopjam/datenschutz.html" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">DATENSCHUTZ</a><p class="hint" style="margin:0;opacity:.75">Version 2026-12-19 b · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><a class="btn" id="privBtn" href="https://jonizibl.github.io/loopjam/datenschutz.html" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">DATENSCHUTZ</a><p class="hint" style="margin:0;opacity:.75">Version 2026-12-19 c · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -3041,20 +3035,6 @@ $('#updBtn').onclick=async()=>{try{save()}catch(e){}
   $('#updBtn').textContent='LÄDT …';try{await fetch(location.pathname,{cache:'reload'})}catch(e){}location.reload()};
 setTimeout(checkUpd,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()});
 
-/* ---------- Einführung beim ersten Start (später über SPEICHERN → EINFÜHRUNG) ---------- */
-const INTRO=[
-  ['knobs','Willkommen bei LoopJam','Hier baust du Songs aus Loops. Oben stellst du Tempo und Tonart ein. Alles, was du spielst, passt automatisch zur Tonart.'],
-  ['mic','Aufnehmen','Tippe auf ein leeres Feld oben. Nach dem Einzähler wird aufgenommen: Stimme, Instrument oder Drums, je nachdem was unter SPIELEN gewählt ist. Danach läuft es als Loop weiter.'],
-  ['drum','Schnell ein Fundament','SPIELEN → DRUMS → BEAT legt einen fertigen Beat an. AKKORDE → ZUFALL legt bekannte Akkordfolgen mit Bass an. Nochmal drücken = neue Variante.'],
-  ['spark','Spuren veredeln','Doppeltipp auf eine Spur öffnet ihre Noten. Im MIXER regelst du alle Spuren, FX macht sie breit, pumpend oder lo-fi.'],
-  ['note','Zum ganzen Song','Unter SONG legst du deine Spuren wie Bausteine auf eine Zeitleiste und baust daraus einen ganzen Song, wie in FL Studio. Unter SPEICHERN exportierst du ihn als WAV oder MIDI. Viel Spaß!']];
-let introI=0;
-function showIntro(i){introI=i;const s=INTRO[i],b=$('#introStep');b.innerHTML='';const ic=el('span','big',IC[s[0]]),h2=el('h2',null,s[1]),pp=el('p',null,s[2]);b.append(ic,h2,pp);
-  const d=$('#introDots');d.innerHTML='';INTRO.forEach((_,k)=>d.append(el('i',k===i?'on':null)));$('#introNext').textContent=i===INTRO.length-1?"LOS GEHT'S":'WEITER';$('#intro').hidden=false}
-function endIntro(){$('#intro').hidden=true;try{localStorage.setItem('loopjam.intro','1')}catch(e){}}
-$('#introNext').onclick=()=>introI<INTRO.length-1?showIntro(introI+1):endIntro();$('#introSkip').onclick=endIntro;$('#introBtn').onclick=()=>showIntro(0);
-try{if(!localStorage.getItem('loopjam.intro')&&!tracks.some(t=>t.state!=='empty'))setTimeout(()=>showIntro(0),600)}catch(e){}
-
 /* ---------- Melodie-Generator: erfindet eine Hook passend zu den Akkorden ----------
    Regeln wie beim Songwriting: kurzes Rhythmus-Motiv, das sich wiederholt (Frage/Antwort),
    betonte Noten sind Akkordtöne, dazwischen meist Schritte, nach einem Sprung geht es zurück, Ende auf dem Grundton. */
@@ -4030,6 +4010,223 @@ function keyFlash(m,delay,dur){setTimeout(()=>{const k=document.querySelector('#
     else if(m==='sext')add(below(q,set,4));
     else if(on||long){const a=below(q,set,2);add(a);add(below(a,set,2))}else if(Math.random()<.5)add(below(q,set,2))});
   melStyle+=', mehrstimmig ('+{terz:'Terzen',sext:'Sexten',griff:'volle Griffe',mix:'gemischt'}[mode]+')';return out}}
+
+/* ---------- HILFE (2026-12-19 c): Mitmach-Tour, Hilfe je Ansicht, „WAS IST DAS?“, Zurück-Taste ----------
+   Neue Funktion oder Geste? Bitte HELP (Liste je Ansicht) und WHAT (Antippen-Erklärung) ergänzen. */
+const G1='TIPPEN',G2='2× TIPPEN',GH='HALTEN',GV='WISCHEN ↕\uFE0E',GS='WISCHEN ↔\uFE0E',GZ='ZIEHEN';
+const HELP={
+  grid:['SPUREN',[
+    [G1,'Leeres Feld: Aufnahme. Erst zählt die App vor, dann spielst oder singst du. Danach läuft es von allein im Kreis.'],
+    [G1,'Volles Feld: Spur stumm schalten und wieder an.'],
+    [G2,'Noten der Spur öffnen und ändern. Geht auch bei leeren Feldern.'],
+    [GV,'Auf einer vollen Spur: lauter oder leiser.'],
+    [GH,'Etwa 1,5 Sekunden, bis der rote Balken voll ist: Spur löschen. Der Pfeil oben holt sie zurück.'],
+    ['+','Ganz rechts: weitere Spur, bis zu 12.']]],
+  play:['SPIELEN',[
+    [G1,'Oben wählst du, womit du spielst: INSTRUMENT, SYNTH, BASS, DRUMS oder STIMME. Die Reihe lässt sich seitlich schieben.'],
+    [G1,'Nochmal auf denselben Knopf: nächster Sound.'],
+    [GV,'Auf dem Knopf: schnell durch alle Sounds blättern.'],
+    [GH,'Auf dem Knopf: Liste mit allen Sounds.'],
+    [GZ,'Finger auf einer Taste lassen und über die anderen ziehen: spielt jeden Ton.'],
+    ['ZAHNRAD','Den Sound selbst einstellen.'],
+    ['SLIDE','Töne gleiten ineinander. Auf dem Knopf seitlich wischen: wie schnell.'],
+    ['ARP','Gehaltene Tasten werden im Takt zerlegt. Seitlich wischen: Tempo.'],
+    ['BEAT','Bei DRUMS: legt einen fertigen Beat auf eine Spur.'],
+    ['MELODIE','Erfindet eine Melodie, die zu deinen Akkorden passt.']]],
+  chord:['AKKORDE',[
+    ['ZUFALL','Neue Akkordfolge, die gut klingt.'],
+    ['AUF SPUR','Legt die Akkorde auf die gewählte Spur. Danach hörst du jede Änderung sofort.'],
+    [G1,'Auf einen Akkord oben: auswählen. Darunter tippst du an, welcher Akkord es werden soll.'],
+    ['ZAUBER','Gleiche Akkorde, andere Spielweise.'],
+    [G1,'AKKORD, KLANG, SPIELART, BASS: vier Seiten mit Einstellungen.'],
+    [GS,'Auf Auswahlfeldern wie GRIFF: durchblättern. Tippen springt eins weiter.']]],
+  track:['SPUR',[
+    ['TAKTE','So lang wird die nächste Aufnahme.'],
+    ['RUNDEN','So oft läuft die Aufnahme durch. Jede Runde kommt obendrauf.'],
+    ['RASTER','Rückt deine Töne automatisch in den Takt.'],
+    ['NOTEN','Öffnet die Noten der gewählten Spur.'],
+    ['DAZUSPIELEN','Neue Töne kommen zur Spur dazu, ohne die alten zu löschen.'],
+    ['LOOP LADEN','Holt eine Audiodatei von deinem Gerät auf eine leere Spur.']]],
+  mix:['MIXER',[
+    [GZ,'Großer Regler: Lautstärke der Spur.'],
+    [GZ,'Kleiner Regler: links oder rechts im Kopfhörer.'],
+    [G2,'Kleiner Regler: zurück in die Mitte.'],
+    ['M','Spur stumm.'],['S','Nur diese Spur hören.'],
+    ['FX','Effekte für diese Spur: Hall, Echo, Equalizer, Pumpen und mehr.'],
+    ['AUTO-MIX','Stellt alle Spuren passend zueinander ein.']]],
+  fx:['EFFEKTE',[
+    [GZ,'Regler schieben, am besten während die Musik läuft. Du hörst es sofort.'],
+    ['HALL','Klingt wie in einem Raum.'],['ECHO','Wiederholt den Ton.'],
+    ['PUMPEN','Die Spur duckt sich im Takt weg, wie in Club-Musik.'],
+    ['ZUFALL','Würfelt Effekte aus.'],['ALLES AUS','Zurück zum sauberen Klang.'],
+    ['AUTOMATION','Ein Effekt verändert sich im Lauf des Songs.'],
+    ['FERTIG','Zurück. Die Effekte bleiben an.']]],
+  roll:['NOTEN',[
+    [G1,'Ins Leere: Note setzen.'],
+    [G1,'Auf eine Note: auswählen. Nochmal tippen: löschen.'],
+    [GZ,'Note verschieben.'],
+    [GH,'Ins Leere, dann ziehen: mehrere Noten auf einmal auswählen.'],
+    ['UNTEN','Die Balken sind die Lautstärke jeder Note.'],
+    ['×2','Verdoppelt die Länge der Spur.'],
+    ['FERTIG','Zurück. Alles ist schon gespeichert.']]],
+  song:['SONG',[
+    ['SONG BAUEN','Macht aus deinen Spuren einen ganzen Song mit Anfang, Refrain und Schluss. Nochmal tippen: anderer Aufbau.'],
+    [G1,'In eine Zeile: Baustein setzen. Dort spielt die Spur.'],
+    [G1,'Auf einen Baustein: auswählen. Nochmal tippen: löschen.'],
+    [GZ,'Baustein verschieben. Am Rand ziehen: länger oder kürzer.'],
+    [G1,'Auf die Zahlen oben: ab dort abspielen.'],
+    ['MODUS','LOOP spielt deine Spuren im Kreis, SONG spielt die Zeitleiste ab.'],
+    ['ZURÜCK','Wieder zu den anderen Bereichen.']]],
+  top:['OBEN',[
+    ['START','Musik an und aus.'],
+    ['TEMPO','Minus und Plus, oder im Takt auf die Zahl tippen.'],
+    [GV,'Auf dem Tempo: Swing, also wie locker es klingt.'],
+    ['TONART','Alle Spuren passen sich an. DUR klingt eher fröhlich, MOLL eher traurig.'],
+    ['KLICK','Der Taktgeber, auf kleinen Handys das Feld mit der Note. Antippen: an oder aus.'],
+    ['PFEILE','Letzten Schritt zurücknehmen oder wiederholen.'],
+    ['NEU','Leeres Projekt. Speichere vorher, was du behalten willst.'],
+    ['SPEICHERN','Jams speichern und laden, Song als Datei ausgeben, Farben ändern.']]]};
+/* [Selektor, Titel, Text] – der erste Treffer zählt, darum Genaues zuerst */
+const WHAT=[
+  ['.trk.empty','LEERE SPUR','Tippen: aufnehmen. 2× tippen: Noten selbst eintragen.'],
+  ['.trk','DEINE SPUR','Tippen: stumm oder an. 2× tippen: Noten öffnen. Hoch oder runter wischen: Lautstärke. Lange halten: löschen.'],
+  ['#addtrk','WEITERE SPUR','Fügt ein leeres Feld dazu, bis zu 12.'],
+  ['#play','START','Startet und stoppt die Musik.'],
+  ['#bpmgrp','TEMPO UND SWING','Minus und Plus ändern das Tempo, oder du tippst im Takt auf die Zahl. Hoch oder runter wischen: Swing.'],
+  ['#root-sw,#scale-sw','TONART','Alle Töne und Spuren richten sich danach. Tippen: weiter. Wischen: blättern.'],
+  ['#click','KLICK','Der Taktgeber beim Spielen. Antippen: an oder aus.'],
+  ['#undo','ZURÜCK','Nimmt den letzten Schritt zurück.'],['#redo','WIEDERHOLEN','Holt den zurückgenommenen Schritt wieder.'],
+  ['#partBtn','TEILE','Verschiedene Mischungen deiner Spuren, zum Beispiel Strophe und Refrain.'],
+  ['#newproj','NEU','Fängt leer an. Gespeicherte Jams bleiben erhalten.'],
+  ['#jams','SPEICHERN','Jams speichern und laden, Song als WAV oder MIDI ausgeben, Farben ändern.'],
+  ['[data-v=play]','SPIELEN','Hier spielst du Instrumente und Drums und singst.'],['[data-v=chord]','AKKORDE','Fertige Akkordfolgen für dein Lied.'],
+  ['[data-v=track]','SPUR','Länge der Aufnahme und Werkzeuge für die gewählte Spur.'],['[data-v=mix]','MIXER','Lautstärke und Effekte für jede Spur.'],['[data-v=song]','SONG','Aus Loops wird ein ganzer Song.'],
+  ['.srcb','SOUND WÄHLEN','Tippen: damit spielen. Nochmal tippen: nächster Sound. Hoch oder runter wischen: blättern. Halten: ganze Liste.'],
+  ['#srcGear','SOUND EINSTELLEN','Hier veränderst du den Klang selbst.'],['#octDn,#octUp','HÖHER UND TIEFER','Verschiebt die Tasten um eine Oktave.'],
+  ['#slideBtn','SLIDE','Töne gleiten ineinander. Seitlich wischen: wie schnell.'],['#arpBtn','ARP','Gehaltene Tasten werden im Takt nacheinander gespielt. Seitlich wischen: Tempo.'],
+  ['#melBtn','MELODIE','Erfindet eine Melodie zu deinen Akkorden. Nochmal tippen: neue Idee.'],['#beatBtn','BEAT','Legt einen fertigen Beat auf eine Spur. Nochmal tippen: neuer Beat.'],
+  ['#beatSel-sw','BEAT-STIL','Welche Art Beat. Tippen: weiter. Wischen: blättern.'],
+  ['#keys,#pads,#fb','SPIELFELD','Antippen und spielen. Finger liegen lassen und über die Töne ziehen geht auch. Bei Drums: auf einem Pad hoch oder runter wischen ändert den Sound.'],
+  ['#mic','MIKROFON','Schaltet das Mikrofon an. Danach oben ein leeres Feld antippen und singen.'],['#monitor','MICH HÖREN','Du hörst dich selbst. Nur mit Kopfhörern, sonst pfeift es.'],
+  ['#voxSt-sw','STIL','So wird deine Stimme nach der Aufnahme bearbeitet.'],['#voxPc-sw','TONHÖHE','Rückt schiefe Töne gerade.'],['#measure','TIMING MESSEN','Misst die Verzögerung deines Geräts, damit Aufnahmen genau im Takt sitzen.'],
+  ['#chslots','DEINE AKKORDE','Sie laufen von links nach rechts. Einen antippen, dann unten einen anderen wählen.'],['#chpick','AKKORD WÄHLEN','Ersetzt den ausgewählten Akkord. Alle passen zur Tonart.'],
+  ['#chcol','FARBE','Macht den Akkord voller oder spannender.'],['#chlenbox','LÄNGE','Wie lange der gewählte Akkord klingt.'],['#chseg','VIER SEITEN','Akkorde wählen, Klang, Spielart und Bass einstellen.'],
+  ['#chmagic','ZAUBER','Gleiche Akkorde, andere Spielweise.'],['#chrand','ZUFALL','Würfelt eine neue Akkordfolge.'],['#chput','AUF SPUR','Legt die Akkorde auf die gewählte Spur.'],
+  ['#bars','TAKTE','So lang wird die nächste Aufnahme.'],['#passes','RUNDEN','So oft läuft die Aufnahme durch. Jede Runde kommt obendrauf.'],['#quant','RASTER','Rückt deine Töne in den Takt.'],
+  ['#editNotes','NOTEN','Öffnet die Noten dieser Spur.'],['#overdub','DAZUSPIELEN','Neue Töne kommen dazu, die alten bleiben.'],['#follow','TONART FOLGEN','Die Aufnahme passt sich an, wenn du die Tonart änderst.'],
+  ['#loadloop','LOOP LADEN','Holt eine Audiodatei von deinem Gerät.'],['#clear','LÖSCHEN','Leert diese Spur. Der Pfeil oben holt sie zurück.'],['#audioMode','AUDIO','Stockt der Ton, stell auf STABIL.'],['#tapMs','EINSPIELEN','Falls deine Töne immer zu spät kommen: nach rechts schieben.'],
+  ['.fd','LAUTSTÄRKE','Hoch oder runter ziehen.'],['.pn','LINKS UND RECHTS','Seitlich ziehen. 2× tippen: Mitte.'],['.mm','M','Schaltet die Spur stumm.'],['.ss','S','Du hörst nur noch diese Spur.'],['.fxb','FX','Öffnet die Effekte: Hall, Echo, Equalizer und mehr.'],
+  ['#sgBuild','SONG BAUEN','Macht aus deinen Spuren einen ganzen Song. Nochmal tippen: anderer Aufbau.'],['#sgBack','ZURÜCK','Wieder zu den anderen Bereichen.'],['#sgMode','MODUS','LOOP spielt alle Spuren im Kreis, SONG spielt die Zeitleiste.'],['#sgLoop','WIEDERHOLEN','Der Song fängt am Ende wieder von vorn an.'],
+  ['#sgZo,#sgZi','GRÖSSE','Zeitleiste kleiner oder größer zeigen.'],['#sgRuler','TAKTE','Antippen: ab dort abspielen.'],['.sgc','BAUSTEIN','Ziehen: verschieben. Am Rand ziehen: länger oder kürzer. Tippen: auswählen, nochmal: löschen.'],['#sgScroll','ZEITLEISTE','In eine Zeile tippen setzt dort einen Baustein dieser Spur.']];
+{const st=el('style');st.textContent=`
+#helpBtn,.hlpq{flex:none;background:var(--pink);color:var(--paper);font-family:var(--disp)}#helpBtn{width:38px;height:38px;padding:0;font-size:20px;margin-left:auto}.top #helpBtn~#newproj{margin-left:0!important}.hlpq{width:34px;height:34px;padding:0!important;font-size:17px!important}
+#help{position:fixed;inset:0;z-index:90;background:rgba(var(--inkc),.55);display:grid;place-items:center;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+#help[hidden],#tour[hidden],#whatBar[hidden],#whatHole[hidden],#whatTip[hidden]{display:none}
+.hbox{background:var(--paper);border:3px solid var(--ink);border-radius:16px;box-shadow:0 6px 0 var(--ink);width:min(760px,100%);height:100%;max-height:560px;min-height:0;display:grid;grid-template-rows:auto auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);gap:8px;padding:10px 12px}
+.hbox .ovT{font-family:var(--disp);font-weight:400;font-size:18px}
+#hTabs{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}#hTabs .btn{flex:none;font-size:11px;padding:7px 9px}#hTabs .btn.on{background:var(--ink);color:var(--paper)}
+#hList{overflow-y:auto;display:grid;gap:6px;align-content:start}.hrow{display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px;align-items:center;font-size:14px;line-height:1.3;font-weight:600}
+.hrow b{font-family:var(--disp);font-weight:400;font-size:11px;text-align:center;padding:6px 4px;border-radius:9px;background:var(--paper3);border:2px solid var(--ink)}.hrow b.g{background:var(--ink);color:var(--paper)}
+#tour{position:fixed;inset:0;z-index:95;pointer-events:none}.hole{position:fixed;border:4px solid var(--pink);border-radius:14px;box-shadow:0 0 0 200vmax rgba(var(--inkc),.6);pointer-events:none}
+.tcard{position:fixed;pointer-events:auto;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:16px;box-shadow:0 5px 0 var(--ink);padding:10px 13px;width:min(330px,82vw);display:grid;gap:7px}
+.tcard h2{font-family:var(--disp);font-weight:400;font-size:17px;line-height:1.1;margin:0}.tcard p{margin:0;font-size:14px;line-height:1.32;font-weight:600}.tcard .btn{font-size:12px;padding:8px 10px}.tcard .cnt{font-size:11px;font-weight:800;opacity:.7}
+#whatHole{z-index:96;box-shadow:none}#whatTip{z-index:98;pointer-events:none;width:min(300px,78vw)}
+#whatBar{position:fixed;z-index:97;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:14px;padding:6px 8px 8px 14px;display:flex;gap:10px;align-items:center;font-weight:700;font-size:13px;white-space:nowrap}#whatBar .btn{color:var(--ink);font-size:12px;padding:7px 10px}
+/* Kopfzeile: auf Handys muss alles bis SPEICHERN ohne Schieben sichtbar sein */
+.top #play,.top .grp{flex:none}@media (max-width:1160px){.top .dots,.top .lab{display:none}}@media (max-width:1000px){.top .logo{display:none}}
+@media (orientation:portrait) and (max-width:600px){#help,#tour,#whatBar,#whatTip,#whatHole{display:none}}`;document.head.append(st)}
+const onScr=e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
+/* Karte neben ein Ziel setzen: die Seite nehmen, auf der sie das Ziel am wenigsten verdeckt */
+function placeCard(c,r){const w=c.offsetWidth,h=c.offsetHeight,W=innerWidth,H=innerHeight,m=8,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+  if(!r){c.style.left=(W-w)/2+'px';c.style.top=Math.max(m,(H-h)/2)+'px';return}
+  const cx=r.left+r.width/2-w/2,cy=r.top+r.height/2-h/2;let best=null;
+  for(const [x,y] of [[cx,r.bottom+14],[cx,r.top-h-16],[r.right+14,cy],[r.left-w-14,cy]]){const X=cl(x,m,W-w-m),Y=cl(y,m,H-h-m-5),ov=Math.max(0,Math.min(X+w,r.right)-Math.max(X,r.left))*Math.max(0,Math.min(Y+h,r.bottom)-Math.max(Y,r.top));if(!best||ov<best[2]-1)best=[X,Y,ov]}
+  c.style.left=best[0]+'px';c.style.top=best[1]+'px'}
+function placeHole(o,r){const p=5;o.style.left=r.left-p+'px';o.style.top=r.top-p+'px';o.style.width=r.width+2*p+'px';o.style.height=r.height+2*p+'px'}
+
+/* ---- Hilfe-Blatt ---- */
+{const h=el('div');h.id='help';h.hidden=true;h.setAttribute('role','dialog');h.setAttribute('aria-label','Hilfe');
+  h.innerHTML='<div class="hbox"><div class="row"><b class="ovT">HILFE</b><span class="sp"></span><button class="btn" id="hTour">TOUR STARTEN</button><button class="btn" id="hWhat">WAS IST DAS?</button><button class="btn big-btn" id="hX">FERTIG</button></div><div id="hTabs"></div><div id="hList"></div></div>';
+  document.body.append(h);h.addEventListener('click',e=>{if(e.target===h)h.hidden=true});
+  for(const k in HELP){const b=el('button','btn',HELP[k][0]);b.dataset.k=k;b.onclick=()=>showHelp(k);$('#hTabs').append(b)}
+  const q=el('button','btn','?');q.id='helpBtn';q.setAttribute('aria-label','Hilfe');q.onclick=()=>showHelp();$('#newproj').before(q);
+  const add=(host,before)=>{const x=el('button','btn hlpq','?');x.setAttribute('aria-label','Hilfe');x.onclick=()=>showHelp();host.insertBefore(x,before)};
+  add($('#prDone').parentNode,$('#prDone').nextSibling);add($('#fxpDone').parentNode,$('#fxpDone'));
+  $('#hX').onclick=()=>h.hidden=true;$('#hTour').onclick=()=>{h.hidden=true;tourStart()};$('#hWhat').onclick=()=>{h.hidden=true;whatOn()}}
+const helpTopic=()=>!$('#fxp').hidden?'fx':!$('#roll').hidden?'roll':curView;
+function showHelp(k){k=HELP[k]?k:helpTopic();const L=$('#hList');L.innerHTML='';HELP[k][1].forEach(([g,t])=>{const r=el('div','hrow'),b=el('b',[G1,G2,GH,GV,GS,GZ].includes(g)?'g':null),s=el('span');b.textContent=g;s.textContent=t;r.append(b,s);L.append(r)});
+  document.querySelectorAll('#hTabs .btn').forEach(b=>b.classList.toggle('on',b.dataset.k===k));$('#hWhat').hidden=!$('#roll').hidden||!$('#fxp').hidden;$('#help').hidden=false;L.scrollTop=0;
+  const on=$('#hTabs .on');if(on)$('#hTabs').scrollLeft=Math.max(0,on.offsetLeft-$('#hTabs').offsetLeft-40)}
+
+/* ---- „WAS IST DAS?“: Antippen erklärt, statt auszulösen ---- */
+let whatIs=false;
+{const b=el('div');b.id='whatBar';b.hidden=true;b.innerHTML='<span>Tippe an, was du wissen willst</span><button class="btn" id="whatX">FERTIG</button>';
+  const o=el('div','hole');o.id='whatHole';o.hidden=true;const t=el('div','tcard');t.id='whatTip';t.hidden=true;document.body.append(o,b,t);$('#whatX').onclick=whatOff}
+function whatOn(){whatIs=true;$('#whatBar').hidden=false}
+function whatOff(){whatIs=false;['#whatBar','#whatHole','#whatTip'].forEach(s=>$(s).hidden=true)}
+function whatShow(tg){let hit=null,el0=null;for(const w of WHAT){const x=tg.closest&&tg.closest(w[0]);if(x){hit=w;el0=x;break}}
+  if(!hit){const b=tg.closest&&tg.closest('button');if(!b){$('#whatHole').hidden=$('#whatTip').hidden=true;return}
+    el0=b;hit=[0,b.textContent.trim()||'KNOPF',b.classList.contains('swsel')?'Auswahl: Tippen springt eins weiter, wischen blättert durch.':(b.getAttribute('aria-label')||'Probier es aus. Der Pfeil oben nimmt den letzten Schritt zurück.')]}
+  const t=$('#whatTip');t.innerHTML='';const h=el('h2'),p=el('p');h.textContent=hit[1];p.textContent=hit[2];t.append(h,p);t.hidden=false;const r=el0.getBoundingClientRect();placeHole($('#whatHole'),r);$('#whatHole').hidden=false;placeCard(t,r)}
+
+/* ---- Mitmach-Tour: jeder Schritt wartet, bis man es wirklich getan hat ----
+   t Ziel · ok erledigt? · wait Pause danach (ms) · skip überflüssig? · go was WEITER stattdessen tut · j so viele Schritte springt WEITER · free hier darf alles bedient werden */
+const tFull=()=>tracks.findIndex(t=>t.state==='play'&&t.kind!=='voice'),tTrk=()=>trkEls[tFull()],tTab=v=>document.querySelector('#tabs [data-v='+v+']'),tBeat=()=>tracks.some(t=>t.kind==='drums'&&t.state==='play');
+/* Probe-Tippen aufräumen: Spur wieder an, aus Versehen geöffnete Noten wieder zu */
+const tTidy=()=>{if(!$('#roll').hidden)$('#prDone').click();const t=tracks[tFull()];if(t&&t.muted){t.muted=false;if(ctx)setGain(t);renderTracks()}lastTap=null};
+const TOUR=[
+  {h:'Willkommen bei LoopJam!',p:'Ein Loop ist ein kurzes Stück Musik, das im Kreis läuft. Mehrere Loops übereinander ergeben ein Lied. Wir bauen jetzt zusammen dein erstes.',b:'LOS GEHT’S'},
+  {h:'Zuerst Akkorde',p:'Tippe links auf AKKORDE.',t:()=>tTab('chord'),ok:()=>curView==='chord',skip:()=>tFull()>=0,go:()=>tTab('chord').click()},
+  {h:'Auf eine Spur legen',p:'Tippe hier. Die Akkorde kommen auf eine Spur und laufen dort im Kreis.',t:()=>$('#chput'),ok:()=>tFull()>=0,skip:()=>tFull()>=0,go:()=>$('#chput').click()},
+  {h:'Das ist deine Spur',p:'Einmal tippen macht sie stumm, nochmal tippen wieder an. Probier es.',t:tTrk,in(m){m.x=tracks[tFull()].muted;if(!T.playing)play()},ok:m=>!$('#roll').hidden||tracks[tFull()]&&tracks[tFull()].muted!==m.x,wait:1600,out:tTidy},
+  {h:'Lauter und leiser',p:'Leg den Finger auf die Spur und wisch hoch oder runter.',t:tTrk,in(m){m.x=tracks[tFull()].vol},ok:m=>tracks[tFull()]&&Math.abs(tracks[tFull()].vol-m.x)>.04,wait:900,out(){tTidy();const t=tracks[tFull()];if(t&&t.vol<.5){t.vol=.5;if(ctx)setGain(t);renderTracks();save()}}},
+  {h:'In die Spur hinein',p:'Tippe zweimal schnell auf die Spur. Dann siehst du ihre Noten.',t:tTrk,ok:()=>!$('#roll').hidden,j:2},
+  {h:'Hier sind die Noten',p:'Ins Leere tippen setzt eine Note. Eine Note zweimal antippen löscht sie. FERTIG bringt dich zurück.',t:()=>$('#prDone'),free:'#roll',ok:()=>$('#roll').hidden,go:()=>$('#prDone').click()},
+  {h:'Jetzt ein Beat',p:'Tippe auf SPIELEN.',t:()=>tTab('play'),ok:()=>curView==='play',skip:tBeat,go:()=>tTab('play').click()},
+  {h:'Drums wählen',p:'Tippe auf DRUMS. So wechselst du auch zu Bass, Synth oder Stimme.',t(){const b=$('#src [data-s=drums]'),r=$('#src'),o=$('#octrow');if(b&&b.getBoundingClientRect().right>o.getBoundingClientRect().left)r.scrollLeft+=b.getBoundingClientRect().right-o.getBoundingClientRect().left+8;return b},ok:()=>S.source==='drums',skip:tBeat,go:()=>activate('drums')},
+  {h:'Fertiger Beat',p:'Tippe auf BEAT. Nochmal tippen bringt später einen anderen.',t:()=>$('#beatBtn'),ok:tBeat,skip:tBeat,go:()=>$('#beatBtn').click()},
+  {h:'Effekte',p:'Tippe auf MIXER. Dort hat jede Spur ihre Regler.',t:()=>tTab('mix'),ok:()=>curView==='mix',go:()=>tTab('mix').click()},
+  {h:'FX heißt Effekte',p:'Tippe bei der ersten Spur auf FX.',t:()=>$('#mix .fxb'),ok:()=>!$('#fxp').hidden,j:3},
+  {h:'Klang verändern',p:'Schieb den Regler Hall nach rechts und hör zu. Jetzt klingt es wie in einem großen Raum.',t:()=>$('#tfx-rev').closest('.sl'),in(m){m.x=+$('#tfx-rev').value;$('#tfx-rev').scrollIntoView({block:'center'})},ok:m=>$('#fxp').hidden||Math.abs(+$('#tfx-rev').value-m.x)>.08,wait:1800},
+  {h:'Zurück',p:'Hier gibt es noch viel mehr Effekte, einfach nach unten schieben. FERTIG bringt dich zurück.',t:()=>$('#fxpDone'),free:'#fxp',ok:()=>$('#fxp').hidden,go:()=>$('#fxpDone').click()},
+  {h:'Geschafft!',p:'Selbst aufnehmen: leeres Feld antippen. Spur löschen: lange halten. Vertan: Pfeil oben. Und das ? erklärt dir jederzeit alles.',t:()=>$('#helpBtn'),b:'FERTIG'}];
+let tourI=-1,tourM={},tourT=0,tourGo=0,tourDown=false,blk=false;
+{const d=el('div');d.id='tour';d.hidden=true;d.setAttribute('role','dialog');d.setAttribute('aria-label','Mitmach-Tour');d.innerHTML='<div class="hole"></div><div class="tcard"><h2></h2><p></p><div class="row"><span class="cnt"></span><span class="sp"></span><button class="btn" id="tEnd">BEENDEN</button><button class="btn" id="tNext"></button></div></div>';document.body.append(d);
+  $('#tEnd').onclick=tourEnd;
+  $('#tNext').onclick=()=>{const s=TOUR[tourI];if(!s)return;if(s.ok&&!s.ok(tourM)){if(s.j){tourShow(tourI+s.j);return}if(s.go){s.go();tourGo=tourGo||performance.now()+50;if(!s.ok(tourM)){tourGo=0;return}}}tourShow(tourI+1)}}
+function tourEnd(){clearInterval(tourT);tourI=-1;$('#tour').hidden=true;try{localStorage.setItem('loopjam.tour','1')}catch(e){}}
+function tourStart(){whatOff();$('#jampanel').hidden=true;if(!$('#fxp').hidden)$('#fxpDone').click();if(!$('#roll').hidden)$('#prDone').click();if(curView!=='play')tTab('play').click();clearInterval(tourT);tourT=setInterval(tourTick,120);tourShow(0)}
+function tourShow(i){const a=TOUR[tourI];if(a&&a.out&&i>tourI)a.out();while(TOUR[i]&&TOUR[i].skip&&TOUR[i].skip())i++;if(!TOUR[i]){tourEnd();return}
+  const s=TOUR[i],d=$('#tour');tourI=i;tourM={};tourGo=0;if(s.in&&tFull()>=0)s.in(tourM);d.hidden=false;d.querySelector('h2').textContent=s.h;d.querySelector('p').textContent=s.p;d.querySelector('.cnt').textContent=(i+1)+' / '+TOUR.length;
+  $('#tNext').textContent=s.b||'WEITER';$('#tEnd').hidden=i===TOUR.length-1;tourTick()}
+function tourTick(){const s=TOUR[tourI];if(!s)return;const now=performance.now();
+  if(s.ok&&!tourGo&&s.ok(tourM))tourGo=now+(s.wait||250);if(tourGo&&now>=tourGo&&!tourDown){tourShow(tourI+1);return}
+  const t=s.t&&s.t(),o=$('#tour .hole'),c=$('#tour .tcard');o.style.boxShadow=s.free?'none':'';
+  if(onScr(t)){const r=t.getBoundingClientRect();placeHole(o,r);placeCard(c,r)}else{o.style.left=o.style.top='-40px';o.style.width=o.style.height='0px';placeCard(c,null)}}
+/* Während Tour und „WAS IST DAS?“ dürfen nur die gezeigten Stellen reagieren */
+const guardOk=tg=>{if(!tg||!tg.closest)return true;if(tg.closest('#tour .tcard,#whatBar,#help,#updBtn,#glBtn'))return true;if(whatIs)return false;const s=TOUR[tourI];if(!s)return true;if(s.free&&tg.closest(s.free))return true;const t=s.t&&s.t();return !!t&&!s.b&&t.contains(tg)};
+['pointerdown','pointerup','pointercancel','mousedown','mouseup','touchstart','touchend','click','dblclick','contextmenu'].forEach(ev=>addEventListener(ev,e=>{
+  if(ev==='pointerup'||ev==='pointercancel')tourDown=false;
+  if(tourI<0&&!whatIs){if(ev==='pointerdown')blk=false;if(!blk)return}
+  if(!e.isTrusted)return;
+  if(ev==='pointerdown'){blk=!guardOk(e.target);tourDown=!blk;if(blk&&whatIs)whatShow(e.target)}
+  if(blk){e.stopImmediatePropagation();if(e.cancelable&&!ev.startsWith('pointer'))e.preventDefault()}},{capture:true,passive:false}));
+$('#introBtn').textContent='TOUR STARTEN';$('#introBtn').onclick=tourStart;
+try{if(!localStorage.getItem('loopjam.tour')&&!tracks.some(t=>t.state!=='empty'))setTimeout(()=>{if(tourI<0&&!tracks.some(t=>t.state!=='empty'))tourStart()},700)}catch(e){}
+
+/* ---- Einmaliger Hinweis beim ersten Öffnen einer Ansicht (nicht während der Tour) ---- */
+const TIP1={track:'Hier stellst du ein, wie lang deine Aufnahmen werden. Mehr erklärt dir das ? oben.',mix:'Regler ziehen = Lautstärke. FX = Effekte wie Hall und Echo. Mehr erklärt dir das ? oben.',
+  song:'SONG BAUEN macht aus deinen Spuren ein ganzes Lied. ZURÜCK bringt dich wieder raus.',chord:'ZUFALL tippen, bis es dir gefällt, dann AUF SPUR. Mehr erklärt dir das ? oben.'};
+$('#tabs').addEventListener('click',()=>{if(tourI>=0||!TIP1[curView])return;const k='loopjam.tip.'+curView;try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(e){return}toast(TIP1[curView],6000)});
+
+/* ---- Zurück-Taste des Handys (MainActivity.java) und Esc am PC: schließt das oberste Fenster. false = nichts mehr offen ---- */
+function ljBack(){const vis=s=>onScr($(s));
+  if(whatIs){whatOff();return true}if(vis('#help')){$('#help').hidden=true;return true}if(tourI>=0){tourEnd();return true}
+  for(const [w,b] of [['#aupop','#auClose'],['#bigpick','#bpX'],['#sgFxPop','#fxClose'],['#jampanel','#jamclose'],['#fxp','#fxpDone'],['#roll','#prDone'],['#wtp','#wtX']])if(vis(w)){$(b).click();return true}
+  if(vis('#partpop')){$('#partpop').hidden=true;return true}
+  const ov=$('#v-fx.on .ovclose,#v-sound.on .ovclose');if(ov){ov.click();return true}
+  if(curView!=='play'){tTab('play').click();return true}return false}
+window.ljBack=ljBack;addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&ljBack())e.preventDefault()});
 </script>
 </body>
 </html>
