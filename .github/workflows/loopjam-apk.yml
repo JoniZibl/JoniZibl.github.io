@@ -56,6 +56,9 @@ jobs:
           grep -n "versionCode\|versionName" app/build.gradle
           # Google Play verlangt für neue Apps Android 16 (API 36) als Ziel
           sed -i -E "s/(compileSdkVersion|targetSdkVersion) = [0-9]+/\1 = 36/" variables.gradle
+          # Automatischer Schutz von Google Play braucht mindestens Android 7 (API 24)
+          sed -i -E "s/minSdkVersion = [0-9]+/minSdkVersion = 24/" variables.gradle
+          grep -n "minSdkVersion = 24" variables.gradle
           echo "android.suppressUnsupportedCompileSdk=36" >> gradle.properties
           grep -n "targetSdkVersion = 36" variables.gradle
 

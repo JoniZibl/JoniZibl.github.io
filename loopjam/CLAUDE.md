@@ -192,5 +192,5 @@ Im globalen `pointermove`: Ohne SLIDE wird jeder Ton, über den der gehaltene Fi
 ## 2026-12-19 a — Play-Store-Version
 - Im Play Store darf die App sich nicht selbst aktualisieren: Der AAB-Schritt im Workflow setzt `window.LJ_PLAY=1` in die verpackte `index.html`; `PLAY` schaltet `checkUpd()` ab. Die APK von GitHub bietet Updates weiter an.
 - Datenschutz-Knopf `#privBtn` unter SPEICHERN (neben EINFÜHRUNG) → `datenschutz.html`.
-- Ziel ist Android 16 (API 36, Pflicht für neue Apps seit 31.08.2026), gesetzt per `sed` in `variables.gradle`.
+- Ziel ist Android 16 (API 36, Pflicht für neue Apps seit 31.08.2026), gesetzt per `sed` in `variables.gradle`. Mindestens Android 7 (API 24), sonst lehnt die Play Console das AAB ab (automatischer Schutz).
 - Das AAB entsteht nur, wenn die Secrets `LOOPJAM_KS_B64` und `LOOPJAM_KS_PASS` hinterlegt sind (Alias `loopjam`). Schlüssel und Passwort nie ins Projekt legen.
