@@ -615,7 +615,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei, automatisch gemastert (STREAMING = Lautheit wie bei Spotify und YouTube, LAUT = so laut wie fertige Pop-Songs). Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><p class="hint" style="margin:0;opacity:.75">Version 2026-12-18 a · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><a class="btn" id="privBtn" href="https://jonizibl.github.io/loopjam/datenschutz.html" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">DATENSCHUTZ</a><p class="hint" style="margin:0;opacity:.75">Version 2026-12-19 a · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -3023,8 +3023,8 @@ setInterval(()=>{if(!ctx)return;const on=fzOn(),now=Date.now();
  const st=stop;stop=function(){tracks.forEach(t=>{if(t.fz){t.fz.from=-1e9;try{t.pre.disconnect()}catch(e){}}});return st.apply(this,arguments)}}
 
 /* ---------- Selbst-Update: prüft beim Start und beim Zurückkommen, ob online eine neuere Version liegt ---------- */
-const APPV=(document.body.textContent.match(/Version (\d{4}-\d\d-\d\d [a-z]+)/)||[])[1]||'',APK=!!window.Capacitor;let updAt=0;
-async function checkUpd(){if(!APPV||Date.now()-updAt<120000)return;updAt=Date.now();
+const APPV=(document.body.textContent.match(/Version (\d{4}-\d\d-\d\d [a-z]+)/)||[])[1]||'',APK=!!window.Capacitor,PLAY=!!window.LJ_PLAY;let updAt=0; // PLAY: Play-Store-Version, Updates kommen dort nur über Google Play
+async function checkUpd(){if(PLAY||!APPV||Date.now()-updAt<120000)return;updAt=Date.now();
   try{const r=await fetch((APK?'https://jonizibl.github.io/loopjam/index.html':location.pathname)+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;
     const m=(await r.text()).match(/Version (\d{4}-\d\d-\d\d [a-z]+)/);if(!m||m[1]<=APPV)return;
     const b=$('#updBtn');b.textContent=APK?'NEUE APP-VERSION HERUNTERLADEN':'NEUE VERSION LADEN';b.hidden=false}catch(e){}}

@@ -54,6 +54,10 @@ jobs:
           sed -i "s|versionCode 1|versionCode ${{ github.run_number }}|; s|versionName \"1.0\"|versionName \"1.${{ github.run_number }}\"|" app/build.gradle
           grep -n "screenOrientation\|RECORD_AUDIO" $M
           grep -n "versionCode\|versionName" app/build.gradle
+          # Google Play verlangt für neue Apps Android 16 (API 36) als Ziel
+          sed -i -E "s/(compileSdkVersion|targetSdkVersion) = [0-9]+/\1 = 36/" variables.gradle
+          echo "android.suppressUnsupportedCompileSdk=36" >> gradle.properties
+          grep -n "targetSdkVersion = 36" variables.gradle
 
       - name: APK bauen
         run: |
@@ -82,6 +86,9 @@ jobs:
           if [ -z "$KS_B64" ]; then echo "Kein Upload-Schlüssel hinterlegt, AAB wird übersprungen."; exit 0; fi
           echo "$KS_B64" | base64 -d > $RUNNER_TEMP/upload.jks
           cd build/android
+          # Merker für die App: im Play Store keine eigenen Updates anbieten
+          sed -i 's|<head>|<head><script>window.LJ_PLAY=1</script>|' app/src/main/assets/public/index.html
+          grep -q "LJ_PLAY=1" app/src/main/assets/public/index.html
           cat >> app/build.gradle <<EOF
           android {
             signingConfigs { upload { storeFile file("$RUNNER_TEMP/upload.jks"); storePassword System.getenv("KS_PASS"); keyAlias "loopjam"; keyPassword System.getenv("KS_PASS") } }
