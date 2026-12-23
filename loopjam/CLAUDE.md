@@ -219,3 +219,10 @@ Im globalen `pointermove`: Ohne SLIDE wird jeder Ton, über den der gehaltene Fi
 - Fehler: Nach dem Laden eines Jams und Neuöffnen lagen wieder die Geräte-Sounds (`snd`, `persistDrums`) auf den Pads statt der des Jams.
 - `save()` merkt jetzt `dr` (Nummer je Pad) und `dn` (Namen), der Ton liegt wie bei den Stimmen in `loopjam-auto`. `drRestore` setzt ihn beim Start ein und geht vor; die Geräte-Sounds kommen nur, wenn das Projekt noch kein `dr` hat, und nach NEU (vorher waren die Pads nach NEU bis zum Neuöffnen leer).
 - Jams speichern auch die Dateinamen (`dn`). Eigene Sounds werden im Jam weiterhin in Mono abgelegt.
+
+## 2026-12-23 c — iPhone-Version (App Store)
+- Eigener Ablauf `.github/workflows/loopjam-ios.yml` (Mac von GitHub, Capacitor 7), startet nur bei Änderungen unter `loopjam/ios/**` oder am Ablauf selbst. Versionsnummer steht in `loopjam/ios/VERSION`, die Build-Nummer ist die Laufnummer.
+- `loopjam/ios/LoopJam.swift` wird an `AppDelegate.swift` angehängt: Plugin `SaveFile` (gleiche Aufrufe wie auf Android, öffnet den Dateien-Dialog) und `LoopViewController`. Nur iPhone, nur Querformat, ab iOS 16.4.
+- Simulator-Test: `loopjam/ios/test.js` kommt nur in den Test, nie in die Store-Version. Bilder und Ergebnis liegen im Release `loopjam-ios-test`.
+- Hochladen zu App Store Connect passiert nur, wenn die Secrets `ASC_KEY_ID`, `ASC_ISSUER_ID` und `ASC_KEY_P8` hinterlegt sind.
+- `audSess()` in `index.html`: Ton auch bei eingeschaltetem Stummschalter, mit Mikro auf Aufnahme und Wiedergabe.

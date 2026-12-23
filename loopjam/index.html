@@ -609,7 +609,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei, automatisch gemastert (STREAMING = Lautheit wie bei Spotify und YouTube, LAUT = so laut wie fertige Pop-Songs). Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><a class="btn" id="privBtn" href="https://jonizibl.github.io/loopjam/datenschutz.html" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">DATENSCHUTZ</a><p class="hint" style="margin:0;opacity:.75">Version 2026-12-23 b · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><a class="btn" id="privBtn" href="https://jonizibl.github.io/loopjam/datenschutz.html" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">DATENSCHUTZ</a><p class="hint" style="margin:0;opacity:.75">Version 2026-12-23 c · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -986,9 +986,11 @@ setInterval(()=>{if(!MST||!ctx||S.mst===false||typeof T==='undefined'||!T.playin
    SEHR STABIL = rund 45 ms. Ohne eigene Wahl nehmen Geräte mit Touch-Bedienung STABIL. */
 function audMode(){let touch=false;try{touch=matchMedia('(pointer:coarse)').matches}catch(e){}return S.aud||(S.audio==='stable'||touch?'stable':'fast')} // S.aud = bewusste Wahl; das alte S.audio stand immer auf 'fast' und sagt nichts aus
 let limNode,exportEnd=null,micSrc,ctx,master,noiseBuf,silent,workletReady,micOn=false,stream,tune,voiceBus,monitor,analyser,eqLo,eqMid,eqHi,comp,makeup,sat,echo,echoFb,echoWet,conv,revWet,revSize=-1,compBy,post,teleDry,teleWet,enhWet,dblWet,octNode,octWet;
+/* iPhone: ohne diese Angabe bleibt die App stumm, wenn der Stummschalter an ist. Fürs Mikrofon braucht es die zweite Art. Andere Geräte kennen das nicht. */
+const audSess=mic=>{try{if(navigator.audioSession)navigator.audioSession.type=mic?'play-and-record':'playback'}catch(e){}};
 function ensureAudio(){
   if(ctx){if(ctx.state!=='running')ctx.resume();return}
-  const AC=window.AudioContext||window.webkitAudioContext;{const am=audMode();try{ctx=new AC({latencyHint:am==='safe'?.045:am==='stable'?'interactive':0})}catch(e){ctx=new AC()}}
+  audSess(false);const AC=window.AudioContext||window.webkitAudioContext;{const am=audMode();try{ctx=new AC({latencyHint:am==='safe'?.045:am==='stable'?'interactive':0})}catch(e){ctx=new AC()}}
   master=ctx.createGain();master.gain.value=.85;
   const lim=ctx.createWaveShaper(),lc=new Float32Array(2049);for(let i=0;i<2049;i++){const x=i/1024-1,a=Math.abs(x);lc[i]=Math.sign(x)*(a<.6?a:.6+.4*Math.tanh((a-.6)/.4))}lim.curve=lc; // weicher Begrenzer ohne Verzögerung
   /* MASTER (2026-12-15): sanfte Klangwaage, Summen-Kompressor und automatische Lautstärke vor dem Begrenzer.
@@ -1047,14 +1049,16 @@ async function setAec(on){
   try{const ns=await getMic(on),old=stream;stream=ns;const src=ctx.createMediaStreamSource(ns);try{micSrc.disconnect()}catch(e){}micSrc=src;src.connect(micHp);old.getTracks().forEach(t=>t.stop());return true}
   catch(e){toast('Das Mikrofon ließ sich nicht neu starten.');return false}
 }
+const MICAPP='Mikrofon nicht verfügbar. Erlaube LoopJam den Zugriff in den Einstellungen deines Handys.';
 async function enableMic(){
   ensureAudio();micUserOff=false;if(micOn)return true;
+  audSess(true);
   if(micHp){try{stream=await getMic(S.aec);micSrc=ctx.createMediaStreamSource(stream);micSrc.connect(micHp);micOn=true;applyFx();renderTop();renderPlay();toast('Mikro an.');return true}
-    catch(e){toast('Mikrofon nicht verfügbar. Erlaube den Zugriff in den Browser-Einstellungen.',6000);return false}}
+    catch(e){audSess(false);toast(window.Capacitor?MICAPP:'Mikrofon nicht verfügbar. Erlaube den Zugriff in den Browser-Einstellungen.',6000);return false}}
   try{
     if(!navigator.mediaDevices)throw new Error('kein Zugriff');
     stream=await getMic(S.aec);
-  }catch(e){micBlocked=true;toast('Mikrofon nicht verfügbar. In der Claude-Vorschau ist es gesperrt: Öffne die HTML-Datei direkt im Browser und erlaube das Mikro.',7000);renderPlay();return false}
+  }catch(e){micBlocked=true;audSess(false);toast(window.Capacitor?MICAPP:'Mikrofon nicht verfügbar. In der Claude-Vorschau ist es gesperrt: Öffne die HTML-Datei direkt im Browser und erlaube das Mikro.',7000);renderPlay();return false}
   if(!(await workletReady)){toast('Die Audio-Verarbeitung ließ sich nicht starten'+(workletErr?': '+workletErr:'.'),8000);return false}
   const src=micSrc=ctx.createMediaStreamSource(stream),hp=micHp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=70;
   tune=new AudioWorkletNode(ctx,'tune',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],channelCount:1,channelCountMode:'explicit'});
@@ -1906,7 +1910,7 @@ function renderPlay(){
   {const b=$('#slideBtn'),m=+S.slide||0,tl=(SLT.find(x=>x[0]===(S.slideT||0))||SLT[0])[1];b.innerHTML='SLIDE '+['AUS','AN','IMMER'][m]+(m?'<small>'+tl+' ↔︎</small>':'');b.classList.toggle('on',!!m);b.setAttribute('aria-label','Slide '+['aus','an','immer'][m]+(m?', Gleitzeit '+tl+'. Gedrückt halten und seitlich wischen ändert die Gleitzeit':''))}
   $('#voicev').hidden=!v;$('#octrow').style.visibility=S.source==='drums'||S.source==='voice'||(bs&&!bk)?'hidden':'visible';
   $('#monitor').classList.toggle('on',S.monitor);$('#monitor').textContent='MICH HÖREN: '+(S.monitor?'AN':'AUS');$('#monitor').hidden=S.source==='vnote';$('#lat').value=S.latMs;$('#latv').textContent=latLabel();
-  $('#vhint').textContent=micBlocked?'Das Mikrofon ist hier gesperrt. Öffne die HTML-Datei direkt im Browser (Chrome oder Safari) und erlaube den Zugriff. Bis dahin kannst du unter SPUR mit LOOP LADEN eine Audiodatei als Loop nehmen.'
+  $('#vhint').textContent=micBlocked?window.Capacitor?MICAPP+' Bis dahin kannst du unter SPUR mit LOOP LADEN eine Audiodatei als Loop nehmen.':'Das Mikrofon ist hier gesperrt. Öffne die HTML-Datei direkt im Browser (Chrome oder Safari) und erlaube den Zugriff. Bis dahin kannst du unter SPUR mit LOOP LADEN eine Audiodatei als Loop nehmen.'
     :!micOn?'Tippe auf MIKRO AUS, um das Mikrofon einzuschalten.'
     :devLat()+(S.source==='voice'?'Tippe oben ein leeres Feld an. Nach vier Klicks wird genau '+S.bars+(S.bars>1?' Takte':' Takt')+' lang aufgenommen. Deine Stimme wird unverfälscht aufgenommen und danach wie im Studio bearbeitet (STIL, TONHÖHE). Du kannst beides später für die ausgewählte Spur umstellen. Am besten klingt es mit Kopfhörern.'
     :'Sing eine Melodie: Der Synth spielt deine Töne in '+NOTES[S.root]+'-'+(S.scale==='dur'?'Dur':'Moll')+' mit. Tippe oben ein leeres Feld an, um sie als Noten aufzunehmen.');
@@ -2047,7 +2051,7 @@ let micUserOff=false;
 function disableMic(){micUserOff=true; // Mikro ganz freigeben: das Handy zeigt dann auch kein Mikro-Symbol mehr
   if(!micOn)return;tracks.forEach((t,i)=>{if(t.kind==='voice'&&(t.state==='armed'||t.state==='rec')&&!t.buf)wipe(i)});
   if(vn.cur>=0){liveOff('voice');vn.cur=-1}
-  try{micSrc.disconnect()}catch(e){}if(stream)stream.getTracks().forEach(t=>t.stop());micOn=false;renderTop();renderTracks();renderPlay();toast('Mikro aus.')}
+  try{micSrc.disconnect()}catch(e){}if(stream)stream.getTracks().forEach(t=>t.stop());micOn=false;audSess(false);renderTop();renderTracks();renderPlay();toast('Mikro aus.')}
 $('#mic').onclick=()=>{micOn?disableMic():enableMic()};$('#micTop').onclick=disableMic;
 $('#vol').oninput=e=>{const t=tracks[S.sel];t.vol=+e.target.value;if(ctx)setGain(t);trkEls[S.sel].querySelector('.vol i').style.height=t.vol*100+'%';save()};
 ['tone','drive','echo','rev','lo','mid','hi','sca'].forEach(k=>$('#tfx-'+k).oninput=e=>{const t=tracks[S.sel];t.fx[k]=+e.target.value;ensureAudio();applyTrackFx(t);save()});

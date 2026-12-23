@@ -1,0 +1,133 @@
+name: LoopJam iPhone bauen
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'loopjam/ios/**'
+      - '.github/workflows/loopjam-ios.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: loopjam-ios
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Capacitor-Projekt anlegen
+        run: |
+          set -eo pipefail
+          mkdir -p build/www
+          cp loopjam/index.html build/www/
+          cp -r loopjam/samples loopjam/fonts build/www/
+          # Merker für die App: im Store keine eigenen Updates anbieten
+          sed -i '' 's|<head>|<head><script>window.LJ_PLAY=1</script>|' build/www/index.html
+          grep -q "LJ_PLAY=1" build/www/index.html
+          cd build
+          npm init -y >/dev/null
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/ios@7
+          npx cap init LoopJam de.jonizibl.loopjam --web-dir www
+          node -e "const f='capacitor.config.json',fs=require('fs'),c=JSON.parse(fs.readFileSync(f));c.backgroundColor='#F4AE52';c.ios={scrollEnabled:false,contentInset:'never'};fs.writeFileSync(f,JSON.stringify(c,null,2))"
+          npx cap add ios
+
+      - name: iPhone-Einstellungen (Querformat, Mikrofon, Symbol, Version)
+        run: |
+          set -eo pipefail
+          cd build/ios/App
+          cat ../../../loopjam/ios/LoopJam.swift >> App/AppDelegate.swift
+          SB=App/Base.lproj/Main.storyboard
+          sed -i '' 's|customClass="CAPBridgeViewController" customModule="Capacitor"|customClass="LoopViewController" customModule="App" customModuleProvider="target"|' $SB
+          grep -q LoopViewController $SB
+          P=App/Info.plist; B=/usr/libexec/PlistBuddy
+          $B -c "Add :NSMicrophoneUsageDescription string 'LoopJam braucht das Mikrofon, damit du deine Stimme und Instrumente als Loop aufnehmen kannst. Die Aufnahmen bleiben auf deinem Gerät.'" $P
+          $B -c "Add :ITSAppUsesNonExemptEncryption bool false" $P
+          $B -c "Set :CFBundleDevelopmentRegion de" $P
+          $B -c "Delete :UISupportedInterfaceOrientations" $P
+          $B -c "Delete :UISupportedInterfaceOrientations~ipad" $P || true
+          $B -c "Add :UISupportedInterfaceOrientations array" $P
+          $B -c "Add :UISupportedInterfaceOrientations:0 string UIInterfaceOrientationLandscapeRight" $P
+          $B -c "Add :UISupportedInterfaceOrientations:1 string UIInterfaceOrientationLandscapeLeft" $P
+          $B -c "Add :UIRequiresFullScreen bool true" $P
+          plutil -lint $P
+          J=App.xcodeproj/project.pbxproj
+          sed -i '' -E "s/MARKETING_VERSION = [^;]+;/MARKETING_VERSION = $(cat ../../../loopjam/ios/VERSION);/; s/CURRENT_PROJECT_VERSION = [^;]+;/CURRENT_PROJECT_VERSION = ${{ github.run_number }};/; s/IPHONEOS_DEPLOYMENT_TARGET = [^;]+;/IPHONEOS_DEPLOYMENT_TARGET = 16.4;/; s/TARGETED_DEVICE_FAMILY = [^;]+;/TARGETED_DEVICE_FAMILY = 1;/" $J
+          grep -E "MARKETING_VERSION|CURRENT_PROJECT_VERSION|DEPLOYMENT_TARGET|DEVICE_FAMILY" $J | sort | uniq -c
+          sed -i '' -E "s/platform :ios, '[^']+'/platform :ios, '16.4'/" Podfile
+          ls App/Assets.xcassets/*
+          for f in App/Assets.xcassets/AppIcon.appiconset/*.png; do cp ../../../loopjam/android/icon.png "$f"; done
+          for f in App/Assets.xcassets/Splash.imageset/*.png; do cp ../../../loopjam/ios/splash.png "$f"; done
+          pod install
+
+      - name: Im Simulator bauen und testen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eo pipefail
+          cp -R build/ios/App/App/public $RUNNER_TEMP/sauber
+          PUB=build/ios/App/App/public
+          (cd $PUB/samples && find . -name '*.mp3' | head -1 | sed 's|^\./||' > LISTE)
+          cp loopjam/ios/test.js $PUB/
+          sed -i '' 's|</body>|<script src="test.js"></script></body>|' $PUB/index.html
+          grep -q test.js $PUB/index.html
+          mkdir -p shots
+          (cd build/ios/App && xcodebuild -workspace App.xcworkspace -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath $RUNNER_TEMP/sim CODE_SIGNING_ALLOWED=NO build) > shots/build.log 2>&1 || { grep -E "error:|warning: .*LoopJam" shots/build.log | head -30; tail -30 shots/build.log; exit 1; }
+          DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; a=[x for k in sorted(d) if 'iOS' in k for x in d[k] if 'iPhone' in x['name']]; p=[x for x in a if 'Pro Max' in x['name']]; print((p or a)[-1]['udid'])")
+          xcrun simctl boot $DEV; xcrun simctl bootstatus $DEV -b
+          xcrun simctl install $DEV $RUNNER_TEMP/sim/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl privacy $DEV grant microphone de.jonizibl.loopjam
+          (xcrun simctl launch --console-pty $DEV de.jonizibl.loopjam > shots/app.log 2>&1 &)
+          for i in $(seq 1 60); do grep -q "LJTEST fertig" shots/app.log && break; sleep 3; done
+          sleep 2; xcrun simctl io $DEV screenshot shots/1-start.png
+          sleep 22; xcrun simctl io $DEV screenshot shots/2-speichern.png
+          grep -a LJTEST shots/app.log > shots/ergebnis.txt || true
+          cat shots/ergebnis.txt; tail -40 shots/app.log
+          rm -rf $PUB; cp -R $RUNNER_TEMP/sauber $PUB
+          ! grep -q test.js $PUB/index.html
+          gh release view loopjam-ios-test >/dev/null 2>&1 || gh release create loopjam-ios-test --prerelease --title "LoopJam iPhone: Testbilder" --notes "-"
+          gh release upload loopjam-ios-test shots/1-start.png shots/2-speichern.png shots/ergebnis.txt shots/app.log --clobber
+          gh release edit loopjam-ios-test --notes "Ergebnis des Simulator-Tests, Lauf ${{ github.run_number }}."
+          grep -q "LJTEST fertig" shots/ergebnis.txt
+
+      - name: Store-Version bauen (Archiv ohne Unterschrift)
+        run: |
+          set -eo pipefail
+          cd build/ios/App
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath $RUNNER_TEMP/LoopJam.xcarchive CODE_SIGNING_ALLOWED=NO archive > archiv.log 2>&1 || { grep "error:" archiv.log | head -30; tail -30 archiv.log; exit 1; }
+          A=$RUNNER_TEMP/LoopJam.xcarchive/Products/Applications/App.app
+          plutil -p $A/Info.plist | grep -E "Version|Orientation|Microphone|Family|SDKName|BundleIdentifier"
+          test ! -e $A/public/test.js
+
+      - name: Unterschreiben und zu App Store Connect hochladen (nur wenn der Schlüssel hinterlegt ist)
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -eo pipefail
+          if [ -z "$ASC_KEY_P8" ]; then echo "Kein Apple-Schlüssel hinterlegt, Hochladen wird übersprungen."; exit 0; fi
+          K=$RUNNER_TEMP/asc.p8; trap 'rm -f $K' EXIT
+          printf '%s\n' "$ASC_KEY_P8" > $K
+          cat > $RUNNER_TEMP/export.plist <<PL
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>54K46R7W5R</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PL
+          xcodebuild -exportArchive -archivePath $RUNNER_TEMP/LoopJam.xcarchive -exportOptionsPlist $RUNNER_TEMP/export.plist -exportPath $RUNNER_TEMP/out -allowProvisioningUpdates -authenticationKeyPath $K -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
