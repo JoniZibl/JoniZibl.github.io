@@ -77,7 +77,6 @@ jobs:
           set -eo pipefail
           cp -R build/ios/App/App/public $RUNNER_TEMP/sauber
           PUB=build/ios/App/App/public
-          (cd $PUB/samples && find . -name '*.mp3' | head -1 | sed 's|^\./||' > LISTE)
           cp loopjam/ios/test.js $PUB/
           sed -i '' 's|</body>|<script src="test.js"></script></body>|' $PUB/index.html
           grep -q test.js $PUB/index.html
@@ -88,7 +87,7 @@ jobs:
           xcrun simctl install $DEV $RUNNER_TEMP/sim/Build/Products/Debug-iphonesimulator/App.app
           xcrun simctl privacy $DEV grant microphone de.jonizibl.loopjam
           (xcrun simctl launch --console-pty $DEV de.jonizibl.loopjam > shots/app.log 2>&1 &)
-          for i in $(seq 1 60); do grep -q "LJTEST fertig" shots/app.log && break; sleep 3; done
+          for i in $(seq 1 100); do grep -q "LJTEST fertig" shots/app.log && break; sleep 3; done
           sleep 2; xcrun simctl io $DEV screenshot shots/1-start.png
           sleep 22; xcrun simctl io $DEV screenshot shots/2-speichern.png
           grep -a LJTEST shots/app.log > shots/ergebnis.txt || true
@@ -99,6 +98,7 @@ jobs:
           gh release upload loopjam-ios-test shots/1-start.png shots/2-speichern.png shots/ergebnis.txt shots/app.log --clobber
           gh release edit loopjam-ios-test --notes "Ergebnis des Simulator-Tests, Lauf ${{ github.run_number }}."
           grep -q "LJTEST fertig" shots/ergebnis.txt
+          ! grep -a FEHLER shots/ergebnis.txt
 
       - name: Store-Version bauen (Archiv ohne Unterschrift)
         run: |

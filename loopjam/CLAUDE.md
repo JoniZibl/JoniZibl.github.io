@@ -224,6 +224,7 @@ Im globalen `pointermove`: Ohne SLIDE wird jeder Ton, über den der gehaltene Fi
 - Eigener Ablauf `.github/workflows/loopjam-ios.yml` (Mac von GitHub, Capacitor 7), startet nur bei Änderungen unter `loopjam/ios/**` oder am Ablauf selbst. Versionsnummer steht in `loopjam/ios/VERSION`, die Build-Nummer ist die Laufnummer.
 - `loopjam/ios/LoopJam.swift` wird an `AppDelegate.swift` angehängt: Plugin `SaveFile` (gleiche Aufrufe wie auf Android, öffnet den Dateien-Dialog) und `LoopViewController`. Nur iPhone, nur Querformat, ab iOS 16.4.
 - Simulator-Test: `loopjam/ios/test.js` kommt nur in den Test, nie in die Store-Version. Bilder und Ergebnis liegen im Release `loopjam-ios-test`.
+- 2026-12-23 d: Kopfzeile passt sich mit `fitTop()` dem freien Platz an (Klassen `k1`, `k2`), weil @media die Notch-Ränder nicht kennt. Klang-Lader akzeptieren Status 0 (App-Hülle liefert Tondateien ohne HTTP-Status). Dateien ohne Endung liefert die App-Hülle als Startseite aus. Der Bau bricht vor dem Hochladen ab, wenn `ios/test.js` FEHLER meldet.
 - App Store Connect: App-ID 6851357599, Bundle-ID `de.jonizibl.loopjam`, kostenlos, 174 Länder (ohne Festlandchina, dort verlangt Apple Zusatznachweise), nicht für Mac. Support-Seite: `loopjam/hilfe.html`.
 - Hochladen zu App Store Connect passiert nur, wenn die Secrets `ASC_KEY_ID`, `ASC_ISSUER_ID` und `ASC_KEY_P8` hinterlegt sind.
 - `audSess()` in `index.html`: Ton auch bei eingeschaltetem Stummschalter, mit Mikro auf Aufnahme und Wiedergabe.
