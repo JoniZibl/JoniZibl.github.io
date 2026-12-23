@@ -609,7 +609,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei, automatisch gemastert (STREAMING = Lautheit wie bei Spotify und YouTube, LAUT = so laut wie fertige Pop-Songs). Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><a class="btn" id="privBtn" href="https://jonizibl.github.io/loopjam/datenschutz.html" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">DATENSCHUTZ</a><p class="hint" style="margin:0;opacity:.75">Version 2026-12-19 c · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><a class="btn" id="privBtn" href="https://jonizibl.github.io/loopjam/datenschutz.html" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">DATENSCHUTZ</a><p class="hint" style="margin:0;opacity:.75">Version 2026-12-23 a · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -854,8 +854,35 @@ const mkTrack=()=>({pm:0,state:'empty',kind:null,bars:2,off:0,start:0,recEnd:0,e
 const tracks=Array.from({length:6},mkTrack);
 const drumBuf=new Array(8).fill(null), drumName=new Array(8).fill('');
 
+/* ---------- Stimm-Spuren beim Schließen behalten (2026-12-23 a) ----------
+   localStorage fasst keine Aufnahmen. save() merkt sich dort nur die Einstellungen und eine Nummer (aid) je Aufnahme,
+   der Ton selbst liegt in der eigenen Datenbank 'loopjam-auto'. Beim Start setzt voxRestore() ihn wieder ein. */
+const voxIds=new WeakMap();let voxSig=null,voxQ=Promise.resolve(),voxDbp=null,voxWarned=false;
+const voxLive=t=>t.kind==='voice'&&(t.state==='play'||t.state==='rec')&&!!(t.buf||t.aid);
+function voxAid(t){if(!t.buf)return t.aid;let id=voxIds.get(t.buf);if(!id){id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);voxIds.set(t.buf,id)}return id}
+function voxDb(){return voxDbp||(voxDbp=new Promise((res,rej)=>{const r=indexedDB.open('loopjam-auto',1);r.onupgradeneeded=()=>r.result.createObjectStore('v',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}).catch(e=>{voxDbp=null;throw e}))}
+const voxTx=(mode,fn)=>voxDb().then(d=>new Promise((res,rej)=>{const x=d.transaction('v',mode),q=fn(x.objectStore('v'));x.oncomplete=()=>res(q&&q.result);x.onerror=x.onabort=()=>rej(x.error)}));
+function voxKeep(){
+  const L=tracks.filter(voxLive).map(t=>({id:voxAid(t),b:t.buf,raw:t.raw||null,rawSr:t.rawSr||0})),sig=L.map(x=>x.id).join();if(sig===voxSig)return;voxSig=sig;
+  voxQ=voxQ.then(async()=>{const have=new Set(await voxTx('readonly',s=>s.getAllKeys()));
+    for(const x of L)if(x.b&&!have.has(x.id))await voxTx('readwrite',s=>s.put({id:x.id,audio:x.b.getChannelData(0).slice(),sr:x.b.sampleRate,raw:x.raw,rawSr:x.rawSr}));
+    // erst nach dem Schreiben aufräumen, und nur, was der gemerkte Stand nicht mehr braucht
+    const need=new Set((JSON.parse(localStorage.getItem('loopjam.v1')||'{}').tr||[]).map(t=>t&&t.aid)),old=[...have].filter(k=>!need.has(k));
+    if(old.length)await voxTx('readwrite',s=>{old.forEach(k=>s.delete(k))})
+  }).catch(()=>{voxSig=null;if(!voxWarned&&L.length){voxWarned=true;toast('Die Stimme lässt sich gerade nicht merken. Vielleicht ist der Speicher voll.',6000)}})}
+async function voxRestore(){
+  const L=tracks.filter(t=>t.kind==='voice'&&t.state==='play'&&!t.buf&&t.aid);if(!L.length)return;
+  await Promise.all(L.map(async t=>{const id=t.aid;let p=null;try{p=await voxTx('readonly',s=>s.get(id))}catch(e){}
+    if(t.aid!==id||t.kind!=='voice'||t.buf)return; // inzwischen gelöscht oder ein anderer Jam geladen
+    if(!p){wipe(tracks.indexOf(t));return}
+    const b=new AudioBuffer({length:p.audio.length,sampleRate:p.sr,numberOfChannels:1});b.copyToChannel(p.audio,0);voxIds.set(b,id);
+    t.buf=b;t.raw=p.raw;t.rawSr=p.rawSr;t.aid=null;if(ctx)workletReady.then(()=>voxWake(t))}));
+  renderTracks();if(curView==='song')renderSong();save()}
+// Sobald der Ton läuft: Tonhöhe ans Tempo anpassen und eine beim Schließen abgebrochene Bearbeitung nachholen
+function voxWake(t){if(t.kind!=='voice'||!t.buf)return;updateShift(t);resync(t);if(t.vRedo){t.vRedo=0;if(t.raw)voxRun(t,true)}}
+
 /* ---------- speichern ---------- */
-function save(){try{syncPM();S.ntr=tracks.length;localStorage.setItem('loopjam.v1',JSON.stringify({S,tr:tracks.map(t=>(t.state==='play'&&t.kind!=='voice')?{kind:t.kind,bars:t.bars,vol:t.vol,muted:t.muted,pm:t.pm,beat:t.beat,mel:t.mel,chord:t.chord,chordBass:t.chordBass,fx:t.fx,synth:t.synth,kit:t.kit,ev:t.ev.map(e=>({t:e.t,dur:e.dur,d:e.d,o:e.o,pad:e.pad,v:e.v,sd:e.sd,so:e.so,gl:e.gl}))}:null)}))}catch(e){}}
+function save(){try{syncPM();S.ntr=tracks.length;localStorage.setItem('loopjam.v1',JSON.stringify({S,tr:tracks.map(t=>voxLive(t)?{kind:'voice',bars:t.bars,vol:t.vol,muted:t.muted,pm:t.pm,fx:t.fx,follow:t.follow,recBpm:t.recBpm,recRoot:t.recRoot,vox:t.vox||null,voxFx:!!t.voxFx,vRedo:t.voxBusy||t.vRedo?1:0,ev:[],aid:voxAid(t)}:(t.state==='play'&&t.kind!=='voice')?{kind:t.kind,bars:t.bars,vol:t.vol,muted:t.muted,pm:t.pm,beat:t.beat,mel:t.mel,chord:t.chord,chordBass:t.chordBass,fx:t.fx,synth:t.synth,kit:t.kit,ev:t.ev.map(e=>({t:e.t,dur:e.dur,d:e.d,o:e.o,pad:e.pad,v:e.v,sd:e.sd,so:e.so,gl:e.gl}))}:null)}));voxKeep()}catch(e){}}
 (function load(){try{const j=JSON.parse(localStorage.getItem('loopjam.v1'));if(!j)return;const fx=S.fx;Object.assign(S,j.S);S.aec=false;if(!S.vox)S.vox={st:'pop',pc:1};if(!S.voxMig){S.voxMig=1;S.monitor=false;if(S.fx&&S.fx.tune&&S.fxPre==='STUDIO')S.fx.tune.on=false} /* ohne Echo-Schutz pfeift Mithören über den Lautsprecher: erst einmal aus */for(const k in fx)S.fx[k]={...fx[k],...(j.S.fx||{})[k]};
   {const need=Math.max(6,Math.min(12,S.ntr||0),(j.tr||[]).reduce((m,t,i)=>t?i+1:m,0));while(tracks.length<need)tracks.push(mkTrack());if(S.sel>=tracks.length)S.sel=0}
   (j.tr||[]).forEach((t,i)=>{if(t&&tracks[i])Object.assign(tracks[i],t,{state:'play',off:0,start:0,recEnd:0})})}catch(e){}
@@ -977,6 +1004,7 @@ function ensureAudio(){
   tracks.forEach(initTrk);
   workletReady=ctx.audioWorklet?ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET],{type:'application/javascript'})))
     .catch(()=>ctx.audioWorklet.addModule('data:text/javascript;charset=utf-8,'+encodeURIComponent(WORKLET))).then(()=>(wkOK=true),e=>{workletErr=String(e&&e.message||e);return false}):Promise.resolve(false);
+  {const c0=ctx;workletReady.then(()=>{if(ctx===c0)tracks.forEach(voxWake)})}
 }
 let trkEcho,trkRev,liveBus,liveRoom;
 function initTrk(t){t.gain=ctx.createGain();t.drv=ctx.createWaveShaper();t.tone=ctx.createBiquadFilter();t.es=ctx.createGain();t.rs=ctx.createGain();
@@ -1694,14 +1722,14 @@ function voxRun(t,quiet){if(!t.raw||t.kind!=='voice')return;const w=voxWorker();
     if(d.err||!d.out){toast('Bearbeitung ging nicht ('+(d.err||'leer')+'). Die Aufnahme bleibt roh.',6000);renderTracks();return}
     const nb=ctx.createBuffer(1,d.out.length,t.rawSr||ctx.sampleRate);nb.copyToChannel(d.out,0);t.buf=nb;
     if(t.voxFx){const sp=VOXSP[o.st]||VOXSP.pop;t.fx.rev=sp[0];t.fx.echo=sp[1];if(t.tone)applyTrackFx(t)}
-    stopSrcs(t);updateShift(t);resync(t);renderTracks();if(typeof renderMix==='function'&&curView==='mix')try{renderMix()}catch(e){}
+    stopSrcs(t);updateShift(t);resync(t);renderTracks();save();if(typeof renderMix==='function'&&curView==='mix')try{renderMix()}catch(e){}
     const c=d.info&&d.info.cents;toast('Stimme fertig: Stil '+$('#voxSt').selectedOptions[0].textContent.replace('STIL: ','')+(o.pc?(c?', Tonhöhe im Schnitt um '+c+' Cent korrigiert':', Tonhöhe passte schon'):', ohne Tonhöhen-Korrektur')+'.',4500)};
   w.postMessage({id,raw,sr:t.rawSr||ctx.sampleRate,opt:{st:o.st,pc:o.pc,mask:voxMask(t)}},[raw.buffer])}
 function voxRedo(){const t=tracks[S.sel];if(t&&t.kind==='voice'&&t.raw){pushUndo(S.sel,'Stimm-Stil');t.vox={...S.vox};voxRun(t)}
   else toast('Gilt für die nächste Aufnahme. Um eine fertige Stimm-Spur umzustellen, wähle sie oben aus.',4000)}
 function dropRec(t){(t.recNodes||[]).forEach(n=>{try{micHp.disconnect(n);n.disconnect()}catch(e){}});t.recNodes=null}
 function wipe(i){const t=tracks[i];stopSrcs(t);dropRec(t);t.fx={tone:0,drive:0,echo:0,rev:0,lo:0,mid:0,hi:0,sc:'kick',sca:.55,scDef:true};applyTrackFx(t);
-  if(t.shifter){t.shifter.disconnect();t.shifter=null}if(t.gain)t.input=t.gain;{const li=tracks.indexOf(t);if(S.arr)S.arr.clips=S.arr.clips.filter(c=>c.l!==li)}Object.assign(t,{pm:0,beat:null,mel:false,state:'empty',kind:null,ev:[],buf:null,raw:null,rawSr:0,vox:null,voxFx:false,voxBusy:false,_vj:0,muted:false,overdub:false,chord:false,chordBass:false,recEnd:0});if(ctx)setGain(t)}
+  if(t.shifter){t.shifter.disconnect();t.shifter=null}if(t.gain)t.input=t.gain;{const li=tracks.indexOf(t);if(S.arr)S.arr.clips=S.arr.clips.filter(c=>c.l!==li)}Object.assign(t,{pm:0,beat:null,mel:false,state:'empty',kind:null,ev:[],buf:null,raw:null,rawSr:0,aid:null,vRedo:0,vox:null,voxFx:false,voxBusy:false,_vj:0,muted:false,overdub:false,chord:false,chordBass:false,recEnd:0});if(ctx)setGain(t)}
 async function arm(i){
   ensureAudio();const t=tracks[i],voice=S.source==='voice';
   armCancel=-1;if((voice||S.source==='vnote')&&!micOn&&!(await enableMic()))return;
@@ -1725,7 +1753,7 @@ async function arm(i){
         if(k>0&&t.raw){pushUndo(tracks.indexOf(t),'Runde '+(k+1));const o=t.raw;for(let i=0;i<d.length&&i<o.length;i++)d[i]+=o[i]}
         t.raw=d.slice();t.rawSr=sr;t.vox={...S.vox};nb.copyToChannel(d,0);t.buf=nb;if(k===t.passes-1){t.state='play';t.recNodes=null}
         if(k===0){t.fx.sc='off';t.fx.scDef=false;t.voxFx=true;if(t.scg){t.scg.gain.cancelScheduledValues(ctx.currentTime);t.scg.gain.setTargetAtTime(1,ctx.currentTime,.02)}}
-        updateShift(t);resync(t);renderTracks();voxRun(t)};
+        updateShift(t);resync(t);renderTracks();voxRun(t);save()};
     }
   }
   renderTracks();
@@ -1744,7 +1772,7 @@ async function loadLoop(file){
   try{buf=await ctx.decodeAudioData(await file.arrayBuffer())}catch(e){toast('Diese Datei kann ich nicht lesen. Nimm WAV oder MP3.');return}
   await workletReady;pushUndo(i,'Loop laden');wipe(i);const len=S.bars*4;
   Object.assign(t,{kind:'voice',bars:S.bars,buf,state:'play',recBpm:len*60/buf.duration,recRoot:S.root,follow:false,off:T.playing?Math.floor(beatAt(ctx.currentTime)/len)*len:0});
-  updateShift(t);resync(t);renderTracks();toast('Loop geladen und auf '+S.bars+' Takte gezogen.');
+  updateShift(t);resync(t);renderTracks();save();toast('Loop geladen und auf '+S.bars+' Takte gezogen.');
 }
 
 /* ---------- live spielen ---------- */
@@ -3602,7 +3630,7 @@ function persistDrums(){for(let i=0;i<8;i++){const b=drumBuf[i],id='drum'+i;stx(
 async function loadOwnSounds(){let all;try{all=await stx('readonly',s=>s.getAll())}catch(e){return}
   for(const p of all||[]){try{if(p.typ==='fx')USND[p.id]={name:p.name,buf:bufUnpack(p)};else if(p.typ==='drum'&&!drumBuf[p.slot]){drumBuf[p.slot]=bufUnpack(p);drumName[p.slot]=p.name}}catch(e){}}
   try{renderPads();renderSound()}catch(e){}if(curView==='song')renderSong()}
-loadOwnSounds();
+loadOwnSounds();voxRestore();
 const cleanName=n=>n.replace(/\.[a-z0-9]+$/i,'').replace(/[_-]+/g,' ').trim().toUpperCase().slice(0,22);
 async function addFxFile(f){ensureAudio();let b;try{b=await ctx.decodeAudioData(await f.arrayBuffer())}catch(e){toast('Diese Datei kann ich nicht lesen. Nimm WAV oder MP3.');return null}
   if(b.duration>60){toast('Die Datei ist länger als 60 Sekunden. Nimm einen kürzeren Effekt.');return null}
@@ -3959,7 +3987,7 @@ setInterval(()=>{if(!ctx)return;tracks.forEach(t=>{const P=t._fx2&&t._fx2.P;if(P
 /* App-Wechsel: Takt wieder sauber aufnehmen statt nachzuholen */
 function lagFix(){if(!T.playing||!ctx)return;const nb=beatAt(ctx.currentTime+.05);if(T.sched<nb-.25){T.sched=nb;T.fxFrom=null;tracks.forEach(t=>{if(t.buf)resync(t)})}}
 {const tk=tick;tick=function(){lagFix();return tk.apply(this,arguments)}}
-document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)return;const go=()=>{lagFix()};if(ctx.state!=='running')ctx.resume().then(go,go);else go()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();if(!ctx)return;if(document.hidden)return;const go=()=>{lagFix()};if(ctx.state!=='running')ctx.resume().then(go,go);else go()});
 /* FX-Fenster: Scroll-Griff am Rand */
 {const fp=$('#fxp'),r=el('div');r.id='fxrail';const th=el('i');r.append(th);fp.append(r);
  const upd=()=>{if(fp.hidden){if(!r.hidden)r.hidden=true;return}const H=fp.scrollHeight,h=fp.clientHeight,on=H>h+4;if(r.hidden!==!on)r.hidden=!on;if(fp.classList.contains('hasrail')!==on)fp.classList.toggle('hasrail',on);if(!on)return; /* nur ändern, was sich wirklich ändert: sonst meldet der Beobachter eine Änderung und ruft upd endlos wieder auf */const rh=r.clientHeight,tl=Math.max(44,rh*h/H);th.style.height=tl+'px';th.style.top=((rh-tl)*fp.scrollTop/(H-h))+'px'};

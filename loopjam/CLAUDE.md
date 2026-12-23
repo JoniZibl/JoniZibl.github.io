@@ -23,7 +23,7 @@ Live: https://jonizibl.github.io/loopjam/ (GitHub Pages, Branch `main`, dieser O
 - **Akkorde:** bekannte Folgen `PL`, Stimmführung `voiceChord`, Farben (7/add9/sus), Grooves inkl. Arpeggios `chArp`, Bass `bassEvents`. ZUFALL würfelt nur Akkorde und Längen, Groove und Bass nur, wenn sie auf ZUFALL stehen.
 - **Spielen:** eine Reihe Kategorie-Knöpfe (`srcList`/`applyVal`): tippen = nächster Sound, hoch/runter wischen = blättern, **ohne Vorhören**. Slide-Modi AUS/AN/IMMER mit Gleitzeit (`SLT`), Live-Arpeggiator (`arpTick`), BEAT-Generator (`BEATS`), MELODIE-Generator (`melEvents`).
 - **SONG-Ansicht** (wie die FL-Studio-Playlist): `S.arr.clips` `{l,s,n,v}`, `renderSong`. Im Song-Modus lässt `tick` nur Noten innerhalb von Bausteinen durch (`sgClipAt`).
-- **Speichern:** `save()` → localStorage `loopjam.v1`. Jams/Export (WAV, ZIP, MIDI) unter 💾.
+- **Speichern:** `save()` → localStorage `loopjam.v1`. Stimm-Aufnahmen: `voxKeep`/`voxRestore` → IndexedDB `loopjam-auto` (siehe 2026-12-23 a). Jams/Export (WAV, ZIP, MIDI) unter 💾.
 - **Piano Roll:** `openRoll`/`renderRoll`. Note antippen = auswählen, nochmal = löschen.
 
 ## Regel: Samples mit Tonhöhe
@@ -206,3 +206,11 @@ Im globalen `pointermove`: Ohne SLIDE wird jeder Ton, über den der gehaltene Fi
 - ?-Knopf (`#helpBtn`, auch in Noten und FX): `HELP` = Liste je Ansicht, `WHAT` = Texte für „WAS IST DAS?“ (Antippen erklärt, ohne auszulösen).
 - REGEL: Wer eine Funktion oder Geste ändert oder ergänzt, passt `HELP` und `WHAT` mit an, und die Tour, falls ein Ziel-Knopf betroffen ist.
 - Zurück-Taste des Handys: `MainActivity.java` ruft `ljBack()` auf, das schließt das oberste Fenster; ist nichts offen, geht die App in den Hintergrund. Neue Fenster dort eintragen. Am PC macht Esc dasselbe.
+
+## 2026-12-23 a — Stimm-Spuren bleiben beim Schließen erhalten
+- Fehler (Jonny): Nach dem Neuöffnen waren alle Loops da, nur die Stimmen nicht, erst nach LADEN. Grund: `save()` ließ `kind:'voice'` aus.
+- Jetzt merkt `save()` die Einstellungen der Stimm-Spur samt Nummer `aid`; der Ton (`buf` + `raw`) liegt in der eigenen Datenbank `loopjam-auto`. `voxKeep` schreibt nur neue Aufnahmen und räumt danach unbenutzte weg. `voxRestore` setzt sie beim Start ein, ohne dass der Ton schon laufen muss.
+- Gespeichert wird gleich nach Aufnahme, Bearbeitung und Loop-Laden, außerdem wenn die App in den Hintergrund geht.
+- `voxWake` (sobald der Ton läuft): Tonhöhe ans Tempo anpassen, abgebrochene Bearbeitung nachholen (`vRedo`).
+- REGEL: Neue Felder einer Stimm-Spur in `save()`, `saveJam`/`loadJam` und `snapTrk` eintragen.
+- Geprüft mit Testton statt Mikrofon: Neuöffnen (Ton identisch), Abspielen, anderes Tempo, Löschen/Rückgängig, Jam laden, NEU, zwei Runden.
