@@ -6,7 +6,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#F4AE52">
+<meta name="theme-color" content="#282828">
+<script>/* Standard ist RETRO NACHT: Grundfarben schon vor dem ersten Bild setzen, sonst blitzt es orange */try{if(!localStorage.getItem('loopjam.theme'))document.documentElement.style.cssText='--bg:#282828;--paper:#3C3836;--ink:#EBDBB2'}catch(e){}</script>
 <title>LoopJam Loopboard</title>
 <meta name="claude:search" content="LoopJam ist ein Loopboard für das Handy im Querformat. Man nimmt Stimme, Synths und Drums in acht Loop-Spuren auf, legt Effekte wie Autotune, Reverb und Echo auf die Stimme und stellt Tonart und BPM für alles gemeinsam ein. Bunte Oberfläche mit dicken Konturen und fetter Schrift, ähnlich einer Loopstation oder Groovebox.">
 <style>/* Schriften liegen in der App (SIL Open Font License), kein Laden von Google */
@@ -18,7 +19,7 @@
 <style>
 /* Plan: Spielzeug-Groovebox. Warme Orange-Fläche (Palette des Nutzers), dunkelbraune 3px-Konturen, harte Schatten. Oben Transport und acht Loop-Felder, darunter ein grosser Bereich fuer zwei Daumen. */
 :root{--bg:#F4AE52;--ink:#2A1A0E;--paper:#FEF3E2;--pink:#D4621A;--blue:#2A1A0E;--mint:#D4621A;--orange:#FEF3E2;--rec:#E5261F;
---disp:'Bungee','Arial Black',Impact,sans-serif;--body:'Archivo','Arial Narrow',Arial,sans-serif;color-scheme:light;--inkc:42,26,14;--accc:212,98,26;--bgc:244,174,82;--hlc:244,174,82;--hl:#F4AE52;--dk:#2A1A0E;--lt:#FEF3E2;--paper2:#f3e3c6;--paper3:#fff;--mut:#d9c3a3;--bg2:#f7c98a}
+--disp:'Bungee','Arial Black',Impact,sans-serif;--body:'Archivo','Arial Narrow',Arial,sans-serif;color-scheme:light;--scr:42,26,14;--inkc:42,26,14;--accc:212,98,26;--bgc:244,174,82;--hlc:244,174,82;--hl:#F4AE52;--dk:#2A1A0E;--lt:#FEF3E2;--paper2:#f3e3c6;--paper3:#fff;--mut:#d9c3a3;--bg2:#f7c98a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-weight:800;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -401,7 +402,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 
 <style>
 #src .kvb{flex:none;font-size:11px;padding:6px 8px;margin-right:4px}
-#bigpick{position:fixed;inset:0;z-index:70;background:rgba(var(--inkc),.45);display:grid;place-items:center;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}#bigpick[hidden]{display:none}
+#bigpick{position:fixed;inset:0;z-index:70;background:rgba(var(--scr),.45);display:grid;place-items:center;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}#bigpick[hidden]{display:none}
 #bigpick .bpbox{background:var(--paper);border:3px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 var(--ink);width:min(900px,100%);max-height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;padding:10px}
 #bigpick .bpl{overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;align-content:start}
 #bigpick .bpl .btn{font-size:12px;padding:10px 6px;min-height:42px}#bigpick .bpl .btn.on{background:var(--pink);color:var(--paper)}#bigpick h4{grid-column:1/-1;margin:6px 0 0;font-family:var(--disp);font-size:12px;opacity:.7}
@@ -475,7 +476,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 #prMarq{position:absolute;border:2px dashed var(--ink);background:rgba(var(--accc),.18);border-radius:6px;pointer-events:none;z-index:5}#prMarq[hidden]{display:none}#prVelIn i.sel{background:var(--ink);z-index:2}#prUndo:disabled,#prRedo:disabled{opacity:.35}
 #prVelIn i{position:absolute;bottom:3px;width:8px;border-radius:3px 3px 0 0;background:var(--pink);border:2px solid var(--ink);box-sizing:border-box}
 #prHint{margin:0;font-size:11px;font-weight:600;line-height:1.2;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#jampanel{position:fixed;inset:0;background:rgba(var(--inkc),.55);display:grid;place-items:center;padding:10px;z-index:8}
+#jampanel{position:fixed;inset:0;background:rgba(var(--scr),.55);display:grid;place-items:center;padding:10px;z-index:8}
 #jampanel[hidden]{display:none}
 .jbox{width:min(600px,100%);max-height:100%;overflow-y:auto;padding:12px;display:grid;gap:10px}
 #jamname{flex:1;min-width:0;font-family:var(--body);font-size:16px;text-align:left;padding:10px;user-select:text;-webkit-user-select:text;box-shadow:none;background:var(--paper3)}
@@ -612,7 +613,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei, automatisch gemastert (STREAMING = Lautheit wie bei Spotify und YouTube, LAUT = so laut wie fertige Pop-Songs). Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><a class="btn" id="privBtn" href="https://jonizibl.github.io/loopjam/datenschutz.html" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">DATENSCHUTZ</a><p class="hint" style="margin:0;opacity:.75">Version 2026-12-23 e · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><a class="btn" id="privBtn" href="https://jonizibl.github.io/loopjam/datenschutz.html" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">DATENSCHUTZ</a><p class="hint" style="margin:0;opacity:.75">Version 2026-12-23 f · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -634,14 +635,14 @@ const THC={hlc:'244,174,82',accc:'212,98,26',inkc:'42,26,14'};let thCur='orig';
 function applyTheme(id,keep){const T0=THEMES[id]||THEMES.orig;if(!THEMES[id])id='orig';thCur=id;const [,bg,pa,ink,acc,rec]=T0,
     rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),hex=a=>'#'+a.map(v=>Math.round(v).toString(16).padStart(2,'0')).join(''),mix=(a,b,k)=>hex(rgb(a).map((v,i)=>v+(rgb(b)[i]-v)*k)),
     lum=h=>{const c=rgb(h);return .2126*c[0]+.7152*c[1]+.0722*c[2]},dark=lum(ink)>lum(pa),hl=id==='orig'?bg:dark?acc:mix(acc,'#ffffff',.5),st=document.documentElement.style,
-    v={'--bg':bg,'--paper':pa,'--ink':ink,'--pink':acc,'--mint':acc,'--blue':ink,'--orange':pa,'--rec':rec,'--inkc':rgb(ink).join(','),'--accc':rgb(acc).join(','),'--bgc':rgb(bg).join(','),'--hlc':rgb(hl).join(','),'--hl':hl,
+    v={'--bg':bg,'--paper':pa,'--ink':ink,'--pink':acc,'--mint':acc,'--blue':ink,'--orange':pa,'--rec':rec,'--inkc':rgb(ink).join(','),'--accc':rgb(acc).join(','),'--bgc':rgb(bg).join(','),'--hlc':rgb(hl).join(','),'--hl':hl,'--scr':dark?'0,0,0':rgb(ink).join(','),
       '--dk':dark?pa:ink,'--lt':dark?ink:pa,'--paper2':mix(pa,ink,dark?.1:.07),'--paper3':dark?mix(pa,ink,.07):mix(pa,'#ffffff',.75),'--bg2':mix(bg,pa,.45),'--mut':mix(pa,ink,.25),'color-scheme':dark?'dark':'light'};
   if(id==='orig')Object.keys(v).forEach(k=>st.removeProperty(k));else for(const k in v)st.setProperty(k,v[k]);
   THC.hlc=id==='orig'?'244,174,82':v['--hlc'];THC.accc=v['--accc'];THC.inkc=v['--inkc'];
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=bg;
   if(!keep)try{localStorage.setItem('loopjam.theme',id)}catch(e){}
   document.querySelectorAll('.thb').forEach(b=>b.classList.toggle('on',b.dataset.t===id))}
-try{applyTheme(localStorage.getItem('loopjam.theme')||'orig',true)}catch(e){}
+{let t0='retro';try{t0=localStorage.getItem('loopjam.theme')||t0}catch(e){}applyTheme(t0,true)}
 /* Eigene Icons: einfarbig in der Schriftfarbe (currentColor), damit nichts aus dem Design heraussticht. Keine Emojis verwenden. */
 const IC={"spark": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" stroke-width=\"1.2\" d=\"M10 4.5l2 6.5 6.5 2-6.5 2-2 6.5-2-6.5-6.5-2 6.5-2z\"/><path fill=\"currentColor\" stroke-width=\"1.2\" d=\"M19 1.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z\"/></svg>", "dice": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\"/><circle fill=\"currentColor\" stroke-width=\"1.2\" cx=\"8\" cy=\"8\" r=\"1.3\"/><circle fill=\"currentColor\" stroke-width=\"1.2\" cx=\"16\" cy=\"8\" r=\"1.3\"/><circle fill=\"currentColor\" stroke-width=\"1.2\" cx=\"12\" cy=\"12\" r=\"1.3\"/><circle fill=\"currentColor\" stroke-width=\"1.2\" cx=\"8\" cy=\"16\" r=\"1.3\"/><circle fill=\"currentColor\" stroke-width=\"1.2\" cx=\"16\" cy=\"16\" r=\"1.3\"/></svg>", "save": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 4h12l4 4v12H4z\"/><path d=\"M8 4v5h7V4M8 20v-6h8v6\"/></svg>", "phone": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2.5\"/><path d=\"M12 7v8m-3-3l3 3 3-3\"/></svg>", "gear": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"6.6\"/><circle fill=\"currentColor\" stroke-width=\"1.2\" cx=\"12\" cy=\"12\" r=\"1.6\"/><path d=\"M19.6 12.0L22.2 12.0M17.4 17.4L19.2 19.2M12.0 19.6L12.0 22.2M6.6 17.4L4.8 19.2M4.4 12.0L1.8 12.0M6.6 6.6L4.8 4.8M12.0 4.4L12.0 1.8M17.4 6.6L19.2 4.8\"/></svg>", "play": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" stroke-width=\"1.2\" d=\"M7.5 4.5v15l12-7.5z\"/></svg>", "undo": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8.5 4.5L4 9l4.5 4.5M4 9h10a5.5 5.5 0 0 1 0 11H9\"/></svg>", "redo": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M15.5 4.5L20 9l-4.5 4.5M20 9H10a5.5 5.5 0 0 0 0 11h5\"/></svg>", "x": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>", "mic": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"9\" y=\"2.5\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v4M8.5 21.5h7\"/></svg>", "drum": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><ellipse cx=\"12\" cy=\"10\" rx=\"8.5\" ry=\"3.2\"/><path d=\"M3.5 10v7c0 1.8 3.8 3.2 8.5 3.2s8.5-1.4 8.5-3.2v-7M5 2l4.5 4.5M19 2l-4.5 4.5\"/></svg>", "knobs": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 3v18M12 3v18M18 3v18\"/><circle fill=\"currentColor\" stroke-width=\"1.2\" cx=\"6\" cy=\"8\" r=\"2.4\"/><circle fill=\"currentColor\" stroke-width=\"1.2\" cx=\"12\" cy=\"15\" r=\"2.4\"/><circle fill=\"currentColor\" stroke-width=\"1.2\" cx=\"18\" cy=\"10\" r=\"2.4\"/></svg>", "note": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 18V5l10-2v13\"/><circle fill=\"currentColor\" stroke-width=\"1.2\" cx=\"6.5\" cy=\"18\" r=\"2.6\"/><circle fill=\"currentColor\" stroke-width=\"1.2\" cx=\"16.5\" cy=\"16\" r=\"2.6\"/></svg>"};
 const $=s=>document.querySelector(s), el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
@@ -4170,14 +4171,14 @@ const WHAT=[
   ['#sgZo,#sgZi','GRÖSSE','Zeitleiste kleiner oder größer zeigen.'],['#sgRuler','TAKTE','Antippen: ab dort abspielen.'],['.sgc','BAUSTEIN','Ziehen: verschieben. Am Rand ziehen: länger oder kürzer. Tippen: auswählen, nochmal: löschen.'],['#sgScroll','ZEITLEISTE','In eine Zeile tippen setzt dort einen Baustein dieser Spur.']];
 {const st=el('style');st.textContent=`
 #helpBtn,.hlpq{flex:none;background:var(--pink);color:var(--paper);font-family:var(--disp)}#helpBtn{width:38px;height:38px;padding:0;font-size:20px;margin-left:auto}.top #helpBtn~#newproj{margin-left:0!important}.hlpq{width:34px;height:34px;padding:0!important;font-size:17px!important}
-#help{position:fixed;inset:0;z-index:90;background:rgba(var(--inkc),.55);display:grid;place-items:center;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+#help{position:fixed;inset:0;z-index:90;background:rgba(var(--scr),.55);display:grid;place-items:center;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
 #help[hidden],#tour[hidden],#whatBar[hidden],#whatHole[hidden],#whatTip[hidden]{display:none}
 .hbox{background:var(--paper);border:3px solid var(--ink);border-radius:16px;box-shadow:0 6px 0 var(--ink);width:min(760px,100%);height:100%;max-height:560px;min-height:0;display:grid;grid-template-rows:auto auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);gap:8px;padding:10px 12px}
 .hbox .ovT{font-family:var(--disp);font-weight:400;font-size:18px}
 #hTabs{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}#hTabs .btn{flex:none;font-size:11px;padding:7px 9px}#hTabs .btn.on{background:var(--ink);color:var(--paper)}
 #hList{overflow-y:auto;display:grid;gap:6px;align-content:start}.hrow{display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px;align-items:center;font-size:14px;line-height:1.3;font-weight:600}
 .hrow b{font-family:var(--disp);font-weight:400;font-size:11px;text-align:center;padding:6px 4px;border-radius:9px;background:var(--paper3);border:2px solid var(--ink)}.hrow b.g{background:var(--ink);color:var(--paper)}
-#tour{position:fixed;inset:0;z-index:95;pointer-events:none}.hole{position:fixed;border:4px solid var(--pink);border-radius:14px;box-shadow:0 0 0 200vmax rgba(var(--inkc),.6);pointer-events:none}
+#tour{position:fixed;inset:0;z-index:95;pointer-events:none}.hole{position:fixed;border:4px solid var(--pink);border-radius:14px;box-shadow:0 0 0 200vmax rgba(var(--scr),.6);pointer-events:none}
 .tcard{position:fixed;pointer-events:auto;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:16px;box-shadow:0 5px 0 var(--ink);padding:10px 13px;width:min(330px,82vw);display:grid;gap:7px}
 .tcard h2{font-family:var(--disp);font-weight:400;font-size:17px;line-height:1.1;margin:0}.tcard p{margin:0;font-size:14px;line-height:1.32;font-weight:600}.tcard .btn{font-size:12px;padding:8px 10px}.tcard .cnt{font-size:11px;font-weight:800;opacity:.7}
 #whatHole{z-index:96;box-shadow:none}#whatTip{z-index:98;pointer-events:none;width:min(300px,78vw)}

@@ -39,7 +39,7 @@ jobs:
           npm init -y >/dev/null
           npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/ios@7
           npx cap init LoopJam de.jonizibl.loopjam --web-dir www
-          node -e "const f='capacitor.config.json',fs=require('fs'),c=JSON.parse(fs.readFileSync(f));c.backgroundColor='#F4AE52';c.ios={scrollEnabled:false,contentInset:'never'};fs.writeFileSync(f,JSON.stringify(c,null,2))"
+          node -e "const f='capacitor.config.json',fs=require('fs'),c=JSON.parse(fs.readFileSync(f));c.backgroundColor='#282828';c.ios={scrollEnabled:false,contentInset:'never'};fs.writeFileSync(f,JSON.stringify(c,null,2))"
           npx cap add ios
 
       - name: iPhone-Einstellungen (Querformat, Mikrofon, Symbol, Version)
@@ -95,7 +95,7 @@ jobs:
           rm -rf $PUB; cp -R $RUNNER_TEMP/sauber $PUB
           ! grep -q test.js $PUB/index.html
           gh release view loopjam-ios-test >/dev/null 2>&1 || gh release create loopjam-ios-test --prerelease --title "LoopJam iPhone: Testbilder" --notes "-"
-          gh release upload loopjam-ios-test shots/1-start.png shots/2-speichern.png shots/ergebnis.txt shots/app.log --clobber
+          cp shots/app.log shots/protokoll.txt; gh release upload loopjam-ios-test shots/1-start.png shots/2-speichern.png shots/ergebnis.txt shots/protokoll.txt --clobber || echo "Ablegen der Testbilder hat nicht geklappt, der Bau geht weiter."
           gh release edit loopjam-ios-test --notes "Ergebnis des Simulator-Tests, Lauf ${{ github.run_number }}."
           grep -q "LJTEST fertig" shots/ergebnis.txt
           ! grep -a FEHLER shots/ergebnis.txt
