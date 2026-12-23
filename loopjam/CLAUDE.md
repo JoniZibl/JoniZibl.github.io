@@ -229,6 +229,7 @@ Im globalen `pointermove`: Ohne SLIDE wird jeder Ton, über den der gehaltene Fi
 - 2026-12-23 f: RETRO NACHT ist die Standard-Farbwelt (eigene Wahl bleibt erhalten, frühe Farben setzt ein kleines Skript im Kopf). Fenster dunkeln über `--scr` ab (dunkle Farbwelten: schwarz), nicht über `--inkc`. Neues Icon in Retro-Nacht mit fließendem Pfeil: `android/icon.py` erzeugt `icon.svg`, daraus alle PNG-Größen, `store/play-icon-512.png` und `ios/splash.png`.
 - 2026-12-23 g: Die App heißt jetzt LOOPALOO (LoopJam war mehrfach vergeben, u. a. LoopJam.io im App Store). Geändert ist nur der sichtbare Name. Technisch bleibt `loopjam`: Ordner, Webadresse, Paketname `de.jonizibl.loopjam`, `localStorage`-Schlüssel, Datenbanken, Dateinamen `LoopJam.apk`/`LoopJam.aab`, Secrets. NICHT umbenennen, sonst gehen gespeicherte Songs und Updates verloren.
 - App Store Connect: App-ID 6851357599, Bundle-ID `de.jonizibl.loopjam`, kostenlos, 174 Länder (ohne Festlandchina, dort verlangt Apple Zusatznachweise), nicht für Mac. Support-Seite: `loopjam/hilfe.html`.
+- FRIST: Ab April 2027 nimmt Apple nur noch Uploads an, die mit Xcode 27 (iOS 27 SDK) gebaut sind (Hinweis ITMS-90725 bei Build 4, gebaut mit iOS 26.5 SDK). Bis dahin im Ablauf `loopjam-ios.yml` auf einen Mac mit Xcode 27 umstellen.
 - Hochladen zu App Store Connect passiert nur, wenn die Secrets `ASC_KEY_ID`, `ASC_ISSUER_ID` und `ASC_KEY_P8` hinterlegt sind.
 - `audSess()` in `index.html`: Ton auch bei eingeschaltetem Stummschalter, mit Mikro auf Aufnahme und Wiedergabe.
 
