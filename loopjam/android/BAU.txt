@@ -1,1 +1,1 @@
-Letzter App-Bau: 2026-12-23 a. Der Bau startet nur, wenn sich in loopjam/android/ etwas aendert; bei reinen index.html-Aenderungen diese Zeile anpassen.
+Letzter App-Bau: 2026-12-23 b. Der Bau startet nur, wenn sich in loopjam/android/ etwas aendert; bei reinen index.html-Aenderungen diese Zeile anpassen.

@@ -214,3 +214,8 @@ Im globalen `pointermove`: Ohne SLIDE wird jeder Ton, über den der gehaltene Fi
 - `voxWake` (sobald der Ton läuft): Tonhöhe ans Tempo anpassen, abgebrochene Bearbeitung nachholen (`vRedo`).
 - REGEL: Neue Felder einer Stimm-Spur in `save()`, `saveJam`/`loadJam` und `snapTrk` eintragen.
 - Geprüft mit Testton statt Mikrofon: Neuöffnen (Ton identisch), Abspielen, anderes Tempo, Löschen/Rückgängig, Jam laden, NEU, zwei Runden.
+
+## 2026-12-23 b — Eigene Drum-Sounds gehören zum offenen Projekt
+- Fehler: Nach dem Laden eines Jams und Neuöffnen lagen wieder die Geräte-Sounds (`snd`, `persistDrums`) auf den Pads statt der des Jams.
+- `save()` merkt jetzt `dr` (Nummer je Pad) und `dn` (Namen), der Ton liegt wie bei den Stimmen in `loopjam-auto`. `drRestore` setzt ihn beim Start ein und geht vor; die Geräte-Sounds kommen nur, wenn das Projekt noch kein `dr` hat, und nach NEU (vorher waren die Pads nach NEU bis zum Neuöffnen leer).
+- Jams speichern auch die Dateinamen (`dn`). Eigene Sounds werden im Jam weiterhin in Mono abgelegt.
