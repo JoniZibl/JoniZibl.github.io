@@ -40,7 +40,7 @@ jobs:
           cd build
           npm init -y >/dev/null
           npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
-          npx cap init LoopJam de.jonizibl.loopjam --web-dir www
+          npx cap init Loopaloo de.jonizibl.loopjam --web-dir www
           npx cap add android
           cp -r ../loopjam/android/res/. android/app/src/main/res/
           cp -r ../loopjam/android/java/. android/app/src/main/java/
@@ -77,9 +77,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view loopjam-latest >/dev/null 2>&1 || gh release create loopjam-latest --title "LoopJam für Android" --notes "Immer die neueste LoopJam-APK. Herunterladen, öffnen, installieren."
+          gh release view loopjam-latest >/dev/null 2>&1 || gh release create loopjam-latest --title "Loopaloo für Android" --notes "Immer die neueste Loopaloo-APK. Herunterladen, öffnen, installieren."
           gh release upload loopjam-latest LoopJam.apk --clobber
-          gh release edit loopjam-latest --notes "Immer die neueste LoopJam-APK (Build ${{ github.run_number }}). Herunterladen, öffnen, installieren."
+          gh release edit loopjam-latest --notes "Immer die neueste Loopaloo-APK (Build ${{ github.run_number }}). Herunterladen, öffnen, installieren."
 
       - name: Play-Store-Version bauen (AAB, nur wenn der Schlüssel als Secret hinterlegt ist)
         env:
@@ -105,7 +105,7 @@ jobs:
           # Unterschrift prüfen, bevor die Datei bereitgestellt wird
           jarsigner -verify ../../LoopJam.aab | grep -q "jar verified"
           cd ../..
-          gh release view loopjam-store >/dev/null 2>&1 || gh release create loopjam-store --title "LoopJam für den Play Store" --notes "-"
+          gh release view loopjam-store >/dev/null 2>&1 || gh release create loopjam-store --title "Loopaloo für den Play Store" --notes "-"
           gh release upload loopjam-store LoopJam.aab --clobber
           gh release edit loopjam-store --notes "Play-Store-Datei (AAB), Build ${{ github.run_number }}, Version 1.${{ github.run_number }}. In der Play Console hochladen."
           rm -f $RUNNER_TEMP/upload.jks

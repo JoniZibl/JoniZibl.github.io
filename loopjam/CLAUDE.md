@@ -1,6 +1,6 @@
-# LoopJam – Übergabe für Claude Code
+# Loopaloo (früher LoopJam) – Übergabe für Claude Code
 
-LoopJam ist Jonnys Looper-Musik-App: eine Website für Handys im Querformat, die später eine Handy-App (APK) werden soll.
+Loopaloo ist Jonnys Looper-Musik-App: eine Website für Handys im Querformat, die später eine Handy-App (APK) werden soll.
 Live: https://jonizibl.github.io/loopjam/ (GitHub Pages, Branch `main`, dieser Ordner).
 
 ## Arbeitsweise (bitte einhalten)
@@ -227,6 +227,11 @@ Im globalen `pointermove`: Ohne SLIDE wird jeder Ton, über den der gehaltene Fi
 - 2026-12-23 d: Kopfzeile passt sich mit `fitTop()` dem freien Platz an (Klassen `k1`, `k2`), weil @media die Notch-Ränder nicht kennt. Klang-Lader akzeptieren Status 0 (App-Hülle liefert Tondateien ohne HTTP-Status). Dateien ohne Endung liefert die App-Hülle als Startseite aus. Der Bau bricht vor dem Hochladen ab, wenn `ios/test.js` FEHLER meldet.
 - 2026-12-23 e: Spuren schalten mit mehreren Fingern gleichzeitig. Browser senden bei Mehrfach-Berührung kein `click`, deshalb merkt sich `fingers`/`lastUp`, ob mehrere Finger lagen; dann schaltet `mkTrkEl` bei `pointerup`. Ein Finger läuft weiter über `click` (Doppeltipp = Noten). Leere Spuren starten bei mehreren Fingern keine Aufnahme.
 - 2026-12-23 f: RETRO NACHT ist die Standard-Farbwelt (eigene Wahl bleibt erhalten, frühe Farben setzt ein kleines Skript im Kopf). Fenster dunkeln über `--scr` ab (dunkle Farbwelten: schwarz), nicht über `--inkc`. Neues Icon in Retro-Nacht mit fließendem Pfeil: `android/icon.py` erzeugt `icon.svg`, daraus alle PNG-Größen, `store/play-icon-512.png` und `ios/splash.png`.
+- 2026-12-23 g: Die App heißt jetzt LOOPALOO (LoopJam war mehrfach vergeben, u. a. LoopJam.io im App Store). Geändert ist nur der sichtbare Name. Technisch bleibt `loopjam`: Ordner, Webadresse, Paketname `de.jonizibl.loopjam`, `localStorage`-Schlüssel, Datenbanken, Dateinamen `LoopJam.apk`/`LoopJam.aab`, Secrets. NICHT umbenennen, sonst gehen gespeicherte Songs und Updates verloren.
 - App Store Connect: App-ID 6851357599, Bundle-ID `de.jonizibl.loopjam`, kostenlos, 174 Länder (ohne Festlandchina, dort verlangt Apple Zusatznachweise), nicht für Mac. Support-Seite: `loopjam/hilfe.html`.
 - Hochladen zu App Store Connect passiert nur, wenn die Secrets `ASC_KEY_ID`, `ASC_ISSUER_ID` und `ASC_KEY_P8` hinterlegt sind.
 - `audSess()` in `index.html`: Ton auch bei eingeschaltetem Stummschalter, mit Mikro auf Aufnahme und Wiedergabe.
+
+## Store-Bilder und Video
+- Texte und Bilderliste in `store/TEXTE.md`. Aufnahmen entstehen mit Chrome ohne Fenster: Song über die App-Funktionen bauen (`writeChords`, `makeBeat`, `makeMelody`), Hinweise (`#toast`) und `#apkbtn` ausblenden, dann fotografieren. In Apple-Bildern darf nichts von Android stehen.
+- Das Vorschau-Video zeigt nur echte App-Bilder mit echtem App-Ton. Der Ton läuft in Echtzeit, die Bilder werden mit angehaltener Uhr einzeln aufgenommen und danach zusammengesetzt.

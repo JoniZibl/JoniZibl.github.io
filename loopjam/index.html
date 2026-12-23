@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#282828">
 <script>/* Standard ist RETRO NACHT: Grundfarben schon vor dem ersten Bild setzen, sonst blitzt es orange */try{if(!localStorage.getItem('loopjam.theme'))document.documentElement.style.cssText='--bg:#282828;--paper:#3C3836;--ink:#EBDBB2'}catch(e){}</script>
-<title>LoopJam Loopboard</title>
-<meta name="claude:search" content="LoopJam ist ein Loopboard für das Handy im Querformat. Man nimmt Stimme, Synths und Drums in acht Loop-Spuren auf, legt Effekte wie Autotune, Reverb und Echo auf die Stimme und stellt Tonart und BPM für alles gemeinsam ein. Bunte Oberfläche mit dicken Konturen und fetter Schrift, ähnlich einer Loopstation oder Groovebox.">
+<title>Loopaloo</title>
+<meta name="claude:search" content="Loopaloo ist ein Loopboard für das Handy im Querformat. Man nimmt Stimme, Synths und Drums in acht Loop-Spuren auf, legt Effekte wie Autotune, Reverb und Echo auf die Stimme und stellt Tonart und BPM für alles gemeinsam ein. Bunte Oberfläche mit dicken Konturen und fetter Schrift, ähnlich einer Loopstation oder Groovebox.">
 <style>/* Schriften liegen in der App (SIL Open Font License), kein Laden von Google */
 @font-face{font-family:'Archivo';font-style:normal;font-weight:600 800;font-display:swap;src:url(fonts/archivo-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
 @font-face{font-family:'Archivo';font-style:normal;font-weight:600 800;font-display:swap;src:url(fonts/archivo-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
@@ -85,7 +85,7 @@ select.btn{appearance:none;-webkit-appearance:none;font-size:17px;padding:8px 12
 .top.k2{gap:4px}.top.k2 #click .lg,.top.k2 #jams .lg{display:none}.top.k2 #click .sm,.top.k2 #jams .sm{display:inline;font-size:18px}body .top.k2 #undo,body .top.k2 #redo{width:34px}
 </style>
 <header class="top">
-  <div class="logo">LOOPJAM</div>
+  <div class="logo">LOOPALOO</div>
   <button class="btn" id="play" aria-label="Start"></button>
   <div class="grp box" id="bpmgrp"><span class="lab">BPM</span><button class="btn sq" id="bpmDn" aria-label="Langsamer">−</button><button id="bpmv" aria-label="Tempo. Antippen im Takt stellt das Tempo, hoch- oder runterwischen stellt den Swing">100</button><button class="btn sq" id="bpmUp" aria-label="Schneller">+</button><span id="swv">SWING ↕︎</span></div>
   <div class="grp box"><span class="lab">Tonart</span><select class="btn" id="root" aria-label="Grundton"></select><select class="btn" id="scale" aria-label="Tongeschlecht"><option value="dur">DUR</option><option value="moll">MOLL</option></select></div>
@@ -613,7 +613,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei, automatisch gemastert (STREAMING = Lautheit wie bei Spotify und YouTube, LAUT = so laut wie fertige Pop-Songs). Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><a class="btn" id="privBtn" href="https://jonizibl.github.io/loopjam/datenschutz.html" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">DATENSCHUTZ</a><p class="hint" style="margin:0;opacity:.75">Version 2026-12-23 f · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><a class="btn" id="privBtn" href="https://jonizibl.github.io/loopjam/datenschutz.html" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">DATENSCHUTZ</a><p class="hint" style="margin:0;opacity:.75">Version 2026-12-23 g · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -1053,7 +1053,7 @@ async function setAec(on){
   try{const ns=await getMic(on),old=stream;stream=ns;const src=ctx.createMediaStreamSource(ns);try{micSrc.disconnect()}catch(e){}micSrc=src;src.connect(micHp);old.getTracks().forEach(t=>t.stop());return true}
   catch(e){toast('Das Mikrofon ließ sich nicht neu starten.');return false}
 }
-const MICAPP='Mikrofon nicht verfügbar. Erlaube LoopJam den Zugriff in den Einstellungen deines Handys.';
+const MICAPP='Mikrofon nicht verfügbar. Erlaube Loopaloo den Zugriff in den Einstellungen deines Handys.';
 async function enableMic(){
   ensureAudio();micUserOff=false;if(micOn)return true;
   audSess(true);
@@ -1574,7 +1574,7 @@ function undo(){
    Die rohe Aufnahme (t.raw) bleibt immer erhalten. t.buf ist die bearbeitete Fassung und wird bei jeder Stil-Änderung neu aus t.raw gerechnet.
    Die Rechnung läuft in einem Worker, damit die Musik und die Bedienung nicht stocken. Hall und Echo kommen nicht in die Datei,
    sondern über die Spur (t.fx.rev/echo), damit sie im Mix bleiben und verstellbar sind. */
-const VOXW=`/* LoopJam Stimm-Studio: bearbeitet eine rohe Gesangsaufnahme wie im Tonstudio.
+const VOXW=`/* Loopaloo Stimm-Studio: bearbeitet eine rohe Gesangsaufnahme wie im Tonstudio.
    Läuft als Web Worker (blockiert die Bedienung nicht). Nichts wird herausgerechnet oder weggeschnitten:
    Die Aufnahme bleibt vollständig, sie wird nur geformt (Tonhöhe, Lautstärke, Klang, Dichte).
    Reihenfolge wie in einer Chart-Produktion:
@@ -2237,7 +2237,7 @@ $('#audioMode').onclick=()=>{S.aud=({fast:'stable',stable:'safe',safe:'fast'})[a
 
 /* ---------- Export: Lied als WAV, Spuren einzeln als WAV im ZIP, Noten als MIDI ---------- */
 const expActive=()=>tracks.filter(t=>t.state==='play'&&(t.buf||t.ev.length)),expCycle=a=>Math.max(...a.map(t=>t.bars*4));
-const expName=()=>(($('#jamname').value||'').trim()||'LoopJam '+new Date().toLocaleDateString('de-DE')).replace(/[^\p{L}\p{N} ._-]+/gu,'').trim()||'LoopJam';
+const expName=()=>(($('#jamname').value||'').trim()||'Loopaloo '+new Date().toLocaleDateString('de-DE')).replace(/[^\p{L}\p{N} ._-]+/gu,'').trim()||'Loopaloo';
 const trkName=(t,i)=>('Spur '+(i+1)+' '+(t.kind==='voice'?'Stimme':t.kind==='drums'?'Drums '+(KITS[t.kit]||''):(t.synth&&t.synth.name)||'Synth')).replace(/[^\p{L}\p{N} ._-]+/gu,'').trim();
 function wavBytes(L,R,sr){let pk=0;for(let i=0;i<L.length;i++){const a=Math.max(Math.abs(L[i]),Math.abs(R[i]));if(a>pk)pk=a}const g=pk>.99?.99/pk:1;
   const n=L.length,b=new ArrayBuffer(44+n*4),v=new DataView(b),s=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
@@ -2253,7 +2253,7 @@ function zipBytes(files){ // einfaches ZIP ohne Kompression
     cen.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+f.data.length});
   const cs=cen.reduce((n,x)=>n+x.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
   return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/zip'})}
-// MIDI: Typ 1, eine Spur pro LoopJam-Spur, Drums auf Kanal 10 mit General-MIDI-Belegung
+// MIDI: Typ 1, eine Spur pro Loopaloo-Spur, Drums auf Kanal 10 mit General-MIDI-Belegung
 const GM_DR=[36,38,42,46,39,50,47,43],GM_PG={PIANO:0,'E-PIANO':4,GITARRE:24,GEIGE:40,CELLO:42,STREICHER:48,'FLÖTE':73,HORN:60,TROMPETE:56,SAXOPHON:65,HARFE:46,ORGEL:16,EPISCH:48,BLECH:61,CHOR:52,'EPIC PAD':89,'WARM PAD':89,'DARK PAD':95,SUPERSAW:81,LEAD:81,PLUCK:45,ACID:38,GLOCKE:14,'SYNTH-BASS':38,'E-BASS':33,'SUB-BASS':38,'PIANO-BASS':0,'CELLO-BASS':42,REESE:39,'ACID-BASS':38};
 function midiBytes(rep){
   const act=expActive().filter(t=>t.kind!=='voice'),cyc=expCycle(act),total=cyc*rep,PPQ=480,trks=[];
@@ -4226,7 +4226,7 @@ const tFull=()=>tracks.findIndex(t=>t.state==='play'&&t.kind!=='voice'),tTrk=()=
 /* Probe-Tippen aufräumen: Spur wieder an, aus Versehen geöffnete Noten wieder zu */
 const tTidy=()=>{if(!$('#roll').hidden)$('#prDone').click();const t=tracks[tFull()];if(t&&t.muted){t.muted=false;if(ctx)setGain(t);renderTracks()}lastTap=null};
 const TOUR=[
-  {h:'Willkommen bei LoopJam!',p:'Ein Loop ist ein kurzes Stück Musik, das im Kreis läuft. Mehrere Loops übereinander ergeben ein Lied. Wir bauen jetzt zusammen dein erstes.',b:'LOS GEHT’S'},
+  {h:'Willkommen bei Loopaloo!',p:'Ein Loop ist ein kurzes Stück Musik, das im Kreis läuft. Mehrere Loops übereinander ergeben ein Lied. Wir bauen jetzt zusammen dein erstes.',b:'LOS GEHT’S'},
   {h:'Zuerst Akkorde',p:'Tippe links auf AKKORDE.',t:()=>tTab('chord'),ok:()=>curView==='chord',skip:()=>tFull()>=0,go:()=>tTab('chord').click()},
   {h:'Auf eine Spur legen',p:'Tippe hier. Die Akkorde kommen auf eine Spur und laufen dort im Kreis.',t:()=>$('#chput'),ok:()=>tFull()>=0,skip:()=>tFull()>=0,go:()=>$('#chput').click()},
   {h:'Das ist deine Spur',p:'Einmal tippen macht sie stumm, nochmal tippen wieder an. Probier es.',t:tTrk,in(m){m.x=tracks[tFull()].muted;if(!T.playing)play()},ok:m=>!$('#roll').hidden||tracks[tFull()]&&tracks[tFull()].muted!==m.x,wait:1600,out:tTidy},

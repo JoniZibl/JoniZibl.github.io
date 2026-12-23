@@ -59,7 +59,7 @@ public class SaveFilePlugin extends Plugin {
         Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType(call.getString("type", "application/octet-stream"));
-        intent.putExtra(Intent.EXTRA_TITLE, call.getString("name", "LoopJam"));
+        intent.putExtra(Intent.EXTRA_TITLE, call.getString("name", "Loopaloo"));
         try {
             startActivityForResult(call, intent, "saved");
         } catch (ActivityNotFoundException e) {
