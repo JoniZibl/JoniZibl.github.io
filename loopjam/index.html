@@ -612,7 +612,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei, automatisch gemastert (STREAMING = Lautheit wie bei Spotify und YouTube, LAUT = so laut wie fertige Pop-Songs). Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><a class="btn" id="privBtn" href="https://jonizibl.github.io/loopjam/datenschutz.html" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">DATENSCHUTZ</a><p class="hint" style="margin:0;opacity:.75">Version 2026-12-23 d · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><a class="btn" id="privBtn" href="https://jonizibl.github.io/loopjam/datenschutz.html" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">DATENSCHUTZ</a><p class="hint" style="margin:0;opacity:.75">Version 2026-12-23 e · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
   </div>
 </div>
@@ -1958,21 +1958,26 @@ function rndSynth(){const r=(a,b)=>a+Math.random()*(b-a),pk=a=>a[Math.floor(Math
 NOTES.forEach((n,i)=>{const o=el('option');o.value=i;o.textContent=n;$('#root').append(o)});
 [1,2,4,8].forEach(n=>{const b=el('button','btn sq',n);b.dataset.b=n;b.title=n+' Takte pro Loop';b.onclick=()=>{S.bars=n;renderTop();renderPlay();save()};$('#bars').append(b)});
 [1,2,3,4].forEach(n=>{const b=el('button','btn sq',n);b.dataset.p=n;b.title=n+' Runden';b.onclick=()=>{S.passes=n;renderTop();save()};$('#passes').append(b)});
+// Browser schicken bei mehreren Fingern kein click. fingers merkt sich, welche Finger gleichzeitig lagen; dann schaltet die Spur schon beim Loslassen.
+const fingers=new Map();let lastUp=null;
+addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;if(e.isPrimary)fingers.clear();fingers.set(e.pointerId,{multi:false});if(fingers.size>1)fingers.forEach(f=>f.multi=true)},true);
+['pointerup','pointercancel'].forEach(ev=>addEventListener(ev,e=>{lastUp=fingers.get(e.pointerId)||null;fingers.delete(e.pointerId)},true));
 let trkEls=[];
 function mkTrkEl(i){const b=el('button','trk','<span class="n">'+(i+1)+'</span><span class="big"></span><span class="k"></span><span class="s"></span><i class="bar"></i><i class="hold"></i><i class="vol"><i></i></i><span class="volv"></span>');$('#grid').append(b);
   b._bar=b.querySelector('.bar');b._big=b.querySelector('.big');b._s=b.querySelector('.s');b._w=-1;b._t='';
   // kurz tippen = aufnehmen / stumm · hoch oder runter wischen = Lautstärke · 1,5 Sekunden halten = löschen
-  const hold=b.querySelector('.hold'),volv=b.querySelector('.volv');let held=false,drag=false,down=false,t1,t2,y0=0,v0=0;
+  const hold=b.querySelector('.hold'),volv=b.querySelector('.volv');let held=false,drag=false,down=false,t1,t2,x0=0,y0=0,v0=0,pid=null,tUp=-1e4,tDn=0;
   const cancel=()=>{clearTimeout(t1);clearTimeout(t2);hold.style.transition='none';hold.style.width='0'};
-  b.addEventListener('pointerdown',e=>{held=false;drag=false;cancel();if(tracks[i].state==='empty')return;down=true;y0=e.clientY;v0=tracks[i].vol;try{b.setPointerCapture(e.pointerId)}catch(x){}
+  b.addEventListener('pointerdown',e=>{if(down&&e.pointerId!==pid)return;held=false;drag=false;cancel();if(tracks[i].state==='empty')return;down=true;tDn=performance.now();pid=e.pointerId;x0=e.clientX;y0=e.clientY;v0=tracks[i].vol;try{b.setPointerCapture(e.pointerId)}catch(x){}
     t1=setTimeout(()=>{held=true;hold.style.transition='width 1.2s linear';hold.style.width='100%'},300);
     t2=setTimeout(()=>{down=false;cancel();pushUndo(i,'Löschen');wipe(i);S.sel=i;renderTracks();save();toast('Spur '+(i+1)+' gelöscht.')},1500)});
-  b.addEventListener('pointermove',e=>{if(!down)return;const dy=e.clientY-y0;if(!drag&&Math.abs(dy)<10)return;drag=true;held=true;cancel();const t=tracks[i];
+  b.addEventListener('pointermove',e=>{if(!down||e.pointerId!==pid)return;const dy=e.clientY-y0;if(!drag&&Math.abs(dy)<10)return;drag=true;held=true;cancel();const t=tracks[i];
     t.vol=Math.max(0,Math.min(1,v0-dy/110));if(ctx)setGain(t);b.querySelector('.vol i').style.height=t.vol*100+'%';volv.textContent=Math.round(t.vol*100);volv.style.display='grid';if(i===S.sel)$('#vol').value=t.vol});
-  const up=()=>{if(drag){volv.style.display='none';save()}down=false;cancel()};
+  const up=e=>{if(!down||e.pointerId!==pid)return;if(drag){volv.style.display='none';save()}down=false;cancel();
+    if(e.type==='pointerup'&&lastUp&&lastUp.multi&&!drag&&performance.now()-tDn<650&&Math.abs(e.clientX-x0)<24){tUp=performance.now();held=false;lastTap=null;tapTrack(i)}};
   ['pointerup','pointercancel'].forEach(ev=>b.addEventListener(ev,up));
   b.addEventListener('contextmenu',e=>e.preventDefault());
-  b.onclick=()=>{if(held){held=false;return}const now=performance.now();
+  b.onclick=()=>{if(held){held=false;return}const now=performance.now();if(now-tUp<600){tUp=-1e4;return}
     if(lastTap&&lastTap.i===i&&now-lastTap.t<420){const lt=lastTap;lastTap=null;undoTap(lt);openRoll(i);return}
     lastTap={i,t:now,state:tracks[i].state,muted:tracks[i].muted,playing:T.playing};tapTrack(i)};return b}
 let lastTap=null,armCancel=-1;
@@ -4134,7 +4139,7 @@ const HELP={
 /* [Selektor, Titel, Text] – der erste Treffer zählt, darum Genaues zuerst */
 const WHAT=[
   ['.trk.empty','LEERE SPUR','Tippen: aufnehmen. 2× tippen: Noten selbst eintragen.'],
-  ['.trk','DEINE SPUR','Tippen: stumm oder an. 2× tippen: Noten öffnen. Hoch oder runter wischen: Lautstärke. Lange halten: löschen.'],
+  ['.trk','DEINE SPUR','Tippen: stumm oder an, auch mehrere Spuren mit mehreren Fingern. 2× tippen: Noten öffnen. Hoch oder runter wischen: Lautstärke. Lange halten: löschen.'],
   ['#addtrk','WEITERE SPUR','Fügt ein leeres Feld dazu, bis zu 12.'],
   ['#play','START','Startet und stoppt die Musik.'],
   ['#bpmgrp','TEMPO UND SWING','Minus und Plus ändern das Tempo, oder du tippst im Takt auf die Zahl. Hoch oder runter wischen: Swing.'],

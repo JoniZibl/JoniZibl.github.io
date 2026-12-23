@@ -1,1 +1,2 @@
 Letzter App-Bau: 2026-12-23 b. Der Bau startet nur, wenn sich in loopjam/android/ etwas aendert; bei reinen index.html-Aenderungen diese Zeile anpassen.
+2026-12-23 e: mehrere Spuren mit mehreren Fingern schalten
