@@ -38,7 +38,7 @@ jobs:
           cd build
           npm init -y >/dev/null
           npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/ios@7
-          npx cap init LoopJam de.jonizibl.loopjam --web-dir www
+          npx cap init Loopaloo de.jonizibl.loopjam --web-dir www
           node -e "const f='capacitor.config.json',fs=require('fs'),c=JSON.parse(fs.readFileSync(f));c.backgroundColor='#282828';c.ios={scrollEnabled:false,contentInset:'never'};fs.writeFileSync(f,JSON.stringify(c,null,2))"
           npx cap add ios
 
@@ -51,7 +51,7 @@ jobs:
           sed -i '' 's|customClass="CAPBridgeViewController" customModule="Capacitor"|customClass="LoopViewController" customModule="App" customModuleProvider="target"|' $SB
           grep -q LoopViewController $SB
           P=App/Info.plist; B=/usr/libexec/PlistBuddy
-          $B -c "Add :NSMicrophoneUsageDescription string 'LoopJam braucht das Mikrofon, damit du deine Stimme und Instrumente als Loop aufnehmen kannst. Die Aufnahmen bleiben auf deinem Gerät.'" $P
+          $B -c "Add :NSMicrophoneUsageDescription string 'Loopaloo braucht das Mikrofon, damit du deine Stimme und Instrumente als Loop aufnehmen kannst. Die Aufnahmen bleiben auf deinem Gerät.'" $P
           $B -c "Add :ITSAppUsesNonExemptEncryption bool false" $P
           $B -c "Set :CFBundleDevelopmentRegion de" $P
           $B -c "Delete :UISupportedInterfaceOrientations" $P

@@ -54,7 +54,7 @@ class SaveFilePlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelegate {
     }
 
     @objc func save(_ call: CAPPluginCall) {
-        let name = (call.getString("name") ?? "LoopJam").replacingOccurrences(of: "/", with: "-")
+        let name = (call.getString("name") ?? "Loopaloo").replacingOccurrences(of: "/", with: "-")
         let file = dir.appendingPathComponent(name)
         DispatchQueue.main.async {
             guard self.openCall == nil, let host = self.bridge?.viewController else {
