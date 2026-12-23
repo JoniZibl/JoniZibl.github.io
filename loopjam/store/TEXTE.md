@@ -47,6 +47,7 @@ Große Tasten, Querformat, wischen statt suchen. LoopJam läuft ohne Konto und o
 ## Bilder in `store/`
 - `screenshots/` = fertige Store-Bilder mit Überschrift (Schrift Fredoka, SIL OFL); `roh/` = reine Bildschirmfotos
 - `screenshots/play-*.png` – Google Play, 1920×1080
+- `screenshots/ios63-*.png` – iPhone 6,3 Zoll, 2622×1206 (Pflichtformat im App Store, aus ios69 umgerechnet)
 - `screenshots/ios69-*.png` – iPhone 6,9 Zoll, 2868×1320
 - `screenshots/ios65-*.png` – iPhone 6,5 Zoll, 2778×1284
 - `play-titelbild-1024x500.png` – Google-Play-Titelbild
