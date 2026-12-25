@@ -861,14 +861,21 @@ const drumBuf=new Array(8).fill(null), drumName=new Array(8).fill('');
 /* ---------- Stimm-Spuren beim Schließen behalten (2026-12-23 a) ----------
    localStorage fasst keine Aufnahmen. save() merkt sich dort nur die Einstellungen und eine Nummer (aid) je Aufnahme,
    der Ton selbst liegt in der eigenen Datenbank 'loopjam-auto'. Beim Start setzt voxRestore() ihn wieder ein. */
-const voxIds=new WeakMap();let voxSig=null,voxQ=Promise.resolve(),voxDbp=null,voxWarned=false;
+/* Datenbank-Zugriff, der sich selbst erneuert (2026-12-25): Handys kappen die Verbindung, wenn die App im Hintergrund liegt.
+   Die gemerkte Verbindung ist dann tot und jeder Zugriff schlägt fehl. Darum: bei Fehler neu öffnen und genau einmal wiederholen. */
+function dbKeep(name,ver,up){let p=null;
+  const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open(name,ver);r.onupgradeneeded=()=>up(r.result);r.onerror=()=>rej(r.error);
+    r.onsuccess=()=>{const d=r.result,weg=()=>{p=null};d.onclose=weg;d.onversionchange=()=>{d.close();weg()};res(d)}}).catch(e=>{p=null;throw e}));
+  const one=(st,mode,fn)=>{const mine=open();return mine.then(d=>new Promise((res,rej)=>{const t=d.transaction(st,mode),q=fn(t.objectStore(st));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error||(q&&q.error)||new Error('abgebrochen'))})).catch(e=>{if(mine===p){p=null;mine.then(d=>d.close()).catch(()=>{})}throw e})};
+  return (st,mode,fn)=>one(st,mode,fn).catch(async e=>{if(e&&(e.name==='QuotaExceededError'||e.name==='DataCloneError'))throw e;
+    await new Promise(r=>setTimeout(r,150));return one(st,mode,fn)})}
+const voxIds=new WeakMap();let voxSig=null,voxQ=Promise.resolve(),voxWarned=false;
 const voxLive=t=>t.kind==='voice'&&(t.state==='play'||t.state==='rec')&&!!(t.buf||t.aid);
 function bufAid(b){let id=voxIds.get(b);if(!id){id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);voxIds.set(b,id)}return id}
 const voxAid=t=>t.buf?bufAid(t.buf):t.aid;
 let drPend=null; // eigene Drum-Sounds des Projekts: beim Start gemerkte Nummern je Pad, bis der Ton da ist
 const drIds=()=>drumBuf.map((b,i)=>b?bufAid(b):drPend?drPend[i]:0);
-function voxDb(){return voxDbp||(voxDbp=new Promise((res,rej)=>{const r=indexedDB.open('loopjam-auto',1);r.onupgradeneeded=()=>r.result.createObjectStore('v',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}).catch(e=>{voxDbp=null;throw e}))}
-const voxTx=(mode,fn)=>voxDb().then(d=>new Promise((res,rej)=>{const x=d.transaction('v',mode),q=fn(x.objectStore('v'));x.oncomplete=()=>res(q&&q.result);x.onerror=x.onabort=()=>rej(x.error)}));
+const voxDbx=dbKeep('loopjam-auto',1,d=>d.createObjectStore('v',{keyPath:'id'})),voxTx=(mode,fn)=>voxDbx('v',mode,fn);
 function voxKeep(){
   const L=tracks.filter(voxLive).map(t=>({id:voxAid(t),b:t.buf,raw:t.raw||null,rawSr:t.rawSr||0})).concat(drumBuf.filter(Boolean).map(b=>({id:bufAid(b),b,drum:1}))),sig=L.map(x=>x.id).join();if(sig===voxSig)return;voxSig=sig;
   voxQ=voxQ.then(async()=>{const have=new Set(await voxTx('readonly',s=>s.getAllKeys()));
@@ -2145,10 +2152,9 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const kn
   if(!kbOn){kbOn=true;try{localStorage.setItem('loopjam.kb','1')}catch(x){}ch2=true}if(ch2)kbLater()},true);kbLater();
 
 /* ---------- Jams speichern und laden (im Browser-Speicher dieses Geräts) ---------- */
-let dbp;
-function jdb(){return dbp||(dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('loopjam',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('jams'))d.createObjectStore('jams',{keyPath:'id'});if(!d.objectStoreNames.contains('snd'))d.createObjectStore('snd',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))}
-const jtx=(mode,fn)=>jdb().then(d=>new Promise((res,rej)=>{const t=d.transaction('jams',mode),rq=fn(t.objectStore('jams'));t.oncomplete=()=>res(rq.result);t.onerror=t.onabort=()=>rej(t.error)}));
-const NOSTORE='Speichern geht in dieser Ansicht nicht. Öffne die HTML-Datei direkt im Browser.';
+const jamDb=dbKeep('loopjam',2,d=>{if(!d.objectStoreNames.contains('jams'))d.createObjectStore('jams',{keyPath:'id'});if(!d.objectStoreNames.contains('snd'))d.createObjectStore('snd',{keyPath:'id'})});
+const jtx=(mode,fn)=>jamDb('jams',mode,fn);
+const noStore=e=>{console.error(e);return e&&e.name==='QuotaExceededError'?'Der Speicher auf diesem Gerät ist voll. Lösch alte Jams oder schaff Platz und versuch es noch einmal.':'Der Speicher antwortet gerade nicht'+(e&&e.name?' ('+e.name+')':'')+'. Schließ die App ganz, öffne sie wieder und versuch es noch einmal.'};
 async function saveJam(){
   const done=tracks.filter(t=>t.state==='play');if(!done.length){toast('Es gibt noch keinen fertigen Loop zum Speichern.');return}
   const id=Date.now(),name=$('#jamname').value.trim()||'Jam vom '+new Date(id).toLocaleDateString('de-DE');
@@ -2156,16 +2162,18 @@ async function saveJam(){
     tr:tracks.map(t=>t.state!=='play'?null:{kind:t.kind,bars:t.bars,vol:t.vol,muted:t.muted,pm:t.pm,fx:t.fx,follow:t.follow,recBpm:t.recBpm,recRoot:t.recRoot,synth:t.synth,kit:t.kit,
       ev:t.ev.map(e=>({t:e.t,dur:e.dur,d:e.d,o:e.o,pad:e.pad,v:e.v,sd:e.sd,so:e.so,gl:e.gl})),audio:t.buf?t.buf.getChannelData(0).slice():null,sr:t.buf?t.buf.sampleRate:0,raw:t.raw?t.raw.slice():null,rawSr:t.rawSr||0,vox:t.vox||null,voxFx:!!t.voxFx}),
     drums:drumBuf.map(b=>b?{a:b.getChannelData(0).slice(),sr:b.sampleRate}:null),dn:drumName.slice()};
-  try{await jtx('readwrite',s=>s.put(snap))}catch(e){toast(NOSTORE,6000);return}
+  try{await jtx('readwrite',s=>s.put(snap))}catch(e){toast(noStore(e),8000);return}
   $('#jamname').value='';toast('Gespeichert: '+name);listJams();
 }
 async function listJams(){
-  const L=$('#jamlist');let all;try{all=await jtx('readonly',s=>s.getAll())}catch(e){L.innerHTML='';L.append(el('p','hint',NOSTORE));return}
+  const L=$('#jamlist');let all;
+  // nur die Angaben für die Liste merken, nicht den Ton aller Jams auf einmal
+  try{await jtx('readonly',s=>{all=[];const q=s.openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return;const {id,name,n,bpm,root,scale}=c.value;all.push({id,name,n,bpm,root,scale});c.continue()};return q})}catch(e){L.innerHTML='';L.append(el('p','hint',noStore(e)));return}
   L.innerHTML='';if(!all.length){L.append(el('p','hint','Noch nichts gespeichert. Gib oben einen Namen ein und tippe auf JETZT SPEICHERN.'));return}
   all.sort((a,b)=>b.id-a.id).forEach(j=>{const r=el('div','jam'),nm=el('b'),inf=el('span'),ld=el('button','btn big-btn','LADEN'),dl=el('button','btn big-btn','LÖSCHEN');
     nm.textContent=j.name;inf.textContent=j.n+(j.n>1?' Loops':' Loop')+' · '+j.bpm+' BPM · '+NOTES[j.root]+(j.scale==='dur'?'-Dur':'-Moll');
     const sp=el('span','sp');r.append(nm,inf,sp,ld,dl);L.append(r);
-    ld.onclick=()=>loadJam(j);
+    ld.onclick=async()=>{let v;try{v=await jtx('readonly',s=>s.get(j.id))}catch(e){toast(noStore(e),8000);return}if(v)loadJam(v)};
     dl.onclick=async()=>{if(dl.textContent!=='WIRKLICH?'){dl.textContent='WIRKLICH?';setTimeout(()=>dl.textContent='LÖSCHEN',2500);return}try{await jtx('readwrite',s=>s.delete(j.id))}catch(e){}listJams()}});
 }
 async function loadJam(j){
@@ -3646,7 +3654,7 @@ function fxStopAll(){const n=ctx?ctx.currentTime:0;fxLive.forEach(s=>{try{s.stop
 {const st=stop;stop=function(){const r=st.apply(this,arguments);fxStopAll();return r}}
 {const pl=play;play=function(){fxPrep();return pl.apply(this,arguments)}}
 // Eigene Sounds (Effekte und Drums) dauerhaft auf dem Gerät speichern
-const stx=(mode,fn)=>jdb().then(d=>new Promise((res,rej)=>{const t=d.transaction('snd',mode),rq=fn(t.objectStore('snd'));t.oncomplete=()=>res(rq&&rq.result);t.onerror=t.onabort=()=>rej(t.error)}));
+const stx=(mode,fn)=>jamDb('snd',mode,fn);
 const bufPack=b=>{const ch=[];for(let c=0;c<b.numberOfChannels;c++)ch.push(b.getChannelData(c).slice());return {sr:b.sampleRate,ch}};
 const bufUnpack=p=>{const b=new AudioBuffer({numberOfChannels:p.ch.length,length:p.ch[0].length,sampleRate:p.sr});p.ch.forEach((a,c)=>b.copyToChannel(a,c));return b};
 function persistDrums(){for(let i=0;i<8;i++){const b=drumBuf[i],id='drum'+i;stx('readwrite',s=>b?s.put({id,typ:'drum',slot:i,name:drumName[i]||'',...bufPack(b)}):s.delete(id)).catch(()=>{})}save()}

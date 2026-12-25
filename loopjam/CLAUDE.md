@@ -233,6 +233,11 @@ Im globalen `pointermove`: Ohne SLIDE wird jeder Ton, über den der gehaltene Fi
 - Hochladen zu App Store Connect passiert nur, wenn die Secrets `ASC_KEY_ID`, `ASC_ISSUER_ID` und `ASC_KEY_P8` hinterlegt sind.
 - `audSess()` in `index.html`: Ton auch bei eingeschaltetem Stummschalter, mit Mikro auf Aufnahme und Wiedergabe.
 
+## 2026-12-25 a — Speichern ging nach einer Weile nicht mehr
+- Fehler (Jonny, Android): „Speichern geht in dieser Ansicht nicht“. Die gemerkte Datenbank-Verbindung wurde geschlossen (vermutlich vom Handy im Hintergrund), danach schlug jeder Zugriff fehl, bis die App neu startete.
+- `dbKeep()` öffnet die Verbindung bei einem Fehler neu und wiederholt den Zugriff genau einmal. Gilt für `jtx`, `stx` (Datenbank `loopjam`) und `voxTx` (`loopjam-auto`). REGEL: Datenbank nur darüber benutzen.
+- `noStore(e)` nennt den echten Grund (Speicher voll oder Fehlername). Die Jam-Liste lädt nur noch die Angaben, den Ton erst bei LADEN.
+
 ## Store-Bilder und Video
 - Texte und Bilderliste in `store/TEXTE.md`. Aufnahmen entstehen mit Chrome ohne Fenster: Song über die App-Funktionen bauen (`writeChords`, `makeBeat`, `makeMelody`), Hinweise (`#toast`) und `#apkbtn` ausblenden, dann fotografieren. In Apple-Bildern darf nichts von Android stehen.
 - Das Vorschau-Video zeigt nur echte App-Bilder mit echtem App-Ton. Der Ton läuft in Echtzeit, die Bilder werden mit angehaltener Uhr einzeln aufgenommen und danach zusammengesetzt.
