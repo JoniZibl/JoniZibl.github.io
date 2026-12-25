@@ -10,6 +10,8 @@ addEventListener('load',()=>setTimeout(async()=>{
   await t('instrumente',async()=>{const f=[];for(const k of Object.keys(SMAN)){needSet(k);await smpLoad[k];if(!SMP[k])f.push(k+' '+SMP.err)}return f.length?'FEHLER '+f.join(', '):'ok '+Object.keys(SMAN).length},90000);
   await t('drums',async()=>{const f=[];for(const k of ['80er','akustik','elektro','hiphop','lofi','techno','vintage']){needKit(k);await kbLoad[k];if(!KB[k])f.push(k)}return f.length?'FEHLER '+f.join(', '):'ok'},60000);
   await t('datenbank',()=>new Promise((ok,no)=>{const r=indexedDB.open('ljtest');r.onsuccess=()=>{r.result.close();ok('ok')};r.onerror=()=>no(r.error)}));
+  // Verbindung zur Datenbank kappen, danach muss Speichern trotzdem gehen (Fehler vom 2026-12-25)
+  await t('speichern',async()=>{let d0=null;const tx=IDBDatabase.prototype.transaction;IDBDatabase.prototype.transaction=function(...a){d0=this;return tx.apply(this,a)};const id='ljtest';await jtx('readwrite',s=>s.put({id,name:'a'}));d0.close();await jtx('readwrite',s=>s.put({id,name:'b'}));d0.close();const v=await jtx('readonly',s=>s.get(id));await jtx('readwrite',s=>s.delete(id));IDBDatabase.prototype.transaction=tx;return v&&v.name==='b'?'ok':'FEHLER '+JSON.stringify(v)});
   await t('mikro',async()=>(await enableMic())?'ok session='+(navigator.audioSession&&navigator.audioSession.type):'FEHLER');
   await t('plugin',async()=>{const P=Capacitor.Plugins.SaveFile;await P.begin({});await P.append({data:btoa('Hallo LoopJam')});return 'ok'});
   await t('kopfzeile',async()=>{const k=document.querySelector('.top');return (k.scrollWidth<=k.clientWidth+1?'ok ':'FEHLER ')+k.scrollWidth+'/'+k.clientWidth+' '+k.className});
