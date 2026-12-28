@@ -555,7 +555,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
   </div>
   <h3 class="fxbh">FERTIGE EFFEKTE</h3>
   <div class="fxpre" id="tfxpre"></div>
-  <details class="mehr" id="fxMehr"><summary class="btn" id="fxMehrS">MEHR EFFEKTE</summary>
+  <details class="mehr" id="fxMehr"><summary class="btn" id="fxMehrS"><b>ALLE EFFEKTE ZEIGEN</b><small>Pumpen · Gate · Equalizer · Retro-Sound</small></summary>
   <h3 class="fxbh">KLANG UND PUMPEN</h3>
   <div class="tsl fxbase">
         <label class="sl"><span class="lab">Mitten</span><input type="range" id="tfx-mid" min="-12" max="12" step="0.5" value="0"></label>
@@ -618,7 +618,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <div id="thList"></div>
       <p class="hint" style="margin:6px 0 0">Am PC kannst du mit der Tastatur spielen, auch mehrere Töne zugleich: A bis Ä sind die Töne, die Reihe darüber und darunter je nach Ansicht schwarze Tasten oder andere Oktaven. Pfeil hoch/runter wechselt die Oktave, die Leertaste startet und stoppt.<br>Die Farbwelt gilt für dieses Gerät und bleibt gespeichert. Die Paletten folgen freien Farbsystemen: Solarized, Rosé Pine, Catppuccin, Gruvbox, Everforest, Monokai, Kanagawa, Nord, Tokyo Night und Dracula.</p>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><a class="btn" id="privBtn" href="https://jonizibl.github.io/loopjam/datenschutz.html" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">DATENSCHUTZ</a><p class="hint" style="margin:0;opacity:.75">Version 2026-12-28 b · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><a class="btn" id="privBtn" href="https://jonizibl.github.io/loopjam/datenschutz.html" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">DATENSCHUTZ</a><p class="hint" style="margin:0;opacity:.75">Version 2026-12-28 c · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
     </details>
   </div>
@@ -660,10 +660,10 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 .strip:not(.mst){flex:0 0 122px}.ms .btn{font-size:11px!important;min-height:36px;padding:0!important;min-width:0}.strip .fxb{font-size:12px;min-height:34px}.pn{height:24px}.pn span{font-size:10px}.strip b small{font-size:11px;opacity:.85}.strip.mst{flex:0 0 172px}.strip.mst .btn{font-size:11px}
 .barmid>#sgFade{order:3}.barmid>.sp{order:4}.barmid>#sgInfo{order:5}
 #chmagic,#chrand{white-space:normal!important;font-size:11px;line-height:1.1;width:86px;padding:4px!important;min-height:40px}#src .kvb{min-height:36px}
-#fxp .fxbase .sl{display:flex!important;align-items:center;gap:8px}#fxp .fxbase .sl>.lab{flex:0 0 82px;min-width:0}#fxp .fxbase .sl>:not(.lab){flex:1;min-width:0}#redo:disabled,#sgUndo:disabled,#sgRedo:disabled,#undo:disabled{opacity:.35}#fxpT{white-space:nowrap}.strip.mst .btn{padding-left:2px!important;padding-right:2px!important}#fzBtn{font-size:10.5px!important}#fxMehr{padding-bottom:10px}#fxMehr>summary{margin-top:4px}#fxMehr[open]>*+*{margin-top:9px}
+#fxp .fxbase .sl{display:flex!important;align-items:center;gap:8px}#fxp .fxbase .sl>.lab{flex:0 0 82px;min-width:0}#fxp .fxbase .sl>:not(.lab){flex:1;min-width:0}#redo:disabled,#sgUndo:disabled,#sgRedo:disabled,#undo:disabled{opacity:.35}#fxpT{white-space:nowrap}.strip.mst .btn{padding-left:2px!important;padding-right:2px!important}#fzBtn{font-size:10.5px!important}#fxMehr{padding-bottom:10px}#fxp #fxMehr>summary{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 12px;width:100%;box-sizing:border-box;min-height:54px;margin-top:2px;padding:6px 12px;background:var(--pink);color:var(--paper);text-align:center}#fxp:not([hidden]){grid-auto-rows:max-content}#tfxpre{min-height:44px}#fxMehrS b{font-size:17px}#fxMehrS small{font-size:12px;opacity:1;margin:0}#fxp #fxMehr>summary::after{font-size:22px;line-height:1}#fxp #fxMehr[open]>summary{background:var(--paper);color:var(--ink);min-height:44px}#fxMehr[open]>summary small{display:none}#fxMehr[open]>*+*{margin-top:9px}
 @media (max-width:860px){#v-chord .chpg[data-pg=a]{flex-wrap:wrap}#v-chord .chpg[data-pg=a] #chpick{flex:1 0 100%}}
 @media (max-width:720px){#trkbar .btn{padding:8px 9px}#fxpT{font-size:15px}#fxp .fxphead .btn{font-size:12px;padding:8px 9px}.fxgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:620px){.trk.empty .k{font-size:9.5px!important;letter-spacing:-.04em}.trk .k{font-size:10.5px;letter-spacing:-.03em}#v-chord .chbar{flex-wrap:nowrap!important;gap:4px}#v-chord .chbar>.sp{min-width:0;flex-basis:0}#v-chord .chbar>.btn{flex:0 1 auto;min-width:0}#chmagic,#chrand{width:72px;font-size:10px}#v-chord #chput{font-size:10.5px;padding-left:5px!important;padding-right:5px!important}#v-chord #chseg .btn{font-size:9px!important;padding-left:3px!important;padding-right:3px!important}#fxpT{font-size:12px}#fxp .fxphead .row{gap:5px}#fxp .fxphead .btn{font-size:10.5px;padding:8px 6px}body .top #undo,body .top #redo{padding:0!important;display:grid;place-items:center}body .top #undo svg,body .top #redo svg{width:20px;height:20px}}
+@media (max-width:620px){#fxp #fxMehrS b{font-size:15px}#fxp #fxMehrS small{font-size:10px}.trk.empty .k{font-size:9.5px!important;letter-spacing:-.04em}.trk .k{font-size:10.5px;letter-spacing:-.03em}#v-chord .chbar{flex-wrap:nowrap!important;gap:4px}#v-chord .chbar>.sp{min-width:0;flex-basis:0}#v-chord .chbar>.btn{flex:0 1 auto;min-width:0}#chmagic,#chrand{width:72px;font-size:10px}#v-chord #chput{font-size:10.5px;padding-left:5px!important;padding-right:5px!important}#v-chord #chseg .btn{font-size:9px!important;padding-left:3px!important;padding-right:3px!important}#fxpT{font-size:12px}#fxp .fxphead .row{gap:5px}#fxp .fxphead .btn{font-size:10.5px;padding:8px 6px}body .top #undo,body .top #redo{padding:0!important;display:grid;place-items:center}body .top #undo svg,body .top #redo svg{width:20px;height:20px}}
 @media (max-height:340px){.trk{row-gap:0!important;padding-top:3px!important}.trk .bar{height:4px!important}}
 @media (max-width:860px){.songtop.pick #sgZo,.songtop.pick #sgZi,.songtop.pick .barmid .lab{display:none}}
 #sgOk{background:var(--pink);color:var(--paper)}
@@ -4184,7 +4184,7 @@ const HELP={
   fx:['EFFEKTE',[
     [GZ,'Regler schieben, am besten während die Musik läuft. Du hörst es sofort.'],
     ['HALL','Klingt wie in einem Raum.'],['ECHO','Wiederholt den Ton.'],
-    ['MEHR EFFEKTE','Klappt alles Weitere auf: Pumpen, Effekte im Takt, Equalizer und Retro-Klang.'],['PUMPEN','Die Spur duckt sich im Takt weg, wie in Club-Musik.'],
+    ['ALLE EFFEKTE ZEIGEN','Klappt alles Weitere auf: Pumpen, Effekte im Takt, Equalizer und Retro-Klang.'],['PUMPEN','Die Spur duckt sich im Takt weg, wie in Club-Musik.'],
     ['ZUFALL','Würfelt Effekte aus.'],['ALLES AUS','Zurück zum sauberen Klang.'],
     ['AUTOMATION','Ein Effekt verändert sich im Lauf des Songs.'],
     ['ZURÜCK','Oben links. Die Effekte bleiben an.']]],
@@ -4318,7 +4318,7 @@ const TOUR=[
   {h:'Effekte',p:'Tippe auf MIXER. Dort hat jede Spur ihre Regler.',t:()=>tTab('mix'),ok:()=>curView==='mix',go:()=>tTab('mix').click()},
   {h:'Effekte öffnen',p:'Tippe bei der ersten Spur auf EFFEKTE.',t:()=>$('#mix .fxb'),ok:()=>!$('#fxp').hidden,j:3},
   {h:'Klang verändern',p:'Schieb den Regler Hall nach rechts und hör zu. Jetzt klingt es wie in einem großen Raum.',t:()=>$('#tfx-rev').closest('.sl'),in(m){m.x=+$('#tfx-rev').value;$('#tfx-rev').scrollIntoView({block:'center'})},ok:m=>$('#fxp').hidden||Math.abs(+$('#tfx-rev').value-m.x)>.08,wait:1800},
-  {h:'Zurück',p:'Hier gibt es noch viel mehr Effekte, tippe dafür auf MEHR EFFEKTE. ZURÜCK oben links bringt dich wieder raus.',t:()=>$('#fxpDone'),free:'#fxp',ok:()=>$('#fxp').hidden,go:()=>$('#fxpDone').click()},
+  {h:'Zurück',p:'Hier gibt es noch viel mehr Effekte, tippe dafür auf ALLE EFFEKTE ZEIGEN. ZURÜCK oben links bringt dich wieder raus.',t:()=>$('#fxpDone'),free:'#fxp',ok:()=>$('#fxp').hidden,go:()=>$('#fxpDone').click()},
   {h:'Geschafft!',p:'Selbst aufnehmen: leeres Feld antippen. Spur löschen: antippen, dann LÖSCHEN. Vertan: Pfeil oben. Und das ? erklärt dir jederzeit alles.',t:()=>$('#helpBtn'),b:'FERTIG'}];
 let tourI=-1,tourM={},tourT=0,tourGo=0,tourDown=false,blk=false;
 {const d=el('div');d.id='tour';d.hidden=true;d.setAttribute('role','dialog');d.setAttribute('aria-label','Mitmach-Tour');d.innerHTML='<div class="hole"></div><div class="tcard"><h2></h2><p></p><div class="row"><span class="cnt"></span><span class="sp"></span><button class="btn" id="tEnd">BEENDEN</button><button class="btn" id="tNext"></button></div></div>';document.body.append(d);
@@ -4370,6 +4370,7 @@ function trkBar(i){const b=$('#trkbar'),t=tracks[i];if(tbI===i&&!b.hidden){trkBa
 {const rt=renderTracks;renderTracks=function(){rt.apply(this,arguments);$('.app').classList.toggle('wahl',curView==='chord');const t=tracks[tbI];if(tbI>=0&&(!t||t.state==='empty')){trkBarX();return}if(t){$('#tbMute').textContent=t.muted?'WIEDER AN':'STUMM';$('#tbMute').classList.toggle('on',t.muted)}}}
 $('#tbMute').onclick=()=>{const t=tracks[tbI];if(!t)return;ensureAudio();t.muted=!t.muted;setGain(t);renderTracks();save()};
 $('#tbNotes').onclick=()=>{const i=tbI;trkBarX();openRoll(i)};$('#tbFx').onclick=()=>{const i=tbI;trkBarX();openFxp(i)};
+{const d=$('#fxMehr'),t=$('#fxMehrS b');try{d.open=localStorage.getItem('lj-fxmehr')==='1'}catch(e){}const f=()=>{t.textContent=d.open?'WENIGER EFFEKTE':'ALLE EFFEKTE ZEIGEN'};f();d.addEventListener('toggle',()=>{f();try{localStorage.setItem('lj-fxmehr',d.open?'1':'0')}catch(e){}})}
 $('#tbDel').onclick=()=>{const i=tbI;trkBarX();pushUndo(i,'Löschen');wipe(i);S.sel=i;renderTracks();save();toast('Spur '+(i+1)+' gelöscht. Der Pfeil oben holt sie zurück.',4000)};
 addEventListener('pointerdown',e=>{if(tbI>=0&&!e.target.closest('#trkbar,.trk,#tour'))trkBarX()},true);addEventListener('resize',trkBarX);
 $('#tabs').addEventListener('click',()=>renderTracks());$('#sgGo').onclick=()=>tTab('chord').click();gBtns();

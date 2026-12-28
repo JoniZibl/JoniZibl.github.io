@@ -249,7 +249,7 @@ Im globalen `pointermove`: Ohne SLIDE wird jeder Ton, über den der gehaltene Fi
 - Spur antippen öffnet `#trkbar` (`trkBar(i)`: STUMM, NOTEN, EFFEKTE, LÖSCHEN), statt sofort stumm zu schalten. Weiter gültig: 2× tippen = Noten, halten = löschen, hoch/runter = Lautstärke, mehrere Finger zugleich = stumm (`tapTrack(i,true)`).
 - Leere Spur zeigt roten Punkt und AUFNEHMEN, in AKKORDE dagegen WÄHLEN (dort nimmt Tippen nicht auf). Leerer Song zeigt `#sgEmpty`.
 - Wörter: STUMM/SOLO, EINBLENDEN/AUSBLENDEN, ANDERS SPIELEN, NEUE AKKORDE, SPIELT: LOOPS/SONG, AKKU SPAREN, IM TAKT, GLEITEN, TONFOLGE. Nicht wieder abkürzen. Namen im Code (slide, arp, quant) bleiben.
-- Effekte: oben Hall, Echo, Bass, Höhen und fertige Effekte, alles andere in `#fxMehr`.
+- Effekte: oben Hall, Echo, Bass, Höhen und fertige Effekte, alles andere in `#fxMehr`. Der Knopf dazu ist groß und farbig (Version c), weil Jonny ihn übersah und die Effekte für weg hielt. Ob aufgeklappt, merkt sich die App (`lj-fxmehr`).
 - `gBtns()` läuft beim Start, damit die Pfeile ohne Inhalt blass sind.
 
 ## Store-Bilder und Video
