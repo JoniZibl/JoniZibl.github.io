@@ -299,14 +299,14 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
   </div>
 
   <div class="view" id="v-fx" role="dialog" aria-label="Stimm-Effekte">
-    <div class="row ovhead"><b class="ovT">STIMM-EFFEKTE</b><span class="sp"></span><button class="btn big-btn ovclose">FERTIG</button></div>
+    <div class="row ovhead"><button class="btn big-btn ovclose zrk">‹ ZURÜCK</button><b class="ovT">STIMM-EFFEKTE</b><span class="sp"></span></div>
     <div class="row" id="fxmode"><button class="btn big-btn on" data-m="pre">FERTIGE SOUNDS</button><button class="btn big-btn" data-m="own">SELBST EINSTELLEN</button></div>
     <div id="fxpre"></div>
     <div id="fxown" hidden><div id="fxchips"></div><div id="fxpanels"></div></div>
   </div>
 
   <div class="view" id="v-sound" role="dialog" aria-label="Sound einstellen">
-    <div class="row ovhead"><b class="ovT" id="sndT">SYNTH-LABOR</b><span class="sp"></span><button class="btn big-btn ovclose">FERTIG</button></div>
+    <div class="row ovhead"><button class="btn big-btn ovclose zrk">‹ ZURÜCK</button><b class="ovT" id="sndT">SYNTH-LABOR</b><span class="sp"></span></div>
     <div id="pgroups" hidden></div>
     <div id="lab">
       <div class="row"><h3 style="margin:0">SYNTH-LABOR</h3><span class="lab" id="labname"></span><span class="sp"></span><button class="btn big-btn" id="labRnd">WÜRFELN</button><button class="btn big-btn" id="labNew">+ NEUER SYNTH</button></div>
@@ -329,11 +329,11 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
   <div class="pprow songrow" id="songrow"></div>
   <p class="hint" id="parthint">Jeder Teil merkt sich, welche Spuren laufen. Spur antippen schaltet sie nur in diesem Teil an oder aus. Gewechselt wird sauber am Ende des Loops. SONG: Reihenfolge bauen (Feld antippen = anderer Teil), dann läuft der Song von allein und wird so auch exportiert.</p></div>
   <div class="view" id="v-song">
-    <div class="row songtop"><button class="btn" id="sgBack" aria-label="Zurück zu den anderen Bereichen">‹ ZURÜCK</button><button class="btn" id="sgMode">MODUS: LOOP</button><button class="btn" id="sgLoop">WIEDERHOLEN: AN</button><button class="btn" id="sgBuild" aria-label="Song bauen: legt aus deinen Spuren Intro, Strophe, Refrain, Break und Outro an"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke-width="1.2" d="M10 4.5l2 6.5 6.5 2-6.5 2-2 6.5-2-6.5-6.5-2 6.5-2z"/><path fill="currentColor" stroke-width="1.2" d="M19 1.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/></svg> SONG BAUEN</button><button class="btn sq" id="sgUndo" disabled aria-label="Rückgängig im Song"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5L4 9l4.5 4.5M4 9h10a5.5 5.5 0 0 1 0 11H9"/></svg></button><button class="btn sq" id="sgRedo" disabled aria-label="Wiederherstellen im Song"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5L20 9l-4.5 4.5M20 9H10a5.5 5.5 0 0 0 0 11h5"/></svg></button>
+    <div class="songtop"><button class="btn zrk" id="sgBack" aria-label="Zurück zu den anderen Bereichen">‹ ZURÜCK</button><div class="barmid"><button class="btn" id="sgMode">MODUS: LOOP</button><button class="btn" id="sgLoop">WIEDERHOLEN: AN</button><button class="btn" id="sgBuild" aria-label="Song bauen: legt aus deinen Spuren Intro, Strophe, Refrain, Break und Outro an"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke-width="1.2" d="M10 4.5l2 6.5 6.5 2-6.5 2-2 6.5-2-6.5-6.5-2 6.5-2z"/><path fill="currentColor" stroke-width="1.2" d="M19 1.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/></svg> SONG BAUEN</button><button class="btn sq" id="sgUndo" disabled aria-label="Rückgängig im Song"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5L4 9l4.5 4.5M4 9h10a5.5 5.5 0 0 1 0 11H9"/></svg></button><button class="btn sq" id="sgRedo" disabled aria-label="Wiederherstellen im Song"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5L20 9l-4.5 4.5M20 9H10a5.5 5.5 0 0 0 0 11h5"/></svg></button>
       <span id="sgFade" class="row" hidden><select class="btn" id="sgFi" aria-label="Einblenden"></select><select class="btn" id="sgFo" aria-label="Ausblenden"></select></span>
       <span id="sgSelBox" class="row" hidden><span class="lab">BAUSTEIN</span><input type="range" id="sgVol" min="0" max="1" step="0.01" aria-label="Lautstärke des Bausteins"><button class="btn" id="sgDup">DOPPELN</button><button class="btn" id="sgDel">WEG</button></span>
       <span id="sgFxBox" class="row" hidden><span class="lab">EFFEKT</span><input type="range" id="sgFxVol" min="0" max="1" step="0.01" aria-label="Lautstärke des Effekts"><button class="btn sq" id="sgFxPlay" aria-label="Effekt anhören"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke-width="1.2" d="M7.5 4.5v15l12-7.5z"/></svg></button><button class="btn" id="sgFxKey" hidden>TONART: FOLGT</button><button class="btn" id="sgFxDel">WEG</button></span>
-      <span class="sp"></span><span id="sgInfo" class="hint"></span><button class="btn sq" id="sgZo" aria-label="Kleiner">−</button><button class="btn sq" id="sgZi" aria-label="Größer">+</button></div>
+      <span class="sp"></span><span id="sgInfo" class="hint"></span></div><button class="btn" id="sgOk" hidden>OK</button><button class="btn sq" id="sgZo" aria-label="Kleiner">−</button><button class="btn sq" id="sgZi" aria-label="Größer">+</button></div>
     <div class="sgwrap"><div id="sgLanes"><div id="sgLanesIn"></div></div><div id="sgScroll"><div id="sgCanvas"><div id="sgRuler"></div><div id="sgRows"></div><i id="sgHead"></i></div></div></div>
     <div id="sgFxPop" hidden><div class="row"><b id="fxPopT">EFFEKT</b><span class="sp"></span><button class="btn sq" id="fxClose" aria-label="Schließen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="fxlist"></div><p class="hint">★ = deine eigenen Sounds, zum Beispiel aus Splice. Sie bleiben nur auf diesem Gerät.</p><input type="file" id="fxfile" accept="audio/*" hidden></div>
   </div>
@@ -372,22 +372,20 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <h3>NEUE LOOPS</h3>
       <div class="row"><span class="lab" style="min-width:50px">Takte</span><span id="bars" class="row"></span></div>
       <div class="row"><span class="lab" style="min-width:50px">Runden</span><span id="passes" class="row"></span></div>
-      <p class="hint">Runden: So oft läuft die Aufnahme hintereinander durch. Jede Runde kommt obendrauf.</p>
-      <p class="hint">Doppeltipp auf ein Feld oben öffnet die Noten dieser Spur, auch bei leeren Feldern.</p>
-      <button class="btn big-btn on" id="quant">RASTER AN</button>
-      <h3 style="margin-top:6px">TIMING</h3>
+      <div class="qrow"><button class="btn big-btn on" id="quant">RASTER AN</button>
+      <details class="mehr"><summary class="btn">TIMING UND TON</summary>
       <label class="sl"><span class="lab">Einspielen</span><input type="range" id="tapMs" min="-60" max="120" step="5" value="0" aria-label="Zusätzlicher Ausgleich beim Einspielen in Millisekunden"></label>
       <p class="hint" id="tapInfo"></p>
-      <button class="btn big-btn" id="audioMode">AUDIO: SCHNELL</button>
+      <button class="btn big-btn" id="audioMode">AUDIO: SCHNELL</button></details></div>
     </div>
     <div class="col">
       <h3 id="selname">SPUR 1</h3>
       <div class="tsl">
         <label class="sl"><span class="lab">Laut</span><input type="range" id="vol" min="0" max="1" step="0.01" value="0.8"></label>
       </div>
-      <p class="hint">Effekte, Hall, EQ und Pumpen für diese Spur: im MIXER auf FX tippen.</p>
       <div class="row wrap">
         <button class="btn big-btn" id="editNotes">NOTEN</button>
+        <button class="btn big-btn" id="trkFx" hidden>EFFEKTE</button>
         <button class="btn big-btn" id="overdub" hidden>DAZUSPIELEN</button>
         <button class="btn big-btn" id="follow" hidden>TONART FOLGEN</button>
         <button class="btn big-btn" id="loadloop">LOOP LADEN</button>
@@ -444,8 +442,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 .strip .fxb{padding:5px 0;font-size:12px}.strip .fxb.on{background:var(--pink);color:var(--paper)}
 #roll{position:fixed;inset:0;z-index:7;background:var(--paper);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:5px;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
 #roll[hidden]{display:none}
-.prtop{display:flex;align-items:center;gap:5px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
-.prtop::-webkit-scrollbar{display:none}
+.prtop{display:flex;align-items:center;gap:5px;min-width:0;padding-bottom:4px}
 .prtop .btn,.prtop .swsel{font-size:12px;padding:8px 8px;flex:none}
 .prtop .sq{width:34px;height:34px;padding:0;font-size:18px}
 #prName{font-family:var(--disp);font-weight:400;font-size:14px;white-space:nowrap}
@@ -500,7 +497,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 #partpop[hidden]{display:none}#partBtn,#partpop{display:none!important}
 #v-song{grid-template-rows:auto minmax(0,1fr);gap:6px}
 .app.songfull{grid-template-rows:auto minmax(0,1fr)}.app.songfull>#grid{display:none!important}.app.songfull .work{grid-template-columns:minmax(0,1fr)}.app.songfull .rail{display:none}.app.songfull .stage{padding:8px}
-#sgBack{background:var(--ink);color:var(--paper)}.sgc span{font-size:12px!important}.sgl{font-size:13px!important}#sgRuler{height:24px!important}#sgRuler span{height:24px!important;font-size:12px!important;line-height:24px}.songtop{gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.songtop .btn{font-size:12px;padding:8px 9px;white-space:nowrap;flex:none}.songtop .sq{width:34px;height:34px;padding:0;font-size:18px}
+#sgBack{background:var(--ink);color:var(--paper)}.sgc span{font-size:12px!important}.sgl{font-size:13px!important}#sgRuler{height:24px!important}#sgRuler span{height:24px!important;font-size:12px!important;line-height:24px}.songtop{display:flex;align-items:center;gap:6px;min-width:0}.songtop .btn{font-size:12px;padding:8px 9px;white-space:nowrap;flex:none}.songtop .sq{width:34px;height:34px;padding:0;font-size:18px}
 #sgMode.on{background:var(--ink);color:var(--paper)}#sgLoop.on{background:var(--hl);color:var(--dk)}#sgSelBox,#sgFxBox,#sgFade{gap:6px;flex:none}#sgSelBox[hidden],#sgFxBox[hidden],#sgFade[hidden]{display:none}#sgFxVol{width:90px;height:30px}#sgVol{width:90px;height:30px}#sgInfo{white-space:nowrap;margin:0}
 .sgwrap{display:grid;grid-template-columns:104px minmax(0,1fr);border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--paper3);min-height:0}
 #sgLanes{overflow:hidden;border-right:3px solid var(--ink);background:var(--bg);position:relative}#sgLanesIn{position:relative}
@@ -549,7 +546,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 <div id="aupop" hidden><div class="row"><b class="fxpT">AUTOMATION FÜR DIESE SPUR</b><span class="sp"></span><button class="btn sq" id="auClose" aria-label="Schließen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="aulist"></div><p class="hint">Antippen: Die Automation erscheint im SONG direkt unter dieser Spur. Dort setzt du Punkte und ziehst sie hoch oder runter.</p></div>
 <div id="fxp" hidden role="dialog" aria-label="Effekte der Spur">
   <div class="fxphead"><div class="row" id="aubar" hidden><b class="fxpT" style="color:var(--pink);font-size:13px;white-space:nowrap">REGLER ANTIPPEN ↓</b><span class="sp"></span><button class="btn" id="auVol">LAUTSTÄRKE</button><button class="btn" id="auPan">LINKS/RECHTS</button><button class="btn" id="auStop">ABBRECHEN</button></div>
-  <div class="row"><b id="fxpT" class="fxpT">SPUR 1 · FX</b><span class="sp"></span><button class="btn" id="fxpAuto">AUTOMATION</button><button class="btn" id="fxpRnd">ZUFALL</button><button class="btn" id="fxpOff">ALLES AUS</button><button class="btn big-btn" id="fxpDone">FERTIG</button></div></div>
+  <div class="row"><button class="btn big-btn zrk" id="fxpDone">‹ ZURÜCK</button><b id="fxpT" class="fxpT">SPUR 1 · FX</b><span class="sp"></span><button class="btn" id="fxpAuto">AUTOMATION</button><button class="btn" id="fxpRnd">ZUFALL</button><button class="btn" id="fxpOff">ALLES AUS</button></div></div>
   <div class="row"><h3 class="fxbh">EQUALIZER</h3><span class="sp"></span><button class="btn" id="peqOn">AUS</button></div>
   <canvas id="peqCv" aria-label="Equalizer-Kurve. Punkte ziehen: Frequenz und Lautstärke"></canvas>
   <div class="row peqrow"><button class="btn" id="peqBand">BAND 3</button><button class="btn" id="peqBOn">BAND AN</button><label class="peqql"><span>BREITE (Q)</span><input type="range" id="peqQ" min="0" max="1" step="0.01"></label><span id="peqInfo" class="hint"></span></div>
@@ -574,8 +571,9 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 </div>
 <div id="roll" hidden role="dialog" aria-label="Noten bearbeiten">
   <div class="prtop">
-    <button class="btn" id="prDone">FERTIG</button>
+    <button class="btn zrk" id="prDone">‹ ZURÜCK</button>
     <b id="prName">SPUR 1</b>
+    <div class="barmid">
     <span id="prType"><button class="btn" data-k="synth">INSTRUMENT</button><button class="btn" data-k="drums">DRUMS</button></span>
     <select class="btn" id="prSnd" aria-label="Klang der Spur"></select>
     <select class="btn" id="prKit" aria-label="Drum-Kit der Spur"></select>
@@ -584,7 +582,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
     <button class="btn sq" id="prZo" aria-label="Kleiner">−</button><button class="btn sq" id="prZi" aria-label="Größer">+</button>
     <button class="btn" id="prDbl" title="Loop verdoppeln">×2</button>
     <button class="btn sq" id="prUndo" aria-label="Rückgängig" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5L4 9l4.5 4.5M4 9h10a5.5 5.5 0 0 1 0 11H9"/></svg></button><button class="btn sq" id="prRedo" aria-label="Wiederholen" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5L20 9l-4.5 4.5M20 9H10a5.5 5.5 0 0 0 0 11h5"/></svg></button><button class="btn" id="prDel" hidden>AUSWAHL LÖSCHEN</button>
-    <span class="sp"></span>
+    </div>
     <button class="btn" id="prPlay">START</button>
   </div>
   <div class="prwrap">
@@ -597,14 +595,9 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
 </div>
 <div id="jampanel" hidden>
   <div class="box jbox" role="dialog" aria-label="Gespeicherte Jams">
-    <div class="row"><h3 style="margin:0;font-size:18px">DEINE JAMS</h3><span class="sp"></span><a class="btn big-btn" id="apkbtn" href="https://github.com/JoniZibl/JoniZibl.github.io/releases/download/loopjam-latest/LoopJam.apk" target="_blank" rel="noopener" style="text-decoration:none;background:var(--pink);color:var(--paper)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v8m-3-3l3 3 3-3"/></svg> ANDROID-APP</a><button class="btn big-btn" id="fsbtn">VOLLBILD</button><button class="btn big-btn" id="jamclose">ZURÜCK</button></div>
+    <div class="row jhead"><button class="btn big-btn zrk" id="jamclose">‹ ZURÜCK</button><h3 style="margin:0;font-size:18px">DEINE JAMS</h3><span class="sp"></span><a class="btn big-btn" id="apkbtn" href="https://github.com/JoniZibl/JoniZibl.github.io/releases/download/loopjam-latest/LoopJam.apk" target="_blank" rel="noopener" style="text-decoration:none;background:var(--pink);color:var(--paper)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v8m-3-3l3 3 3-3"/></svg> ANDROID-APP</a></div>
     <div class="row"><input type="text" id="jamname" class="btn" placeholder="Name für diesen Jam" maxlength="40" autocomplete="off"><button class="btn big-btn" id="jamsave">JETZT SPEICHERN</button></div>
     <div id="jamlist"></div>
-    <div id="setbox">
-      <h3 style="margin:0;font-size:18px">EINSTELLUNGEN · FARBEN</h3>
-      <div id="thList"></div>
-      <p class="hint" style="margin:6px 0 0">Am PC kannst du mit der Tastatur spielen, auch mehrere Töne zugleich: A bis Ä sind die Töne, die Reihe darüber und darunter je nach Ansicht schwarze Tasten oder andere Oktaven. Pfeil hoch/runter wechselt die Oktave, die Leertaste startet und stoppt.<br>Die Farbwelt gilt für dieses Gerät und bleibt gespeichert. Die Paletten folgen freien Farbsystemen: Solarized, Rosé Pine, Catppuccin, Gruvbox, Everforest, Monokai, Kanagawa, Nord, Tokyo Night und Dracula.</p>
-    </div>
     <div id="exp">
       <h3 style="margin:0;font-size:18px">EXPORT</h3>
       <div class="row wrap"><select class="btn" id="expRep" aria-label="Wie oft der Loop durchläuft"><option value="1">1× DURCH</option><option value="2">2× DURCH</option><option value="4">4× DURCH</option><option value="8">8× DURCH</option></select>
@@ -613,10 +606,58 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <p class="hint" id="expMsg">Lied: alles zusammen als eine Audiodatei, automatisch gemastert (STREAMING = Lautheit wie bei Spotify und YouTube, LAUT = so laut wie fertige Pop-Songs). Spuren einzeln: jede Spur als eigene Audiodatei in einem ZIP. MIDI: die Noten aller Instrument- und Drum-Spuren, zum Weiterarbeiten in FL Studio und anderen Programmen.</p>
       <div class="row wrap" id="expOut" hidden><a class="btn big-btn" id="expDl" download>DATEI SPEICHERN</a><button class="btn big-btn" id="expShare" hidden>TEILEN</button><button class="btn big-btn" id="expStop" hidden>ABBRECHEN</button></div>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><a class="btn" id="privBtn" href="https://jonizibl.github.io/loopjam/datenschutz.html" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">DATENSCHUTZ</a><p class="hint" style="margin:0;opacity:.75">Version 2026-12-23 g · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
+    <details class="mehr"><summary class="btn">EINSTELLUNGEN UND INFOS</summary>
+      <div class="row" style="margin-top:10px"><button class="btn" id="fsbtn">VOLLBILD</button></div>
+    <div id="setbox">
+      <h3 style="margin:0;font-size:16px">FARBEN</h3>
+      <div id="thList"></div>
+      <p class="hint" style="margin:6px 0 0">Am PC kannst du mit der Tastatur spielen, auch mehrere Töne zugleich: A bis Ä sind die Töne, die Reihe darüber und darunter je nach Ansicht schwarze Tasten oder andere Oktaven. Pfeil hoch/runter wechselt die Oktave, die Leertaste startet und stoppt.<br>Die Farbwelt gilt für dieses Gerät und bleibt gespeichert. Die Paletten folgen freien Farbsystemen: Solarized, Rosé Pine, Catppuccin, Gruvbox, Everforest, Monokai, Kanagawa, Nord, Tokyo Night und Dracula.</p>
+    </div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><a class="btn" id="privBtn" href="https://jonizibl.github.io/loopjam/datenschutz.html" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">DATENSCHUTZ</a><p class="hint" style="margin:0;opacity:.75">Version 2026-12-28 a · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
+    </details>
   </div>
 </div>
+<style>
+/* ---------- AUFGERÄUMT (2026-12-28): Zurück steht überall oben links und bleibt stehen. In Leisten scrollt nur die Mitte (.barmid) ---------- */
+.zrk{order:-1;flex:none!important;font-size:13px;min-height:38px;padding:8px 11px;background:var(--ink)!important;color:var(--paper)!important;white-space:nowrap}
+#wtp .zrk{background:var(--lt)!important;color:#17120d!important}
+.barmid{display:flex;align-items:center;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;padding:2px 2px 5px}.barmid::-webkit-scrollbar{display:none}.barmid>*{flex:none}.barmid>.sp{flex:1}
+/* weicher Rand: hier geht es seitlich weiter */
+.mr{-webkit-mask-image:linear-gradient(to left,transparent,#000 26px);mask-image:linear-gradient(to left,transparent,#000 26px)}.ml{-webkit-mask-image:linear-gradient(to right,transparent,#000 26px);mask-image:linear-gradient(to right,transparent,#000 26px)}
+.ml.mr{-webkit-mask-image:linear-gradient(to right,transparent,#000 26px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to right,transparent,#000 26px,#000 calc(100% - 26px),transparent)}
+/* Song: nur ein Paar Rückgängig-Pfeile, bei gewähltem Baustein nur dessen Regler */
+.app.songfull #undo,.app.songfull #redo,.app:not(.songfull) #sgUndo,.app:not(.songfull) #sgRedo{display:none}
+.top.k1 #sgUndo,.top.k1 #sgRedo{width:38px;height:38px}
+.songtop.pick #sgMode,.songtop.pick #sgLoop,.songtop.pick #sgBuild,.songtop.pick #sgInfo{display:none}
+@media (max-width:720px){#sgInfo,.songtop.pick .barmid .lab,.songtop.pick #sgZo,.songtop.pick #sgZi{display:none}}
+/* Farbig ist je Ansicht nur, was als Nächstes dran ist. An/Aus-Schalter sind hell gefüllt */
+#sgLoop.on,.strip .fxb.on,.sgfx.on{background:var(--ink);color:var(--paper)}#chrand{background:var(--paper);color:var(--ink)}#chput{background:var(--pink);color:var(--paper)}
+#chmagic{background:var(--paper)!important;color:var(--ink)!important}
+.sgwrap{grid-template-columns:124px minmax(0,1fr)!important}.sgl{font-size:11px!important}.mix{padding:3px}
+#sgRuler span.un{color:transparent}
+@media (max-width:720px){#prName{display:none}#v-chord .chbar{gap:4px;flex-wrap:nowrap}#v-chord .chbar .btn{font-size:11px;padding-left:6px;padding-right:6px;white-space:nowrap}#v-chord .chpg[data-pg=a]{flex-wrap:wrap}#v-chord .chpg[data-pg=a] #chpick{flex:1 0 100%}}
+/* Schmale Handys: nicht gewählte Sound-Knöpfe zeigen nur ihren Namen, damit alle fünf in die Zeile passen */
+@media (max-width:760px){#src{gap:4px}#src .srcb:not(.on) b{display:none}#src .srcb:not(.on){align-content:center;padding:3px 7px!important;min-height:34px}#src .srcb:not(.on) small{font-size:10px;font-weight:700;opacity:1;letter-spacing:0}#src .srcb.on{max-width:102px}#octrow{padding-left:3px;gap:4px}#src .kvb{padding:6px;margin-right:0}}
+@media (max-width:660px){#v-track .sq,#v-track #bars .btn,#v-track #passes .btn{width:34px;height:34px;padding:0;font-size:16px}#v-chord #chseg .btn{padding-left:4px;padding-right:4px;font-size:10px}#chmagic .ic{display:none}.pad.dr{font-size:14px!important}.songtop,.barmid{gap:4px}.songtop .btn{padding-left:6px!important;padding-right:6px!important;font-size:11px!important}.prtop .btn,.prtop .swsel{padding-left:6px!important;padding-right:6px!important;font-size:11px!important}#v-track .big-btn{font-size:12px;padding:6px 9px}#v-track .col{gap:5px!important}}
+@media (max-height:380px){.strip.mst{gap:4px}.strip.mst .btn{padding:6px 4px}}.strip.mst>b{flex:none}.chpick .btn{font-size:11px;min-width:43px;padding-left:0;padding-right:0}
+@media (max-height:335px){.strip .pn{display:none}}
+.top.k2 #sgUndo,.top.k2 #sgRedo{width:34px}@media (max-width:600px){#v-chord .chbar{flex-wrap:wrap!important}}
+.top.k3 #play{width:44px}.top.k3 .grp{padding:4px;gap:3px}.top.k3 .sq{width:34px;height:36px}.top.k3 #bpmv{min-width:46px;font-size:19px}.top.k3 .btn{padding-left:6px;padding-right:6px}
+#sgOk{background:var(--pink);color:var(--paper)}
+/* Drum-Felder: Name über Sound, beides in der Kachel */
+.pad{min-width:0;overflow:hidden}.pad.dr small{max-width:100%;padding:0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-height:440px){.pad.dr{flex-direction:column;gap:1px;font-size:17px;line-height:1.05}}
+.qrow{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start}.qrow>#quant{flex:1 1 90px}.qrow>details[open]{flex:1 0 100%}
+.ms .btn,.strip .fxb{min-height:30px}#fxp .fxphead .btn,#peqOn,#hTour,#hWhat{min-height:36px}#chseg .btn{min-height:34px}
+/* Spurfelder: eine Zeile je Text, nichts überlappt */
+.trk .k,.trk .s{max-width:calc(100% - 9px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chpick{padding-bottom:5px}.chpick .btn{margin-bottom:1px}
+.strip.mst{flex:0 0 158px;justify-content:flex-start;overflow-y:auto;scrollbar-width:none}.strip.mst .btn{white-space:nowrap;padding:8px 4px;flex:none}
+.pn span{display:flex!important;align-items:center;justify-content:space-around}.pn em{font-style:normal}
+details.mehr{display:block}details.mehr>summary{display:inline-block;list-style:none;cursor:pointer;font-size:13px;padding:9px 12px}details.mehr>summary::-webkit-details-marker{display:none}details.mehr>summary::after{content:' ▾'}details.mehr[open]>summary::after{content:' ▴'}details.mehr[open]>*+*{margin-top:8px}
+.jhead{position:sticky;top:-12px;z-index:3;background:var(--paper);padding:6px 0;margin-top:-6px}#help .hbox>.row{flex-wrap:nowrap}
+</style>
 <div id="swpop" aria-hidden="true"><span></span><b></b><span></span></div>
 <div id="toast" role="status"></div>
 <button class="btn" id="updBtn" hidden>NEUE VERSION LADEN</button>
@@ -1884,7 +1925,7 @@ function onPitch({f,rms,m}){
 
 
 /* ---------- Oberfläche ---------- */
-function fitTop(){const t=$('.top');t.classList.remove('k1','k2');for(const k of ['k1','k2']){if(t.scrollWidth<=t.clientWidth+1)return;t.classList.add(k)}}
+function fitTop(){const t=$('.top');t.classList.remove('k1','k2','k3');for(const k of ['k1','k2','k3']){if(t.scrollWidth<=t.clientWidth+1)return;t.classList.add(k)}}
 new ResizeObserver(fitTop).observe($('.top'));if(document.fonts)document.fonts.ready.then(fitTop);
 function renderTop(){const mt=$('#micTop').hidden;
   $('#play').innerHTML=T.playing?ICO_STOP:ICO_PLAY;$('#play').setAttribute('aria-label',T.playing?'Stopp':'Start');$('#play').classList.toggle('on',T.playing);
@@ -2658,7 +2699,7 @@ function renderMix(){if(mixDrag)return;const M=$('#mix');M.innerHTML='';const us
     const ms=el('div','ms'),mb=el('button','btn mm'+(t.muted?' on':''),'M'),sb=el('button','btn ss'+(t.solo?' on':''),'S');ms.append(mb,sb);
     mb.setAttribute('aria-label','Spur '+(i+1)+' stumm');sb.setAttribute('aria-label','Spur '+(i+1)+' solo');
     const showV=()=>{fi.style.height=t.vol*100+'%';fv.textContent=Math.round(t.vol*100)},p0=()=>t.fx.pan||0,
-      showP=()=>{const v=p0();pi.style.left=(50+v*50)+'%';pv.textContent=Math.abs(v)<.03?'MITTE':(v<0?'L ':'R ')+Math.round(Math.abs(v)*100)};showV();showP();
+      showP=()=>{const v=p0();pi.style.left=(50+v*50)+'%';if(Math.abs(v)<.03)pv.innerHTML='<em>L</em><em>R</em>';else pv.textContent=(v<0?'L ':'R ')+Math.round(Math.abs(v)*100)};showV();showP();
     const drag=(elm,fn)=>{elm.addEventListener('pointerdown',e=>{e.preventDefault();mixDrag=true;try{elm.setPointerCapture(e.pointerId)}catch(x){}const r=elm.getBoundingClientRect();fn(e,r);
       const mv=ev=>fn(ev,r),up=()=>{mixDrag=false;elm.removeEventListener('pointermove',mv);elm.removeEventListener('pointerup',up);elm.removeEventListener('pointercancel',up);save();renderTracks()};
       elm.addEventListener('pointermove',mv);elm.addEventListener('pointerup',up);elm.addEventListener('pointercancel',up)})};
@@ -3169,6 +3210,7 @@ const sgFree=(l,s,n,skip)=>S.arr.clips.every(c=>c===skip||c.l!==l||c.s+c.n<=s||c
 function sgAutoFill(){tracks.forEach((t,i)=>{if(t.state!=='empty'&&!t.muted&&!S.arr.clips.some(c=>c.l===i)){const n=Math.max(t.bars,4);S.arr.clips.push({l:i,s:0,n:Math.ceil(n/t.bars)*t.bars,v:1})}})}
 function renderSong(){if(curView!=='song')return;sgLay();const bars=Math.max(16,songBars()+8),W=bars*SG.bw,H=SG.top+tracks.length*SG.rh,C=$('#sgCanvas');C.style.width=W+'px';C.style.height=H+'px';
   const R=$('#sgRuler');R.innerHTML='';const MK=(S.arr.mk||[]);for(let b=0;b<bars;b++){const mk=MK.find(m=>m.s===b),s=el('span',mk?'q mk':b%4===0?'q':null,mk?mk.n:String(b+1));s.style.left=b*SG.bw+'px';s.style.width=SG.bw+'px';R.append(s)}
+  R.querySelectorAll('.mk').forEach(m=>{const e=m.offsetLeft+m.offsetWidth;for(let n=m.nextElementSibling;n&&n.offsetLeft<e;n=n.nextElementSibling)if(!n.classList.contains('mk'))n.classList.add('un')});
   const rows=$('#sgRows');rows.innerHTML='';const L=$('#sgLanesIn');L.innerHTML='';L.style.height=H+'px';
   tracks.forEach((t,i)=>{const r=el('div',t.state==='empty'?'off':null);r.style.top=sgTY(i)+'px';r.style.height=SG.rh+'px';rows.append(r);
     const lab=el('div','sgl'+(t.state==='empty'?' off':''));lab.style.top=sgTY(i)+'px';lab.style.height=SG.rh+'px';
@@ -3180,7 +3222,7 @@ function renderSong(){if(curView!=='song')return;sgLay();const bars=Math.max(16,
     d.style.left=cA(c)/4*SG.bw+'px';d.style.width=((cE(c)-cA(c))/4*SG.bw-3)+'px';d.style.top=sgTY(c.l)+3+'px';d.style.height=SG.rh-6+'px';d.style.opacity=.45+.55*c.v;
     if(t.kind==='voice'&&t.buf)sgWave(d,t.buf,(c.ti||0),cE(c)-cA(c),t.bars*4,t.recBpm);const tx=el('span');tx.textContent=mixName(t)||KIND[t.kind]||'';d.append(tx);for(let k=t.bars;k<c.n;k+=t.bars){const x=k*4-(c.ti||0);if(x<=0||x>=cE(c)-cA(c))continue;const m=el('i','rep');m.style.left=x/4*SG.bw-2+'px';d.append(m)}
     sgDeco(d,c);rows.append(d)});
-  const sb=songBars();$('#sgInfo').textContent=sb?'SONG: '+sb+' TAKTE · '+Math.round(sb*4*60/S.bpm)+' s':'Noch leer: tippe in eine Zeile';
+  const sb=songBars();$('#sgInfo').textContent=sb?sb+' TAKTE · '+Math.round(sb*4*60/S.bpm)+' s':'Tippe in eine Zeile';
   $('#sgMode').textContent=S.playMode==='song'?'MODUS: SONG':'MODUS: LOOP';$('#sgMode').classList.toggle('on',S.playMode==='song');
   $('#sgLoop').textContent='WIEDERHOLEN: '+(S.arr.loop?'AN':'AUS');$('#sgLoop').classList.toggle('on',!!S.arr.loop);
   const sel=SG.sel&&sgValid(SG.sel)?SG.sel:null;$('#sgSelBox').hidden=!sel;if(sel)$('#sgVol').value=sel.v}
@@ -3531,7 +3573,7 @@ function wtRandom(){const r=(a,b)=>a+Math.random()*(b-a),pk=a=>a[Math.floor(Math
     mod:[['l1',pk(['A.pos','cut','B.pos']),r(.15,.45)],['e2',pk(['cut','A.pos']),r(.2,.5)]],fx:{rev:{on:1,size:r(.3,.8),mix:r(.15,.4)},dly:{on:Math.random()<.4?1:0},cho:{on:Math.random()<.4?1:0}}});
   const old=S.synth;if(old&&old.my&&old.type==='wt'){p.name=old.name;p.my=true}wtCommit(p);renderWt();save()}
 {const d=el('div');d.id='wtp';d.hidden=true;d.setAttribute('role','dialog');d.setAttribute('aria-label','Wellen-Synth');
-  d.innerHTML='<div class="wtop"><span id="wtT" hidden></span><div class="row"><button class="btn sq" id="wtPrev" aria-label="Vorige Vorlage">‹</button><select class="btn wsel" id="wtPre" aria-label="Vorlage wählen"></select><button class="btn sq" id="wtNext" aria-label="Nächste Vorlage">›</button><button class="btn" id="wtInit">NEU</button><button class="btn" id="wtRnd" aria-label="Zufälligen Sound würfeln">'+IC.dice+'</button><button class="btn" id="wtSpur">AUF SPUR</button><button class="btn big-btn" id="wtX">FERTIG</button></div>'+
+  d.innerHTML='<div class="wtop"><span id="wtT" hidden></span><div class="row"><button class="btn big-btn zrk" id="wtX">‹ ZURÜCK</button><button class="btn sq" id="wtPrev" aria-label="Vorige Vorlage">‹</button><select class="btn wsel" id="wtPre" aria-label="Vorlage wählen"></select><button class="btn sq" id="wtNext" aria-label="Nächste Vorlage">›</button><button class="btn" id="wtInit">NEU</button><button class="btn" id="wtRnd" aria-label="Zufälligen Sound würfeln">'+IC.dice+'</button><button class="btn" id="wtSpur">AUF SPUR</button></div>'+
     '<div class="row" id="wtTabs">'+[['osz','OSZILLATOREN'],['flt','FILTER'],['env','HÜLLKURVEN'],['lfo','LFOS'],['mat','MATRIX'],['fx','EFFEKTE'],['glo','MAKROS']].map(t=>'<button class="btn" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div></div>'+
     '<div id="wtBody"></div><div class="wkeys" id="wtKeys" aria-label="Zum Testen: gedrückt halten"></div>';
   document.body.append(d);
@@ -4036,7 +4078,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)save();if(!
 {const b=$('#bassView'),o=$('#octrow');o.prepend(b);b.classList.add('kvb');}
 
 /* Lange auf INSTRUMENT/SYNTH/BASS/DRUMS/STIMME drücken: große Auswahl mit allen Sounds */
-{const bp=el('div');bp.id='bigpick';bp.hidden=true;bp.innerHTML='<div class="bpbox"><div class="row"><b class="ovT" id="bpT"></b><span class="sp"></span><button class="btn big-btn" id="bpX">FERTIG</button></div><div class="bpl" id="bpL"></div></div>';document.body.append(bp);
+{const bp=el('div');bp.id='bigpick';bp.hidden=true;bp.innerHTML='<div class="bpbox"><div class="row"><button class="btn big-btn zrk" id="bpX">‹ ZURÜCK</button><b class="ovT" id="bpT"></b></div><div class="bpl" id="bpL"></div></div>';document.body.append(bp);
  const close=()=>{bp.hidden=true};bp.addEventListener('click',e=>{if(e.target===bp)close()});$('#bpX').onclick=close;
  const open=(tab,b)=>{if(tab!==tabOf())activate(tab);const L=srcList(tab),c=srcCur(tab),box=$('#bpL');box.innerHTML='';$('#bpT').textContent=(SRC_LAB[tab]||'')+' WÄHLEN';
    const grp=tab==='inst'||tab==='synth'?PGROUPS.map(g=>[g[0],g[1]]):null,done=new Set();
@@ -4103,7 +4145,8 @@ const HELP={
     ['TAKTE','So lang wird die nächste Aufnahme.'],
     ['RUNDEN','So oft läuft die Aufnahme durch. Jede Runde kommt obendrauf.'],
     ['RASTER','Rückt deine Töne automatisch in den Takt.'],
-    ['NOTEN','Öffnet die Noten der gewählten Spur.'],
+    ['NOTEN','Öffnet die Noten der gewählten Spur. Schneller: oben zweimal auf die Spur tippen.'],
+    ['EFFEKTE','Hall, Echo, Equalizer und mehr für die gewählte Spur.'],
     ['DAZUSPIELEN','Neue Töne kommen zur Spur dazu, ohne die alten zu löschen.'],
     ['LOOP LADEN','Holt eine Audiodatei von deinem Gerät auf eine leere Spur.']]],
   mix:['MIXER',[
@@ -4119,7 +4162,7 @@ const HELP={
     ['PUMPEN','Die Spur duckt sich im Takt weg, wie in Club-Musik.'],
     ['ZUFALL','Würfelt Effekte aus.'],['ALLES AUS','Zurück zum sauberen Klang.'],
     ['AUTOMATION','Ein Effekt verändert sich im Lauf des Songs.'],
-    ['FERTIG','Zurück. Die Effekte bleiben an.']]],
+    ['ZURÜCK','Oben links. Die Effekte bleiben an.']]],
   roll:['NOTEN',[
     [G1,'Ins Leere: Note setzen.'],
     [G1,'Auf eine Note: auswählen. Nochmal tippen: löschen.'],
@@ -4127,7 +4170,7 @@ const HELP={
     [GH,'Ins Leere, dann ziehen: mehrere Noten auf einmal auswählen.'],
     ['UNTEN','Die Balken sind die Lautstärke jeder Note.'],
     ['×2','Verdoppelt die Länge der Spur.'],
-    ['FERTIG','Zurück. Alles ist schon gespeichert.']]],
+    ['ZURÜCK','Oben links. Alles ist schon gespeichert.']]],
   song:['SONG',[
     ['SONG BAUEN','Macht aus deinen Spuren einen ganzen Song mit Anfang, Refrain und Schluss. Nochmal tippen: anderer Aufbau.'],
     [G1,'In eine Zeile: Baustein setzen. Dort spielt die Spur.'],
@@ -4147,6 +4190,7 @@ const HELP={
     ['SPEICHERN','Jams speichern und laden, Song als Datei ausgeben, Farben ändern.']]]};
 /* [Selektor, Titel, Text] – der erste Treffer zählt, darum Genaues zuerst */
 const WHAT=[
+  ['.zrk','ZURÜCK','Schließt diese Ansicht. Nichts geht verloren.'],['#trkFx','EFFEKTE','Hall, Echo, Equalizer und mehr für die gewählte Spur.'],['#sgOk','OK','Fertig mit diesem Baustein.'],
   ['.trk.empty','LEERE SPUR','Tippen: aufnehmen. 2× tippen: Noten selbst eintragen.'],
   ['.trk','DEINE SPUR','Tippen: stumm oder an, auch mehrere Spuren mit mehreren Fingern. 2× tippen: Noten öffnen. Hoch oder runter wischen: Lautstärke. Lange halten: löschen.'],
   ['#addtrk','WEITERE SPUR','Fügt ein leeres Feld dazu, bis zu 12.'],
@@ -4205,12 +4249,12 @@ function placeHole(o,r){const p=5;o.style.left=r.left-p+'px';o.style.top=r.top-p
 
 /* ---- Hilfe-Blatt ---- */
 {const h=el('div');h.id='help';h.hidden=true;h.setAttribute('role','dialog');h.setAttribute('aria-label','Hilfe');
-  h.innerHTML='<div class="hbox"><div class="row"><b class="ovT">HILFE</b><span class="sp"></span><button class="btn" id="hTour">TOUR STARTEN</button><button class="btn" id="hWhat">WAS IST DAS?</button><button class="btn big-btn" id="hX">FERTIG</button></div><div id="hTabs"></div><div id="hList"></div></div>';
+  h.innerHTML='<div class="hbox"><div class="row"><button class="btn big-btn zrk" id="hX">‹ ZURÜCK</button><b class="ovT">HILFE</b><span class="sp"></span><button class="btn" id="hTour">TOUR STARTEN</button><button class="btn" id="hWhat">WAS IST DAS?</button></div><div id="hTabs"></div><div id="hList"></div></div>';
   document.body.append(h);h.addEventListener('click',e=>{if(e.target===h)h.hidden=true});
   for(const k in HELP){const b=el('button','btn',HELP[k][0]);b.dataset.k=k;b.onclick=()=>showHelp(k);$('#hTabs').append(b)}
   const q=el('button','btn','?');q.id='helpBtn';q.setAttribute('aria-label','Hilfe');q.onclick=()=>showHelp();$('#newproj').before(q);
   const add=(host,before)=>{const x=el('button','btn hlpq','?');x.setAttribute('aria-label','Hilfe');x.onclick=()=>showHelp();host.insertBefore(x,before)};
-  add($('#prDone').parentNode,$('#prDone').nextSibling);add($('#fxpDone').parentNode,$('#fxpDone'));
+  add($('#prDone').parentNode,$('#prDone').nextSibling);add($('#fxpOff').parentNode,$('#fxpOff').nextSibling);
   $('#hX').onclick=()=>h.hidden=true;$('#hTour').onclick=()=>{h.hidden=true;tourStart()};$('#hWhat').onclick=()=>{h.hidden=true;whatOn()}}
 const helpTopic=()=>!$('#fxp').hidden?'fx':!$('#roll').hidden?'roll':curView;
 function showHelp(k){k=HELP[k]?k:helpTopic();const L=$('#hList');L.innerHTML='';HELP[k][1].forEach(([g,t])=>{const r=el('div','hrow'),b=el('b',[G1,G2,GH,GV,GS,GZ].includes(g)?'g':null),s=el('span');b.textContent=g;s.textContent=t;r.append(b,s);L.append(r)});
@@ -4240,14 +4284,14 @@ const TOUR=[
   {h:'Das ist deine Spur',p:'Einmal tippen macht sie stumm, nochmal tippen wieder an. Probier es.',t:tTrk,in(m){m.x=tracks[tFull()].muted;if(!T.playing)play()},ok:m=>!$('#roll').hidden||tracks[tFull()]&&tracks[tFull()].muted!==m.x,wait:1600,out:tTidy},
   {h:'Lauter und leiser',p:'Leg den Finger auf die Spur und wisch hoch oder runter.',t:tTrk,in(m){m.x=tracks[tFull()].vol},ok:m=>tracks[tFull()]&&Math.abs(tracks[tFull()].vol-m.x)>.04,wait:900,out(){tTidy();const t=tracks[tFull()];if(t&&t.vol<.5){t.vol=.5;if(ctx)setGain(t);renderTracks();save()}}},
   {h:'In die Spur hinein',p:'Tippe zweimal schnell auf die Spur. Dann siehst du ihre Noten.',t:tTrk,ok:()=>!$('#roll').hidden,j:2},
-  {h:'Hier sind die Noten',p:'Ins Leere tippen setzt eine Note. Eine Note zweimal antippen löscht sie. FERTIG bringt dich zurück.',t:()=>$('#prDone'),free:'#roll',ok:()=>$('#roll').hidden,go:()=>$('#prDone').click()},
+  {h:'Hier sind die Noten',p:'Ins Leere tippen setzt eine Note. Eine Note zweimal antippen löscht sie. ZURÜCK oben links bringt dich wieder raus.',t:()=>$('#prDone'),free:'#roll',ok:()=>$('#roll').hidden,go:()=>$('#prDone').click()},
   {h:'Jetzt ein Beat',p:'Tippe auf SPIELEN.',t:()=>tTab('play'),ok:()=>curView==='play',skip:tBeat,go:()=>tTab('play').click()},
   {h:'Drums wählen',p:'Tippe auf DRUMS. So wechselst du auch zu Bass, Synth oder Stimme.',t(){const b=$('#src [data-s=drums]'),r=$('#src'),o=$('#octrow');if(b&&b.getBoundingClientRect().right>o.getBoundingClientRect().left)r.scrollLeft+=b.getBoundingClientRect().right-o.getBoundingClientRect().left+8;return b},ok:()=>S.source==='drums',skip:tBeat,go:()=>activate('drums')},
   {h:'Fertiger Beat',p:'Tippe auf BEAT. Nochmal tippen bringt später einen anderen.',t:()=>$('#beatBtn'),ok:tBeat,skip:tBeat,go:()=>$('#beatBtn').click()},
   {h:'Effekte',p:'Tippe auf MIXER. Dort hat jede Spur ihre Regler.',t:()=>tTab('mix'),ok:()=>curView==='mix',go:()=>tTab('mix').click()},
   {h:'FX heißt Effekte',p:'Tippe bei der ersten Spur auf FX.',t:()=>$('#mix .fxb'),ok:()=>!$('#fxp').hidden,j:3},
   {h:'Klang verändern',p:'Schieb den Regler Hall nach rechts und hör zu. Jetzt klingt es wie in einem großen Raum.',t:()=>$('#tfx-rev').closest('.sl'),in(m){m.x=+$('#tfx-rev').value;$('#tfx-rev').scrollIntoView({block:'center'})},ok:m=>$('#fxp').hidden||Math.abs(+$('#tfx-rev').value-m.x)>.08,wait:1800},
-  {h:'Zurück',p:'Hier gibt es noch viel mehr Effekte, einfach nach unten schieben. FERTIG bringt dich zurück.',t:()=>$('#fxpDone'),free:'#fxp',ok:()=>$('#fxp').hidden,go:()=>$('#fxpDone').click()},
+  {h:'Zurück',p:'Hier gibt es noch viel mehr Effekte, einfach nach unten schieben. ZURÜCK oben links bringt dich wieder raus.',t:()=>$('#fxpDone'),free:'#fxp',ok:()=>$('#fxp').hidden,go:()=>$('#fxpDone').click()},
   {h:'Geschafft!',p:'Selbst aufnehmen: leeres Feld antippen. Spur löschen: lange halten. Vertan: Pfeil oben. Und das ? erklärt dir jederzeit alles.',t:()=>$('#helpBtn'),b:'FERTIG'}];
 let tourI=-1,tourM={},tourT=0,tourGo=0,tourDown=false,blk=false;
 {const d=el('div');d.id='tour';d.hidden=true;d.setAttribute('role','dialog');d.setAttribute('aria-label','Mitmach-Tour');d.innerHTML='<div class="hole"></div><div class="tcard"><h2></h2><p></p><div class="row"><span class="cnt"></span><span class="sp"></span><button class="btn" id="tEnd">BEENDEN</button><button class="btn" id="tNext"></button></div></div>';document.body.append(d);
@@ -4277,6 +4321,19 @@ try{if(!localStorage.getItem('loopjam.tour')&&!tracks.some(t=>t.state!=='empty')
 const TIP1={track:'Hier stellst du ein, wie lang deine Aufnahmen werden. Mehr erklärt dir das ? oben.',mix:'Regler ziehen = Lautstärke. FX = Effekte wie Hall und Echo. Mehr erklärt dir das ? oben.',
   song:'SONG BAUEN macht aus deinen Spuren ein ganzes Lied. ZURÜCK bringt dich wieder raus.',chord:'ZUFALL tippen, bis es dir gefällt, dann AUF SPUR. Mehr erklärt dir das ? oben.'};
 $('#tabs').addEventListener('click',()=>{if(tourI>=0||!TIP1[curView])return;const k='loopjam.tip.'+curView;try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(e){return}toast(TIP1[curView],6000)});
+
+/* ---- Aufgeräumt (2026-12-28): Song-Pfeile oben, Auswahl-Leiste, Effekte aus SPUR, weicher Rand an Leisten ---- */
+$('#redo').after($('#sgUndo'),$('#sgRedo'));
+$('#trkFx').onclick=()=>openFxp(S.sel);
+$('#sgOk').onclick=()=>{SG.sel=null;fxSelC=null;renderSong()};
+{const up=()=>{const p=!$('#sgSelBox').hidden||!$('#sgFxBox').hidden;$('.songtop').classList.toggle('pick',p);$('#sgOk').hidden=!p;moreEdge()};
+  const mo=new MutationObserver(up);['#sgSelBox','#sgFxBox'].forEach(q=>mo.observe($(q),{attributes:true,attributeFilter:['hidden']}))}
+const EDGE='#src,#grid,.barmid,.fxpre,#peqPre,.rtp,.chpick,#wtTabs,#hTabs,#mix';
+function edge1(e){const m=e.scrollWidth-e.clientWidth;e.classList.toggle('ml',m>4&&e.scrollLeft>4);e.classList.toggle('mr',m>4&&e.scrollLeft<m-4&&!(e.id==='src'&&onScr($('#octrow'))))}
+function moreEdge(){fitTop();document.querySelectorAll(EDGE).forEach(edge1)}
+addEventListener('scroll',e=>{if(e.target.matches&&e.target.matches(EDGE))edge1(e.target)},true);
+addEventListener('click',()=>setTimeout(moreEdge,80));addEventListener('resize',()=>setTimeout(moreEdge,80));setTimeout(moreEdge,500);if(document.fonts)document.fonts.ready.then(moreEdge);
+{const rt=renderTracks;renderTracks=function(){rt.apply(this,arguments);const t=tracks[S.sel];$('#trkFx').hidden=!t||t.state==='empty'};renderTracks()}
 
 /* ---- Zurück-Taste des Handys (MainActivity.java) und Esc am PC: schließt das oberste Fenster. false = nichts mehr offen ---- */
 function ljBack(){const vis=s=>onScr($(s));

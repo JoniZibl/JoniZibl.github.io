@@ -238,6 +238,13 @@ Im globalen `pointermove`: Ohne SLIDE wird jeder Ton, über den der gehaltene Fi
 - `dbKeep()` öffnet die Verbindung bei einem Fehler neu und wiederholt den Zugriff genau einmal. Gilt für `jtx`, `stx` (Datenbank `loopjam`) und `voxTx` (`loopjam-auto`). REGEL: Datenbank nur darüber benutzen.
 - `noStore(e)` nennt den echten Grund (Speicher voll oder Fehlername). Die Jam-Liste lädt nur noch die Angaben, den Ton erst bei LADEN.
 
+## 2026-12-28 a — Aufgeräumt (Jonny: „zu überladen, man weiß nicht, wo man hinklicken soll, der Zurück-Button ist oft weg“)
+- REGEL Zurück: Jede Ansicht, die man öffnet, hat oben links `‹ ZURÜCK` (Klasse `.zrk`). Der Knopf liegt nie in einem Bereich, der scrollt. In Leisten scrollt nur die Mitte (`.barmid`), rechts bleiben START/STOPP und Größe stehen. `.bk` ist vergeben (schwarze Klaviertasten).
+- REGEL Farbe: Farbig (`--pink`) ist je Ansicht nur, was als Nächstes dran ist (BEAT, MELODIE, AUF SPUR, SONG BAUEN). Schalter, die an sind, sind hell gefüllt.
+- Scrollt eine Reihe seitlich, zeigt `edge1()` einen weichen Rand. Neue Reihen in `EDGE` eintragen.
+- Song: ein Paar Pfeile (oben), bei gewähltem Baustein oder Effekt zeigt die Leiste nur dessen Regler und OK. Seltenes steckt zum Aufklappen in `details.mehr` (SPUR: TIMING UND TON, Speichern: EINSTELLUNGEN UND INFOS).
+- Bis 760 px Breite zeigen nicht gewählte Sound-Knöpfe nur ihren Namen. Geprüft bei 568×320, 640×360, 667×375, 780×360, 874×402, 1024×768.
+
 ## Store-Bilder und Video
 - Texte und Bilderliste in `store/TEXTE.md`. Aufnahmen entstehen mit Chrome ohne Fenster: Song über die App-Funktionen bauen (`writeChords`, `makeBeat`, `makeMelody`), Hinweise (`#toast`) und `#apkbtn` ausblenden, dann fotografieren. In Apple-Bildern darf nichts von Android stehen.
 - Das Vorschau-Video zeigt nur echte App-Bilder mit echtem App-Ton. Der Ton läuft in Echtzeit, die Bilder werden mit angehaltener Uhr einzeln aufgenommen und danach zusammengesetzt.
