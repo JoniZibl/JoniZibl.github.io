@@ -245,6 +245,13 @@ Im globalen `pointermove`: Ohne SLIDE wird jeder Ton, über den der gehaltene Fi
 - Song: ein Paar Pfeile (oben), bei gewähltem Baustein oder Effekt zeigt die Leiste nur dessen Regler und OK. Seltenes steckt zum Aufklappen in `details.mehr` (SPUR: TIMING UND TON, Speichern: EINSTELLUNGEN UND INFOS).
 - Bis 760 px Breite zeigen nicht gewählte Sound-Knöpfe nur ihren Namen. Geprüft bei 568×320, 640×360, 667×375, 780×360, 874×402, 1024×768.
 
+## 2026-12-28 b — Sechs Punkte für bessere Bedienung (Jonny: „Ja, 1 bis 6“)
+- Spur antippen öffnet `#trkbar` (`trkBar(i)`: STUMM, NOTEN, EFFEKTE, LÖSCHEN), statt sofort stumm zu schalten. Weiter gültig: 2× tippen = Noten, halten = löschen, hoch/runter = Lautstärke, mehrere Finger zugleich = stumm (`tapTrack(i,true)`).
+- Leere Spur zeigt roten Punkt und AUFNEHMEN, in AKKORDE dagegen WÄHLEN (dort nimmt Tippen nicht auf). Leerer Song zeigt `#sgEmpty`.
+- Wörter: STUMM/SOLO, EINBLENDEN/AUSBLENDEN, ANDERS SPIELEN, NEUE AKKORDE, SPIELT: LOOPS/SONG, AKKU SPAREN, IM TAKT, GLEITEN, TONFOLGE. Nicht wieder abkürzen. Namen im Code (slide, arp, quant) bleiben.
+- Effekte: oben Hall, Echo, Bass, Höhen und fertige Effekte, alles andere in `#fxMehr`.
+- `gBtns()` läuft beim Start, damit die Pfeile ohne Inhalt blass sind.
+
 ## Store-Bilder und Video
 - Texte und Bilderliste in `store/TEXTE.md`. Aufnahmen entstehen mit Chrome ohne Fenster: Song über die App-Funktionen bauen (`writeChords`, `makeBeat`, `makeMelody`), Hinweise (`#toast`) und `#apkbtn` ausblenden, dann fotografieren. In Apple-Bildern darf nichts von Android stehen.
 - Das Vorschau-Video zeigt nur echte App-Bilder mit echtem App-Ton. Der Ton läuft in Echtzeit, die Bilder werden mit angehaltener Uhr einzeln aufgenommen und danach zusammengesetzt.
