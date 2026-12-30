@@ -252,6 +252,11 @@ Im globalen `pointermove`: Ohne SLIDE wird jeder Ton, über den der gehaltene Fi
 - Effekte: oben Hall, Echo, Bass, Höhen und fertige Effekte, alles andere in `#fxMehr`. Der Knopf dazu ist groß und farbig (Version c), weil Jonny ihn übersah und die Effekte für weg hielt. Ob aufgeklappt, merkt sich die App (`lj-fxmehr`).
 - `gBtns()` läuft beim Start, damit die Pfeile ohne Inhalt blass sind.
 
+## 2026-12-30 a — Spur antippen schaltet wieder sofort (Jonny: „Das ist wirklich das Wichtigste“)
+- Ein Tipp auf eine volle Spur = sofort stumm oder an, damit man live Beats bauen kann. NIE wieder etwas davor schalten. Auch schnelle Tipps hintereinander schalten jedes Mal, deshalb gibt es auf vollen Spuren keinen Doppeltipp mehr (auf leeren: 2× = Noten).
+- 0,4 Sekunden halten öffnet `#trkbar` (STUMM, NOTEN, EFFEKTE, LÖSCHEN). Löschen durch langes Halten ist weg, das geht nur noch über den Knopf. Ersetzt den ersten Punkt von 2026-12-28 b.
+- `haltTip()` verrät das Halten einmalig nach dem ersten Stummschalten (`lj-halt`).
+
 ## Store-Bilder und Video
 - Texte und Bilderliste in `store/TEXTE.md`. Aufnahmen entstehen mit Chrome ohne Fenster: Song über die App-Funktionen bauen (`writeChords`, `makeBeat`, `makeMelody`), Hinweise (`#toast`) und `#apkbtn` ausblenden, dann fotografieren. In Apple-Bildern darf nichts von Android stehen.
 - Das Vorschau-Video zeigt nur echte App-Bilder mit echtem App-Ton. Der Ton läuft in Echtzeit, die Bilder werden mit angehaltener Uhr einzeln aufgenommen und danach zusammengesetzt.

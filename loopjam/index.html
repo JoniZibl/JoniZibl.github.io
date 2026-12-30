@@ -112,7 +112,6 @@ select.btn{appearance:none;-webkit-appearance:none;font-size:17px;padding:8px 12
 .trk .k{font-family:var(--disp);font-size:10px;line-height:1.05;position:relative;z-index:1}
 .trk .s{font-size:9px;line-height:1.05;position:relative;z-index:1;white-space:nowrap}
 .trk .bar{position:absolute;left:0;bottom:0;height:8px;width:100%;transform:scaleX(0);transform-origin:0 50%;background:var(--bg);will-change:transform}
-.trk .hold{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--rec);opacity:.8;pointer-events:none}
 .trk{-webkit-touch-callout:none}
 .trk.sel{outline:4px solid var(--ink);outline-offset:1px}
 .trk.voice{background:var(--pink);color:var(--paper)}.trk.synth{background:var(--ink);color:var(--paper)}.trk.drums{background:var(--paper3)}
@@ -618,7 +617,7 @@ h3{font-family:var(--disp);font-size:14px;margin:0 0 6px;font-weight:400}
       <div id="thList"></div>
       <p class="hint" style="margin:6px 0 0">Am PC kannst du mit der Tastatur spielen, auch mehrere Töne zugleich: A bis Ä sind die Töne, die Reihe darüber und darunter je nach Ansicht schwarze Tasten oder andere Oktaven. Pfeil hoch/runter wechselt die Oktave, die Leertaste startet und stoppt.<br>Die Farbwelt gilt für dieses Gerät und bleibt gespeichert. Die Paletten folgen freien Farbsystemen: Solarized, Rosé Pine, Catppuccin, Gruvbox, Everforest, Monokai, Kanagawa, Nord, Tokyo Night und Dracula.</p>
     </div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><a class="btn" id="privBtn" href="https://jonizibl.github.io/loopjam/datenschutz.html" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">DATENSCHUTZ</a><p class="hint" style="margin:0;opacity:.75">Version 2026-12-28 c · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="introBtn">EINFÜHRUNG</button><a class="btn" id="privBtn" href="https://jonizibl.github.io/loopjam/datenschutz.html" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">DATENSCHUTZ</a><p class="hint" style="margin:0;opacity:.75">Version 2026-12-30 a · Instrumente: VS Chamber Orchestra CE (Versilian Studios, CC0), Salamander Grand Piano (Alexander Holm, CC BY 3.0), FreePats Spanish Classical Guitar (CC0), Karoryfer Emily Guitar und Shinyguitar (CC0), FluidR3 GM (Frank Wen, CC BY 3.0)</p></div>
       <p class="hint" style="margin-top:8px;opacity:.75">Piano, Gitarre, E-Bass, Geige, Cello, Flöte, Horn, Trompete, Saxophon und Harfe sind echte Aufnahmen aus dem freien Paket tonejs-instruments (MIT). Die Drum-Kits stammen aus den Web-Audio-Beispielen von Chris Wilson.</p>
     </details>
   </div>
@@ -1844,14 +1843,13 @@ async function arm(i){
   }
   renderTracks();
 }
-function tapTrack(i,multi){
+function tapTrack(i){
   S.sel=i;const t=tracks[i];
   if(curView==='chord'&&t.state==='empty'){renderTracks();renderChords();return}
   if(t.state==='empty')arm(i);
   else if(t.state==='armed'||(t.state==='rec'&&t.kind==='voice'&&!t.buf)){wipe(i)}
   else if(t.state==='rec'){t.state='play';t.recEnd=0;dropRec(t)}
-  else if(multi){ensureAudio();t.muted=!t.muted;setGain(t)}
-  else{ensureAudio();trkBar(i);return}
+  else{ensureAudio();t.muted=!t.muted;setGain(t);save();haltTip()}
   renderTracks();
 }
 async function loadLoop(file){
@@ -2036,28 +2034,25 @@ const fingers=new Map();let lastUp=null;
 addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;if(e.isPrimary)fingers.clear();fingers.set(e.pointerId,{multi:false});if(fingers.size>1)fingers.forEach(f=>f.multi=true)},true);
 ['pointerup','pointercancel'].forEach(ev=>addEventListener(ev,e=>{lastUp=fingers.get(e.pointerId)||null;fingers.delete(e.pointerId)},true));
 let trkEls=[];
-function mkTrkEl(i){const b=el('button','trk','<span class="n">'+(i+1)+'</span><span class="big"></span><span class="k"></span><span class="s"></span><i class="bar"></i><i class="hold"></i><i class="vol"><i></i></i><span class="volv"></span>');$('#grid').append(b);
+function mkTrkEl(i){const b=el('button','trk','<span class="n">'+(i+1)+'</span><span class="big"></span><span class="k"></span><span class="s"></span><i class="bar"></i><i class="vol"><i></i></i><span class="volv"></span>');$('#grid').append(b);
   b._bar=b.querySelector('.bar');b._big=b.querySelector('.big');b._s=b.querySelector('.s');b._w=-1;b._t='';
-  // kurz tippen = aufnehmen / Knöpfe der Spur (trkBar), mit mehreren Fingern zugleich stumm · hoch oder runter wischen = Lautstärke · 1,5 Sekunden halten = löschen
-  const hold=b.querySelector('.hold'),volv=b.querySelector('.volv');let held=false,drag=false,down=false,t1,t2,x0=0,y0=0,v0=0,pid=null,tUp=-1e4,tDn=0;
-  const cancel=()=>{clearTimeout(t1);clearTimeout(t2);hold.style.transition='none';hold.style.width='0'};
+  // kurz tippen = aufnehmen / sofort stumm oder an (auch mit mehreren Fingern) · hoch oder runter wischen = Lautstärke · 0,4 Sekunden halten = Knöpfe der Spur (trkBar)
+  const volv=b.querySelector('.volv');let held=false,drag=false,down=false,t1,x0=0,y0=0,v0=0,pid=null,tUp=-1e4,tDn=0;
+  const cancel=()=>clearTimeout(t1);
   b.addEventListener('pointerdown',e=>{if(down&&e.pointerId!==pid)return;held=false;drag=false;cancel();if(tracks[i].state==='empty')return;down=true;tDn=performance.now();pid=e.pointerId;x0=e.clientX;y0=e.clientY;v0=tracks[i].vol;try{b.setPointerCapture(e.pointerId)}catch(x){}
-    t1=setTimeout(()=>{held=true;hold.style.transition='width 1.2s linear';hold.style.width='100%'},300);
-    t2=setTimeout(()=>{down=false;cancel();pushUndo(i,'Löschen');wipe(i);S.sel=i;renderTracks();save();toast('Spur '+(i+1)+' gelöscht.')},1500)});
+    if(tracks[i].state==='play')t1=setTimeout(()=>{if(!down||drag||fingers.size>1)return;held=true;trkBar(i)},400)});
   b.addEventListener('pointermove',e=>{if(!down||e.pointerId!==pid)return;const dy=e.clientY-y0;if(!drag&&Math.abs(dy)<10)return;drag=true;held=true;cancel();const t=tracks[i];
     t.vol=Math.max(0,Math.min(1,v0-dy/110));if(ctx)setGain(t);b.querySelector('.vol i').style.height=t.vol*100+'%';volv.textContent=Math.round(t.vol*100);volv.style.display='grid';if(i===S.sel)$('#vol').value=t.vol});
   const up=e=>{if(!down||e.pointerId!==pid)return;if(drag){volv.style.display='none';save()}down=false;cancel();
-    if(e.type==='pointerup'&&lastUp&&lastUp.multi&&!drag&&performance.now()-tDn<650&&Math.abs(e.clientX-x0)<24){tUp=performance.now();held=false;lastTap=null;tapTrack(i,true)}};
+    if(e.type==='pointerup'&&lastUp&&lastUp.multi&&!drag&&!held&&performance.now()-tDn<650&&Math.abs(e.clientX-x0)<24){tUp=performance.now();held=false;lastTap=null;tapTrack(i)}};
   ['pointerup','pointercancel'].forEach(ev=>b.addEventListener(ev,up));
   b.addEventListener('contextmenu',e=>e.preventDefault());
   b.onclick=()=>{if(held){held=false;return}const now=performance.now();if(now-tUp<600){tUp=-1e4;return}
     if(lastTap&&lastTap.i===i&&now-lastTap.t<420){const lt=lastTap;lastTap=null;undoTap(lt);openRoll(i);return}
-    lastTap={i,t:now,state:tracks[i].state,muted:tracks[i].muted,playing:T.playing};tapTrack(i)};return b}
+    // Doppeltipp = Noten gibt es nur bei leeren Feldern. Auf vollen Spuren schaltet jeder Tipp sofort, auch schnell hintereinander
+    lastTap=tracks[i].state==='empty'?{i,t:now,playing:T.playing}:null;tapTrack(i)};return b}
 let lastTap=null,armCancel=-1;
-function undoTap(lt){trkBarX();const t=tracks[lt.i]; // den ersten Tipp eines Doppeltipps zurücknehmen
-  if(lt.state==='empty'){armCancel=lt.i;if(t.state==='armed')wipe(lt.i);if(!lt.playing&&T.playing)stop()}
-  else if(lt.state==='play'){t.muted=lt.muted;if(ctx)setGain(t)}
-  renderTracks()}
+function undoTap(lt){const t=tracks[lt.i];armCancel=lt.i;if(t.state==='armed')wipe(lt.i);if(!lt.playing&&T.playing)stop();renderTracks()} // den ersten Tipp eines Doppeltipps zurücknehmen
 function buildGrid(){const G=$('#grid');G.innerHTML='';trkEls=tracks.map((_,i)=>mkTrkEl(i));
   if(tracks.length<12){const p=el('button','btn','+');p.id='addtrk';p.setAttribute('aria-label','Weitere Spur hinzufügen');p.onclick=addTrack;G.append(p)}}
 function addTrack(){if(tracks.length>=12)return;const t=mkTrack();tracks.push(t);if(ctx)initTrk(t);S.sel=tracks.length-1;buildGrid();renderTracks();save();const G=$('#grid');G.scrollLeft=G.scrollWidth}
@@ -4142,11 +4137,10 @@ const G1='TIPPEN',G2='2× TIPPEN',GH='HALTEN',GV='WISCHEN ↕\uFE0E',GS='WISCHEN
 const HELP={
   grid:['SPUREN',[
     [G1,'Leeres Feld: Aufnahme. Erst zählt die App vor, dann spielst oder singst du. Danach läuft es von allein im Kreis.'],
-    [G1,'Volles Feld: zeigt STUMM, NOTEN, EFFEKTE und LÖSCHEN.'],
-    [G1,'Mit mehreren Fingern zugleich auf volle Felder: alle stumm oder wieder an.'],
-    [G2,'Schneller Weg zu den Noten. Geht auch bei leeren Feldern.'],
+    [G1,'Volles Feld: sofort stumm, nochmal tippen: wieder an. Geht auch mit mehreren Fingern zugleich.'],
+    [GH,'Volles Feld: zeigt STUMM, NOTEN, EFFEKTE und LÖSCHEN.'],
+    [G2,'Leeres Feld: öffnet die Noten, ohne aufzunehmen.'],
     [GV,'Auf einer vollen Spur: lauter oder leiser.'],
-    [GH,'Etwa 1,5 Sekunden, bis der rote Balken voll ist: Spur löschen. Der Pfeil oben holt sie zurück.'],
     ['+','Ganz rechts: weitere Spur, bis zu 12.']]],
   play:['SPIELEN',[
     [G1,'Oben wählst du, womit du spielst: INSTRUMENT, SYNTH, BASS, DRUMS oder STIMME. Die Reihe lässt sich seitlich schieben.'],
@@ -4218,7 +4212,7 @@ const WHAT=[
   ['#tbMute','STUMM','Schaltet die Spur aus und wieder an.'],['#tbNotes','NOTEN','Zeigt die Töne der Spur zum Ändern.'],['#tbFx','EFFEKTE','Hall, Echo und mehr für diese Spur.'],['#tbDel','LÖSCHEN','Leert die Spur. Der Pfeil oben holt sie zurück.'],
   ['.zrk','ZURÜCK','Schließt diese Ansicht. Nichts geht verloren.'],['#trkFx','EFFEKTE','Hall, Echo, Equalizer und mehr für die gewählte Spur.'],['#sgOk','OK','Fertig mit diesem Baustein.'],
   ['.trk.empty','LEERE SPUR','Tippen: aufnehmen. 2× tippen: Noten selbst eintragen.'],
-  ['.trk','DEINE SPUR','Tippen: Knöpfe für diese Spur. Mehrere Finger zugleich: stumm oder an. 2× tippen: Noten öffnen. Hoch oder runter wischen: Lautstärke. Lange halten: löschen.'],
+  ['.trk','DEINE SPUR','Tippen: stumm oder an, auch mit mehreren Fingern zugleich. Halten: Noten, Effekte und Löschen. Hoch oder runter wischen: Lautstärke.'],
   ['#addtrk','WEITERE SPUR','Fügt ein leeres Feld dazu, bis zu 12.'],
   ['#play','START','Startet und stoppt die Musik.'],
   ['#bpmgrp','TEMPO UND SWING','Minus und Plus ändern das Tempo, oder du tippst im Takt auf die Zahl. Hoch oder runter wischen: Swing.'],
@@ -4307,10 +4301,10 @@ const TOUR=[
   {h:'Willkommen bei Loopaloo!',p:'Ein Loop ist ein kurzes Stück Musik, das im Kreis läuft. Mehrere Loops übereinander ergeben ein Lied. Wir bauen jetzt zusammen dein erstes.',b:'LOS GEHT’S'},
   {h:'Zuerst Akkorde',p:'Tippe links auf AKKORDE.',t:()=>tTab('chord'),ok:()=>curView==='chord',skip:()=>tFull()>=0,go:()=>tTab('chord').click()},
   {h:'Auf eine Spur legen',p:'Tippe hier. Die Akkorde kommen auf eine Spur und laufen dort im Kreis.',t:()=>$('#chput'),ok:()=>tFull()>=0,skip:()=>tFull()>=0,go:()=>$('#chput').click()},
-  {h:'Das ist deine Spur',p:'Tippe sie an. Dann siehst du, was du mit ihr machen kannst.',t:tTrk,in(){if(!T.playing)play()},ok:()=>onScr($('#trkbar'))||!$('#roll').hidden,go:()=>trkBar(tFull())},
-  {h:'An und aus',p:'STUMM schaltet die Spur aus, nochmal tippen wieder an. Probier es.',t:()=>onScr($('#trkbar'))?$('#tbMute'):tTrk(),in(m){m.x=tracks[tFull()].muted},ok:m=>!$('#roll').hidden||tracks[tFull()]&&tracks[tFull()].muted!==m.x,wait:1600,out:tTidy},
+  {h:'An und aus',p:'Das ist deine Spur. Tippe sie an, dann ist sie stumm. Nochmal tippen, und sie ist wieder da. So baust du live deinen Beat.',t:tTrk,in(m){if(!T.playing)play();m.x=tracks[tFull()].muted},ok:m=>tracks[tFull()]&&tracks[tFull()].muted!==m.x,wait:1600,out:tTidy},
   {h:'Lauter und leiser',p:'Leg den Finger auf die Spur und wisch hoch oder runter.',t:tTrk,in(m){m.x=tracks[tFull()].vol},ok:m=>tracks[tFull()]&&Math.abs(tracks[tFull()].vol-m.x)>.04,wait:900,out(){tTidy();const t=tracks[tFull()];if(t&&t.vol<.5){t.vol=.5;if(ctx)setGain(t);renderTracks();save()}}},
-  {h:'In die Spur hinein',p:'Tippe auf die Spur und dann auf NOTEN.',t:()=>onScr($('#trkbar'))?$('#tbNotes'):tTrk(),ok:()=>!$('#roll').hidden,j:2},
+  {h:'Gedrückt halten',p:'Halte die Spur kurz gedrückt. Dann siehst du, was du noch mit ihr machen kannst.',t:tTrk,ok:()=>onScr($('#trkbar')),go:()=>trkBar(tFull())},
+  {h:'In die Spur hinein',p:'Tippe auf NOTEN. Leiste weg? Dann halte die Spur nochmal gedrückt.',t:()=>onScr($('#trkbar'))?$('#tbNotes'):tTrk(),ok:()=>!$('#roll').hidden,j:2},
   {h:'Hier sind die Noten',p:'Ins Leere tippen setzt eine Note. Eine Note zweimal antippen löscht sie. ZURÜCK oben links bringt dich wieder raus.',t:()=>$('#prDone'),free:'#roll',ok:()=>$('#roll').hidden,go:()=>$('#prDone').click()},
   {h:'Jetzt ein Beat',p:'Tippe auf SPIELEN.',t:()=>tTab('play'),ok:()=>curView==='play',skip:tBeat,go:()=>tTab('play').click()},
   {h:'Drums wählen',p:'Tippe auf DRUMS. So wechselst du auch zu Bass, Synth oder Stimme.',t(){const b=$('#src [data-s=drums]'),r=$('#src'),o=$('#octrow');if(b&&b.getBoundingClientRect().right>o.getBoundingClientRect().left)r.scrollLeft+=b.getBoundingClientRect().right-o.getBoundingClientRect().left+8;return b},ok:()=>S.source==='drums',skip:tBeat,go:()=>activate('drums')},
@@ -4319,7 +4313,7 @@ const TOUR=[
   {h:'Effekte öffnen',p:'Tippe bei der ersten Spur auf EFFEKTE.',t:()=>$('#mix .fxb'),ok:()=>!$('#fxp').hidden,j:3},
   {h:'Klang verändern',p:'Schieb den Regler Hall nach rechts und hör zu. Jetzt klingt es wie in einem großen Raum.',t:()=>$('#tfx-rev').closest('.sl'),in(m){m.x=+$('#tfx-rev').value;$('#tfx-rev').scrollIntoView({block:'center'})},ok:m=>$('#fxp').hidden||Math.abs(+$('#tfx-rev').value-m.x)>.08,wait:1800},
   {h:'Zurück',p:'Hier gibt es noch viel mehr Effekte, tippe dafür auf ALLE EFFEKTE ZEIGEN. ZURÜCK oben links bringt dich wieder raus.',t:()=>$('#fxpDone'),free:'#fxp',ok:()=>$('#fxp').hidden,go:()=>$('#fxpDone').click()},
-  {h:'Geschafft!',p:'Selbst aufnehmen: leeres Feld antippen. Spur löschen: antippen, dann LÖSCHEN. Vertan: Pfeil oben. Und das ? erklärt dir jederzeit alles.',t:()=>$('#helpBtn'),b:'FERTIG'}];
+  {h:'Geschafft!',p:'Selbst aufnehmen: leeres Feld antippen. Spur löschen: gedrückt halten, dann LÖSCHEN. Vertan: Pfeil oben. Und das ? erklärt dir jederzeit alles.',t:()=>$('#helpBtn'),b:'FERTIG'}];
 let tourI=-1,tourM={},tourT=0,tourGo=0,tourDown=false,blk=false;
 {const d=el('div');d.id='tour';d.hidden=true;d.setAttribute('role','dialog');d.setAttribute('aria-label','Mitmach-Tour');d.innerHTML='<div class="hole"></div><div class="tcard"><h2></h2><p></p><div class="row"><span class="cnt"></span><span class="sp"></span><button class="btn" id="tEnd">BEENDEN</button><button class="btn" id="tNext"></button></div></div>';document.body.append(d);
   $('#tEnd').onclick=tourEnd;
@@ -4362,8 +4356,10 @@ addEventListener('scroll',e=>{if(e.target.matches&&e.target.matches(EDGE))edge1(
 addEventListener('click',()=>setTimeout(moreEdge,80));addEventListener('resize',()=>setTimeout(moreEdge,80));setTimeout(moreEdge,500);if(document.fonts)document.fonts.ready.then(moreEdge);
 {const rt=renderTracks;renderTracks=function(){rt.apply(this,arguments);const t=tracks[S.sel];$('#trkFx').hidden=!t||t.state==='empty'};renderTracks()}
 
-/* ---- Knöpfe der angetippten Spur (2026-12-28 b). Vorher war STUMM, NOTEN und LÖSCHEN nur über Gesten erreichbar ---- */
+/* ---- Knöpfe der gehaltenen Spur (2026-12-28 b, seit 2026-12-30 a per Halten statt Tippen). Vorher war STUMM, NOTEN und LÖSCHEN nur über Gesten erreichbar ---- */
 let tbI=-1;
+// Einmalig nach dem ersten Stummschalten verraten, wo die Knöpfe stecken
+function haltTip(){if(tourI>=0)return;try{if(localStorage.getItem('lj-halt'))return;localStorage.setItem('lj-halt','1')}catch(e){return}toast('Tipp: Spur gedrückt halten zeigt Noten, Effekte und Löschen.',5000)}
 function trkBarX(){tbI=-1;$('#trkbar').hidden=true}
 function trkBar(i){const b=$('#trkbar'),t=tracks[i];if(tbI===i&&!b.hidden){trkBarX();return}S.sel=i;tbI=i;renderTracks();$('#tbNotes').hidden=t.kind==='voice';b.hidden=false;
   const r=trkEls[i].getBoundingClientRect();b.style.top=r.bottom+7+'px';b.style.left=Math.max(8,Math.min(innerWidth-b.offsetWidth-8,r.left))+'px'}
@@ -4372,7 +4368,7 @@ $('#tbMute').onclick=()=>{const t=tracks[tbI];if(!t)return;ensureAudio();t.muted
 $('#tbNotes').onclick=()=>{const i=tbI;trkBarX();openRoll(i)};$('#tbFx').onclick=()=>{const i=tbI;trkBarX();openFxp(i)};
 {const d=$('#fxMehr'),t=$('#fxMehrS b');try{d.open=localStorage.getItem('lj-fxmehr')==='1'}catch(e){}const f=()=>{t.textContent=d.open?'WENIGER EFFEKTE':'ALLE EFFEKTE ZEIGEN'};f();d.addEventListener('toggle',()=>{f();try{localStorage.setItem('lj-fxmehr',d.open?'1':'0')}catch(e){}})}
 $('#tbDel').onclick=()=>{const i=tbI;trkBarX();pushUndo(i,'Löschen');wipe(i);S.sel=i;renderTracks();save();toast('Spur '+(i+1)+' gelöscht. Der Pfeil oben holt sie zurück.',4000)};
-addEventListener('pointerdown',e=>{if(tbI>=0&&!e.target.closest('#trkbar,.trk,#tour'))trkBarX()},true);addEventListener('resize',trkBarX);
+addEventListener('pointerdown',e=>{if(tbI>=0&&!e.target.closest('#trkbar,#tour'))trkBarX()},true);addEventListener('resize',trkBarX);
 $('#tabs').addEventListener('click',()=>renderTracks());$('#sgGo').onclick=()=>tTab('chord').click();gBtns();
 
 /* ---- Zurück-Taste des Handys (MainActivity.java) und Esc am PC: schließt das oberste Fenster. false = nichts mehr offen ---- */
